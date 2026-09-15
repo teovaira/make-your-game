@@ -4,7 +4,7 @@
 | ------------------ | -------------------------------------------------- |
 | **Document owner** | Theo (game logic) · Vasiliki (rendering & UI)      |
 | **Status**         | v1.1 — genre locked, verified against 2026 sources |
-| **Last updated**   | 2026-08-30                                         |
+| **Last updated**   | 2026-09-15                                         |
 | **Stakeholders**   | Project team, school reviewer/grader (zone01)      |
 | **Genre**          | **Bomberman** (from the pre-approved list)         |
 
@@ -73,7 +73,7 @@ Chosen for its excellent DOM fit: a deterministic tile grid with no physics simu
 
 - Grid of **13 columns × 11 rows** (143 tiles), rendered as DOM elements.
 - Solid **hard blocks** form the outer border plus interior pillars on even-row/even-column tiles. Hard blocks are indestructible and stop blasts.
-- **Soft blocks** are destructible, placed randomly on remaining tiles. Destroying one may reveal a power-up or the exit.
+- **Soft blocks** are destructible, placed randomly on remaining tiles (excluding the player's starting safe zone). Destroying one may reveal a power-up or the exit. The board always guarantees exactly one concealed exit and enough walkable tiles for every enemy, regardless of how the random placement happens to land.
 - Movement is 4-directional (up/down/left/right) only — no diagonals.
 
 **Bombs & explosions**
@@ -88,7 +88,7 @@ Chosen for its excellent DOM fit: a deterministic tile grid with no physics simu
 
 - **3 starting lives** (classic max is 9 — extra lives are optional scope).
 - The player dies from touching an enemy or being caught in any blast (including their own).
-- **2–4 enemies** per level with simple AI (random-walk and/or chase). Any blast kills an enemy; enemies have 1 HP.
+- **2–4 enemies** per level with simple AI (random-walk and/or chase). Any blast kills an enemy; enemies have 1 HP. Enemies never start inside the player's spawn safe zone or on a tile directly next to it, so the player isn't caught before they can move.
 - On death, most power-ups are lost; firepower, bomb count, and speed persist (minor source conflict on speed — team may simplify).
 
 **Power-ups (minimum viable set)**
@@ -186,7 +186,9 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 **Team code standards (adopted from course good-practices guidance):**
 
 - DRY, KISS, YAGNI, SOC (rendering / game-state / input kept in separate modules).
-- Consistent naming (camelCase), consistent indentation, meaningful comments (no restating-the-obvious).
+- Consistent naming (camelCase), consistent indentation. Comments explain WHY, not
+  WHAT/HOW — no self-explanatory comments, and every comment must accurately describe
+  current behavior (update or delete comments a change invalidates).
 - Explicit error handling; avoid deep nesting; reasonable line-length limits.
 - Data/config (level layouts, tetromino shapes, enemy patterns, etc.) kept separate from logic — as data structures, not hardcoded values.
 
