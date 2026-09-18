@@ -1,4 +1,5 @@
 // Owner: Theo. See ROADMAP.md §4.3 for startLoop/pauseLoop/resumeLoop/restartLoop/frame.
+import { MAX_DELTA_MS } from './constants.js';
 
 // pauseLoop/resumeLoop take no arguments, so the running loop's state lives here
 // rather than being threaded through every call.
@@ -14,8 +15,12 @@ function frame(timestampMs) {
 
   // A null baseline means this is the first frame after a start or resume, and
   // there is no earlier timestamp to measure against.
-  const dt = lastTimestampMs === null ? 0 : timestampMs - lastTimestampMs;
+  const elapsedMs = lastTimestampMs === null ? 0 : timestampMs - lastTimestampMs;
   lastTimestampMs = timestampMs;
+
+  // A stalled tab resumes with a huge gap; simulating it in one step would move
+  // entities past the walls that should have stopped them.
+  const dt = Math.min(elapsedMs, MAX_DELTA_MS);
 
   frameCallbacks.update(gameState, dt);
 }
