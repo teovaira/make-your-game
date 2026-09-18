@@ -1,1 +1,28 @@
 // Owner: Theo. See ROADMAP.md §4.3 for startLoop/pauseLoop/resumeLoop/restartLoop/frame.
+
+// pauseLoop/resumeLoop take no arguments, so the running loop's state lives here
+// rather than being threaded through every call.
+let gameState = null;
+let frameCallbacks = null;
+let lastTimestampMs = null;
+let rafId = null;
+
+function frame(timestampMs) {
+  // Re-request before the work below: rAF is one-shot, and scheduling first keeps
+  // the next frame queued even if an update throws.
+  rafId = requestAnimationFrame(frame);
+
+  // A null baseline means this is the first frame after a start or resume, and
+  // there is no earlier timestamp to measure against.
+  const dt = lastTimestampMs === null ? 0 : timestampMs - lastTimestampMs;
+  lastTimestampMs = timestampMs;
+
+  frameCallbacks.update(gameState, dt);
+}
+
+export function startLoop(state, callbacks) {
+  gameState = state;
+  frameCallbacks = callbacks;
+  lastTimestampMs = null;
+  rafId = requestAnimationFrame(frame);
+}
