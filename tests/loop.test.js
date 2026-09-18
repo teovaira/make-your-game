@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { pauseLoop, startLoop } from '../src/loop.js';
+import { pauseLoop, resumeLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
@@ -52,4 +52,22 @@ test('pauseLoop halts the loop so no further frames are simulated', () => {
   // no frame budget at all, which is what makes "no dropped frames while paused"
   // true by construction rather than by staying fast enough.
   expect(updateCount).toBe(1);
+});
+
+test('the first frame after resumeLoop is not charged for the time spent paused', () => {
+  vi.useFakeTimers();
+  const receivedDeltas = [];
+  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+  pauseLoop();
+  vi.advanceTimersByTime(MAX_DELTA_MS * 50);
+  resumeLoop();
+  vi.advanceTimersToNextFrame();
+
+  // Measuring against the pre-pause timestamp would hand the game the whole
+  // pause as one step: capped by the clamp, but still a visible lurch on every
+  // Continue. Resuming has to start a fresh measurement instead.
+  expect(receivedDeltas.at(-1)).toBe(0);
 });
