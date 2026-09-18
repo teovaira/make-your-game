@@ -31,6 +31,10 @@ export function pauseLoop() {
 }
 
 export function resumeLoop() {
+  // A second chain over the same state would double every speed and timer, and
+  // only the newest request id would still be cancellable.
+  if (rafId !== null) return;
+
   // Dropping the baseline makes the first frame back a no-op instead of
   // simulating the whole pause in one step.
   lastTimestampMs = null;
