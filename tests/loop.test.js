@@ -71,3 +71,17 @@ test('the first frame after resumeLoop is not charged for the time spent paused'
   // Continue. Resuming has to start a fresh measurement instead.
   expect(receivedDeltas.at(-1)).toBe(0);
 });
+
+test('resuming an already-running loop does not start a second one', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  startLoop({}, { update: () => (updateCount += 1) });
+
+  vi.advanceTimersToNextFrame();
+  resumeLoop();
+  vi.advanceTimersToNextFrame();
+
+  // Two rAF chains over one state would double every speed and timer, and the
+  // single stored id could only ever cancel one of them.
+  expect(updateCount).toBe(2);
+});
