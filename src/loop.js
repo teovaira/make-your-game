@@ -44,6 +44,9 @@ export function resumeLoop() {
 export function startLoop(state, callbacks) {
   gameState = state;
   frameCallbacks = callbacks;
-  lastTimestampMs = null;
-  rafId = requestAnimationFrame(frame);
+
+  // Starting over a live chain would abandon it mid-flight, so cancel first and
+  // let resumeLoop own the single scheduling path.
+  pauseLoop();
+  resumeLoop();
 }
