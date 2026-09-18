@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { startLoop } from '../src/loop.js';
+import { pauseLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
@@ -36,4 +36,20 @@ test('dt is clamped to MAX_DELTA_MS when the browser stops delivering frames', (
   scheduledFrames.at(-1)(MAX_DELTA_MS * 10);
 
   expect(receivedDeltas.at(-1)).toBe(MAX_DELTA_MS);
+});
+
+test('pauseLoop halts the loop so no further frames are simulated', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  startLoop({}, { update: () => (updateCount += 1) });
+
+  vi.advanceTimersToNextFrame();
+  pauseLoop();
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+
+  // Only the frame that ran before the pause counts: a paused game must consume
+  // no frame budget at all, which is what makes "no dropped frames while paused"
+  // true by construction rather than by staying fast enough.
+  expect(updateCount).toBe(1);
 });
