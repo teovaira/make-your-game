@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { pauseLoop, resumeLoop, startLoop } from '../src/loop.js';
+import { pauseLoop, restartLoop, resumeLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
@@ -99,4 +99,20 @@ test('starting a loop that is already running leaves only one chain', () => {
   // Restart reaches the engine as a fresh start while the previous chain is
   // still pending; the abandoned one has to be cancelled, not left running.
   expect(updateCount).toBe(2);
+});
+
+test('restartLoop simulates the replacement state, not the abandoned one', () => {
+  vi.useFakeTimers();
+  const seenStates = [];
+  const abandonedState = {};
+  const replacementState = {};
+  startLoop(abandonedState, { update: (state) => seenStates.push(state) });
+
+  vi.advanceTimersToNextFrame();
+  restartLoop(replacementState);
+  vi.advanceTimersToNextFrame();
+
+  // Identity, not shape: a restarted game that kept mutating the old object
+  // would still look correct field by field while the visible game froze.
+  expect(seenStates.at(-1)).toBe(replacementState);
 });
