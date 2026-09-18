@@ -30,6 +30,13 @@ export function pauseLoop() {
   rafId = null;
 }
 
+export function resumeLoop() {
+  // Dropping the baseline makes the first frame back a no-op instead of
+  // simulating the whole pause in one step.
+  lastTimestampMs = null;
+  rafId = requestAnimationFrame(frame);
+}
+
 export function startLoop(state, callbacks) {
   gameState = state;
   frameCallbacks = callbacks;
