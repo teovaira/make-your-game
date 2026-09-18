@@ -25,6 +25,11 @@ function frame(timestampMs) {
   frameCallbacks.update(gameState, dt);
 }
 
+export function pauseLoop() {
+  cancelAnimationFrame(rafId);
+  rafId = null;
+}
+
 export function startLoop(state, callbacks) {
   gameState = state;
   frameCallbacks = callbacks;
