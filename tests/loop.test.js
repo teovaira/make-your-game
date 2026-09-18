@@ -85,3 +85,18 @@ test('resuming an already-running loop does not start a second one', () => {
   // single stored id could only ever cancel one of them.
   expect(updateCount).toBe(2);
 });
+
+test('starting a loop that is already running leaves only one chain', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  const callbacks = { update: () => (updateCount += 1) };
+  startLoop({}, callbacks);
+
+  vi.advanceTimersToNextFrame();
+  startLoop({}, callbacks);
+  vi.advanceTimersToNextFrame();
+
+  // Restart reaches the engine as a fresh start while the previous chain is
+  // still pending; the abandoned one has to be cancelled, not left running.
+  expect(updateCount).toBe(2);
+});
