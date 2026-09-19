@@ -116,3 +116,11 @@ test('restartLoop simulates the replacement state, not the abandoned one', () =>
   // would still look correct field by field while the visible game froze.
   expect(seenStates.at(-1)).toBe(replacementState);
 });
+
+test('startLoop rejects callbacks with no update function', () => {
+  vi.useFakeTimers();
+
+  // Left to fail inside frame(), the same TypeError would be rethrown every
+  // frame, since the reschedule happens before the callback runs.
+  expect(() => startLoop({}, {})).toThrow(/update/);
+});
