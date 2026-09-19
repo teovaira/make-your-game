@@ -50,3 +50,9 @@ export function startLoop(state, callbacks) {
   pauseLoop();
   resumeLoop();
 }
+
+export function restartLoop(state) {
+  // Restart replaces the game, not the wiring, so the callbacks main.js chose at
+  // startup carry over.
+  startLoop(state, frameCallbacks);
+}
