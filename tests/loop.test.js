@@ -242,6 +242,21 @@ test('resuming an already-running loop does not start a second one', () => {
   expect(updateCount).toBe(2);
 });
 
+test('resuming an already-running loop leaves its delta baseline alone', () => {
+  vi.useFakeTimers();
+  const receivedDeltas = [];
+  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+  resumeLoop();
+  vi.advanceTimersToNextFrame();
+
+  // A second Continue click lands on a running game. Clearing the baseline before
+  // noticing that would hand the next frame a dt of 0, a one-frame stall in play.
+  expect(receivedDeltas.at(-1)).toBeGreaterThan(0);
+});
+
 test('starting a loop that is already running starts its first frame from a fresh baseline', () => {
   vi.useFakeTimers();
   const receivedDeltas = [];
