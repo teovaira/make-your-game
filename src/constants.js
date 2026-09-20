@@ -1,14 +1,18 @@
 export const GRID_COLS = 13; // Super Bomberman is 13x11
 export const GRID_ROWS = 11;
 export const TILE_SIZE_PX = 40;
-export const TICK_MS = 1000 / 60; // fixed timestep
-export const MAX_DELTA_MS = 100; // dt clamp so a tab stall doesn't cause a physics jump
+// dt clamp so a stalled tab doesn't cause a physics jump. It also sets a speed ceiling:
+// a clamped frame moves an entity speed * MAX_DELTA_MS in one step, and a step longer
+// than a tile can skip past a wall that is only checked once per step. So speed has to
+// stay under TILE_SIZE_PX / MAX_DELTA_MS, which any speed-up must respect.
+export const MAX_DELTA_MS = 100;
 
 export const BOMB_FUSE_MS = 3000; // StrategyWiki: 3.0s fuse — not the commonly-cited 2500
 export const EXPLOSION_DURATION_MS = 500;
 
 // Tuning values, not researched — no source pins an exact number, it's a feel decision.
 // Retune once Phase 2 movement is testable in-browser; the speed * dt scaling won't change.
+// Keep speed * MAX_DELTA_MS under TILE_SIZE_PX (see MAX_DELTA_MS).
 export const PLAYER_SPEED = 0.15; // px/ms — crosses one 40px tile in ~267ms
 export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player by design
 

@@ -7,10 +7,13 @@ Single-player Bomberman built with vanilla HTML/CSS/JS — no frameworks, no can
 ### Completed
 
 - [x] Project scaffold: folder structure, empty module stubs per ownership split
+- [x] Shared constants (`src/constants.js`)
+- [x] Game state and random board generation (`src/state.js`)
+- [x] Game loop: delta-time frames, pause, resume, restart (`src/loop.js`)
 
 ### In Progress
 
-- [ ] Phase 1 — Architecture & Setup (state.js, loop.js, keyboard.js, createPlayfieldDOM, constants.js)
+- [ ] Phase 1 — Architecture & Setup: keyboard input (`src/input/keyboard.js`) and the playfield DOM (`createPlayfieldDOM`)
 
 ### Remaining
 
