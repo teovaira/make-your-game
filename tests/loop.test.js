@@ -334,6 +334,12 @@ test('startLoop rejects callbacks with no update function before scheduling anyt
   expect(scheduledFrames).toBe(0);
 });
 
+test('startLoop rejects a callback it would never call', () => {
+  // frame() only invokes update, so a render callback would be accepted and then
+  // silently ignored, leaving a game that updates invisibly.
+  expect(() => startLoop({}, { update: () => {}, render: () => {} })).toThrow(/render/);
+});
+
 test('startLoop explains a missing callbacks argument instead of failing on it', () => {
   // A raw "cannot read properties of undefined" would also mention update, so
   // the check is on the wording that says what the caller has to supply.
