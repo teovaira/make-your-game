@@ -135,12 +135,15 @@ test('restartLoop simulates the replacement state, not the abandoned one', () =>
   expect(seenStates.at(-1)).toBe(replacementState);
 });
 
-test('startLoop rejects callbacks with no update function', () => {
-  vi.useFakeTimers();
+test('startLoop rejects callbacks with no update function before scheduling anything', () => {
+  let scheduledFrames = 0;
+  vi.stubGlobal('requestAnimationFrame', () => (scheduledFrames += 1));
 
   // Left to fail inside frame(), the same TypeError would be rethrown every
-  // frame, since the reschedule happens before the callback runs.
+  // frame, since the reschedule happens before the callback runs. Throwing after
+  // scheduling would leave that chain running with nobody holding a handle to it.
   expect(() => startLoop({}, {})).toThrow(/update/);
+  expect(scheduledFrames).toBe(0);
 });
 
 test('resumeLoop refuses to schedule a frame before the loop has been started', async () => {
