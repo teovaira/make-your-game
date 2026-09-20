@@ -3,10 +3,11 @@ import { pauseLoop, restartLoop, resumeLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
-  // Module state outlives a test, so a chain left scheduled by one test would
-  // make the next test's resumeLoop() return early on the rafId guard. Pausing
-  // first cancels the id while the fake or stubbed cancelAnimationFrame that
-  // issued it is still installed.
+  // Module state outlives a test. No current test depends on this, since each
+  // begins with startLoop, but a future one that calls resumeLoop() or
+  // pauseLoop() first would otherwise inherit a live chain. Pausing first
+  // cancels the id while the fake or stubbed cancelAnimationFrame that issued it
+  // is still installed.
   pauseLoop();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -185,7 +186,7 @@ test('resuming an already-running loop does not start a second one', () => {
   expect(updateCount).toBe(2);
 });
 
-test('starting a loop that is already running leaves only one chain', () => {
+test('starting a loop that is already running does not run update twice per frame', () => {
   vi.useFakeTimers();
   let updateCount = 0;
   const callbacks = { update: () => (updateCount += 1) };
@@ -195,9 +196,24 @@ test('starting a loop that is already running leaves only one chain', () => {
   startLoop({}, callbacks);
   vi.advanceTimersToNextFrame();
 
-  // Restart reaches the engine as a fresh start while the previous chain is
-  // still pending; the abandoned one has to be cancelled, not left running.
+  // A previous chain left pending would run update a second time on this frame.
   expect(updateCount).toBe(2);
+});
+
+test('restartLoop over a running loop starts its first frame from a fresh baseline', () => {
+  vi.useFakeTimers();
+  const receivedDeltas = [];
+  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+  restartLoop({});
+  vi.advanceTimersToNextFrame();
+
+  // Only a cancelled-and-rescheduled chain resets the baseline. If the old chain
+  // were left running, the first frame after Restart would be charged the time
+  // since the last frame of the game that was just thrown away.
+  expect(receivedDeltas.at(-1)).toBe(0);
 });
 
 test('restartLoop simulates the replacement state, not the abandoned one', () => {
