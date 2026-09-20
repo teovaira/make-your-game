@@ -1,4 +1,21 @@
-// Owner: Theo. See ROADMAP.md §4.3 for startLoop/pauseLoop/resumeLoop/restartLoop/frame.
+// Owner: Theo.
+//
+// The game's single requestAnimationFrame loop. Only one frame chain ever runs.
+//
+// What callers can rely on:
+// - startLoop(state, { update }) calls update(state, dt) once per frame. update is
+//   the only callback, so reading input and rendering must be called from inside
+//   it, in the order they should happen. Any other key is rejected.
+// - dt is the milliseconds since the previous frame, capped at MAX_DELTA_MS. The
+//   first frame after startLoop, resumeLoop or restartLoop always gets 0, so time
+//   spent paused or stalled is never simulated.
+// - pauseLoop cancels the pending frame, so a paused game costs no frame budget.
+//   It is safe to call from inside update, and safe to call twice.
+// - resumeLoop does not know why the loop stopped: it restarts a game paused from
+//   the menu exactly as it restarts one stopped by game over. The caller decides
+//   whether resuming is allowed.
+// - restartLoop swaps in a new state and keeps the callbacks from startLoop.
+//   resumeLoop and restartLoop throw if startLoop has not run.
 import { MAX_DELTA_MS } from './constants.js';
 
 // pauseLoop/resumeLoop take no arguments, so the running loop's state lives here
