@@ -3,6 +3,11 @@ import { pauseLoop, restartLoop, resumeLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
+  // Module state outlives a test, so a chain left scheduled by one test would
+  // make the next test's resumeLoop() return early on the rafId guard. Pausing
+  // first cancels the id while the fake or stubbed cancelAnimationFrame that
+  // issued it is still installed.
+  pauseLoop();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -70,6 +75,23 @@ test('pauseLoop halts the loop so no further frames are simulated', () => {
   // no frame budget at all, which is what makes "no dropped frames while paused"
   // true by construction rather than by staying fast enough.
   expect(updateCount).toBe(1);
+});
+
+test('pausing an already-paused loop leaves it paused and resumable', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  startLoop({}, { update: () => (updateCount += 1) });
+
+  vi.advanceTimersToNextFrame();
+  pauseLoop();
+  pauseLoop();
+  vi.advanceTimersToNextFrame();
+  resumeLoop();
+  vi.advanceTimersToNextFrame();
+
+  // Escape can arrive twice, and startLoop calls pauseLoop() even when nothing
+  // is scheduled; a second pause must neither throw nor restart the loop.
+  expect(updateCount).toBe(2);
 });
 
 test('the first frame after resumeLoop is not charged for the time spent paused', () => {
