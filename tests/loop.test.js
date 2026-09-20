@@ -77,6 +77,20 @@ test('pauseLoop halts the loop so no further frames are simulated', () => {
   expect(updateCount).toBe(1);
 });
 
+test('pauseLoop called before the first frame still halts the loop', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  startLoop({}, { update: () => (updateCount += 1) });
+
+  pauseLoop();
+  vi.advanceTimersToNextFrame();
+
+  // Nothing here lets frame() run first and store the request id, so the id has
+  // to already be held by whoever scheduled the frame; otherwise the cancel
+  // targets null and the loop keeps running under the pause menu.
+  expect(updateCount).toBe(0);
+});
+
 test('pausing an already-paused loop leaves it paused and resumable', () => {
   vi.useFakeTimers();
   let updateCount = 0;
