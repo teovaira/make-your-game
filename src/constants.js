@@ -1,7 +1,6 @@
 export const GRID_COLS = 13; // Super Bomberman is 13x11
 export const GRID_ROWS = 11;
 export const TILE_SIZE_PX = 40;
-export const TICK_MS = 1000 / 60; // fixed timestep
 export const MAX_DELTA_MS = 100; // dt clamp so a tab stall doesn't cause a physics jump
 
 export const BOMB_FUSE_MS = 3000; // StrategyWiki: 3.0s fuse — not the commonly-cited 2500
