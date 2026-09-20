@@ -197,7 +197,7 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 - No build step — the shipped game runs by opening `index.html` directly or via a static server.
 - Node.js is used only for team tooling: **Vitest + jsdom** (unit tests), ESLint, Prettier, optional local dev server.
 - **Testability rule:** game logic (grid, bombs, blast propagation, collision, scoring, timers) is written as **pure functions taking `dt` as a parameter**, engine-agnostic and testable with no DOM and no timers. The rAF loop and DOM renderer stay a thin, separately-tested shell. Target: the large majority of logic testable without touching rAF.
-- **Vitest gotcha to document:** fake timers do not mock `requestAnimationFrame`, `cancelAnimationFrame`, or `performance` by default. Set `fakeTimers.toFake` explicitly to include them, use `vi.advanceTimersToNextFrame()` to step one frame, and restore with `vi.useRealTimers()` in `afterEach`.
+- **Vitest gotcha to document:** jsdom implements `requestAnimationFrame` with a real `setInterval`, so a loop test on the real clock can pass for the wrong reason. Set `fakeTimers.toFake` explicitly to include `requestAnimationFrame`, `cancelAnimationFrame`, and `performance`. On the installed Vitest 5.0.0 these are already faked by default, so the explicit list guards against a future default change. Call `vi.useFakeTimers()` in each test, use `vi.advanceTimersToNextFrame()` to step one frame, and restore with `vi.useRealTimers()` in `afterEach`.
 
 ## 9. Assumptions & Dependencies
 
