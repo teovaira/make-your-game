@@ -64,6 +64,12 @@ export function startLoop(state, callbacks) {
 }
 
 export function restartLoop(state) {
+  // Without this, the null would reach startLoop and blame a callbacks argument
+  // this caller never passed.
+  if (frameCallbacks === null) {
+    throw new TypeError('restartLoop requires a loop started by startLoop');
+  }
+
   // Restart replaces the game, not the wiring, so the callbacks main.js chose at
   // startup carry over.
   startLoop(state, frameCallbacks);
