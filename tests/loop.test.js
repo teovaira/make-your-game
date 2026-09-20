@@ -276,6 +276,22 @@ test('startLoop rejects callbacks with no update function before scheduling anyt
   expect(scheduledFrames).toBe(0);
 });
 
+test('a rejected startLoop leaves the running loop untouched', () => {
+  vi.useFakeTimers();
+  const seenStates = [];
+  const runningState = { id: 'running' };
+  const rejectedState = { id: 'rejected' };
+  startLoop(runningState, { update: (state) => seenStates.push(state) });
+
+  vi.advanceTimersToNextFrame();
+  expect(() => startLoop(rejectedState, {})).toThrow(/update/);
+  vi.advanceTimersToNextFrame();
+
+  // A failed Restart has to leave the game it was called from alive: nothing may
+  // be swapped in or cancelled before the arguments are known to be valid.
+  expect(seenStates).toEqual([runningState, runningState]);
+});
+
 test('resumeLoop refuses to schedule a frame before the loop has been started', async () => {
   // Every other test leaves callbacks behind in module scope, so a never-started
   // loop only exists in a freshly evaluated copy of the module.
