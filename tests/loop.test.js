@@ -80,6 +80,32 @@ test('a throwing update still leaves the next frame scheduled', () => {
   expect(scheduledFrames).toHaveLength(2);
 });
 
+test('the frame after a throwing update is measured from the frame that threw', () => {
+  const frameGapMs = 8;
+  const scheduledFrames = [];
+  vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
+  const receivedDeltas = [];
+  let updateCalls = 0;
+  startLoop(
+    {},
+    {
+      update: (state, dt) => {
+        updateCalls += 1;
+        if (updateCalls === 1) throw new Error('update failed');
+        receivedDeltas.push(dt);
+      },
+    }
+  );
+
+  expect(() => scheduledFrames.at(-1)(0)).toThrow('update failed');
+  scheduledFrames.at(-1)(frameGapMs);
+
+  // Recording the timestamp only after update returns would lose it whenever
+  // update throws, and the next frame would restart from a null baseline as if
+  // the loop had just resumed.
+  expect(receivedDeltas.at(-1)).toBe(frameGapMs);
+});
+
 test('pauseLoop halts the loop so no further frames are simulated', () => {
   vi.useFakeTimers();
   let updateCount = 0;
