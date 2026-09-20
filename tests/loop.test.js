@@ -154,6 +154,22 @@ test('pauseLoop called before the first frame still halts the loop', () => {
   expect(updateCount).toBe(0);
 });
 
+test('a request id of 0 still counts as a scheduled frame', () => {
+  let scheduledFrames = 0;
+  vi.stubGlobal('requestAnimationFrame', () => {
+    scheduledFrames += 1;
+    return 0;
+  });
+  startLoop({}, { update: () => {} });
+
+  resumeLoop();
+
+  // Browsers do not hand out 0 today, so this holds the guard to what it means,
+  // "no frame is pending", rather than to a truthiness check that happens to
+  // agree with it. Only null says that unambiguously.
+  expect(scheduledFrames).toBe(1);
+});
+
 test('pausing an already-paused loop leaves it paused and resumable', () => {
   vi.useFakeTimers();
   let updateCount = 0;
