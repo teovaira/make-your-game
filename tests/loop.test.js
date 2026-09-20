@@ -360,7 +360,7 @@ test('resumeLoop refuses to schedule a frame before the loop has been started', 
 
   // Scheduling with no callbacks would throw inside frame() instead, after the
   // reschedule, leaving an error that repeats every frame and cancels nothing.
-  expect(() => unstartedLoop.resumeLoop()).toThrow(/start/);
+  expect(() => unstartedLoop.resumeLoop()).toThrow(/resumeLoop/);
   expect(scheduledFrames).toBe(0);
 });
 
