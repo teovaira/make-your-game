@@ -135,6 +135,22 @@ test('restartLoop simulates the replacement state, not the abandoned one', () =>
   expect(seenStates.at(-1)).toBe(replacementState);
 });
 
+test('restartLoop from a paused game comes back running on the replacement state', () => {
+  vi.useFakeTimers();
+  const seenStates = [];
+  const replacementState = {};
+  startLoop({}, { update: (state) => seenStates.push(state) });
+
+  vi.advanceTimersToNextFrame();
+  pauseLoop();
+  restartLoop(replacementState);
+  vi.advanceTimersToNextFrame();
+
+  // The pause menu's Restart button reaches the engine in this state, and a
+  // restart that stayed paused would leave a fresh board that never moves.
+  expect(seenStates.at(-1)).toBe(replacementState);
+});
+
 test('startLoop rejects callbacks with no update function before scheduling anything', () => {
   let scheduledFrames = 0;
   vi.stubGlobal('requestAnimationFrame', () => (scheduledFrames += 1));
