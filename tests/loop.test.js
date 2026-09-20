@@ -13,10 +13,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Callers install any requestAnimationFrame stub before calling this, since
+// startLoop schedules its first frame immediately.
+function startRecordingDeltas() {
+  const receivedDeltas = [];
+  startLoop({}, { update: (_state, dt) => receivedDeltas.push(dt) });
+  return receivedDeltas;
+}
+
 test('update receives the time elapsed since the previous frame, not the raw timestamp', () => {
   vi.useFakeTimers();
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   vi.advanceTimersToNextFrame();
   const afterFirstFrameMs = performance.now();
@@ -32,8 +39,7 @@ test('update receives the time elapsed since the previous frame, not the raw tim
 test('dt follows the actual gap between frames instead of assuming a fixed frame time', () => {
   const scheduledFrames = [];
   vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   // Gaps a 120Hz or 144Hz display produces, and a first timestamp far from zero
   // as in a page that has been open a while.
@@ -52,8 +58,7 @@ test('dt is clamped to MAX_DELTA_MS when the browser stops delivering frames', (
   // backgrounded tab would have produced.
   const scheduledFrames = [];
   vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   scheduledFrames.at(-1)(0);
   scheduledFrames.at(-1)(MAX_DELTA_MS * 10);
@@ -65,8 +70,7 @@ test('the frame after a stall is measured from the real timestamp, not the clamp
   const normalFrameGapMs = 16;
   const scheduledFrames = [];
   vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   const stallEndMs = MAX_DELTA_MS * 10;
   scheduledFrames.at(-1)(0);
@@ -212,8 +216,7 @@ test('pausing an already-paused loop leaves it paused and resumable', () => {
 
 test('the first frame after resumeLoop is not charged for the time spent paused', () => {
   vi.useFakeTimers();
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   vi.advanceTimersToNextFrame();
   vi.advanceTimersToNextFrame();
@@ -244,8 +247,7 @@ test('resuming an already-running loop does not start a second one', () => {
 
 test('resuming an already-running loop leaves its delta baseline alone', () => {
   vi.useFakeTimers();
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   vi.advanceTimersToNextFrame();
   vi.advanceTimersToNextFrame();
@@ -277,8 +279,7 @@ test('starting a loop that is already running starts its first frame from a fres
 
 test('restartLoop over a running loop starts its first frame from a fresh baseline', () => {
   vi.useFakeTimers();
-  const receivedDeltas = [];
-  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+  const receivedDeltas = startRecordingDeltas();
 
   vi.advanceTimersToNextFrame();
   vi.advanceTimersToNextFrame();
