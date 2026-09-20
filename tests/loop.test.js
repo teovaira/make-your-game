@@ -3,11 +3,9 @@ import { pauseLoop, restartLoop, resumeLoop, startLoop } from '../src/loop.js';
 import { MAX_DELTA_MS } from '../src/constants.js';
 
 afterEach(() => {
-  // Module state outlives a test. No current test depends on this, since each
-  // begins with startLoop, but a future one that calls resumeLoop() or
-  // pauseLoop() first would otherwise inherit a live chain. Pausing first
-  // cancels the id while the fake or stubbed cancelAnimationFrame that issued it
-  // is still installed.
+  // Module state outlives a test, so cancel any chain a test left scheduled. This
+  // runs before the timers are restored because the id must be cancelled by the
+  // fake or stubbed cancelAnimationFrame that issued it.
   pauseLoop();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -78,8 +76,8 @@ test('the frame after a stall is measured from the real timestamp, not the clamp
   scheduledFrames.at(-1)(stallEndMs + normalFrameGapMs);
 
   // Carrying the clamped value into the baseline instead would leave it lagging
-  // the clock by the whole stall, re-clamping every frame until it caught up —
-  // the game would crawl for about ten seconds after a single tab switch.
+  // the clock by the whole stall, so every following frame would clamp again and
+  // the game would fast-forward through the lost time in 100ms bursts.
   expect(receivedDeltas.at(-1)).toBe(normalFrameGapMs);
 });
 
@@ -138,9 +136,9 @@ test('pauseLoop halts the loop so no further frames are simulated', () => {
   vi.advanceTimersToNextFrame();
   vi.advanceTimersToNextFrame();
 
-  // Only the frame that ran before the pause counts: a paused game must consume
-  // no frame budget at all, which is what makes "no dropped frames while paused"
-  // true by construction rather than by staying fast enough.
+  // Only the frame that ran before the pause counts. This shows update stops, not
+  // that the frame is cancelled rather than ignored; only the DevTools frames
+  // track can tell those two apart.
   expect(updateCount).toBe(1);
 });
 

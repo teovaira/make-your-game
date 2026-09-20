@@ -4,7 +4,7 @@ export const TILE_SIZE_PX = 40;
 // dt clamp so a stalled tab doesn't cause a physics jump. It also sets a speed ceiling:
 // a clamped frame moves an entity speed * MAX_DELTA_MS in one step, and a step longer
 // than a tile can skip past a wall that is only checked once per step. So speed has to
-// stay under TILE_SIZE_PX / MAX_DELTA_MS (0.4 px/ms), which any speed-up must respect.
+// stay under TILE_SIZE_PX / MAX_DELTA_MS, which any speed-up must respect.
 export const MAX_DELTA_MS = 100;
 
 export const BOMB_FUSE_MS = 3000; // StrategyWiki: 3.0s fuse — not the commonly-cited 2500

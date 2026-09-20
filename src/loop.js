@@ -1,21 +1,15 @@
 // Owner: Theo.
 //
-// The game's single requestAnimationFrame loop. Only one frame chain ever runs.
+// The game's single requestAnimationFrame loop.
 //
-// What callers can rely on:
-// - startLoop(state, { update }) calls update(state, dt) once per frame. update is
-//   the only callback, so reading input and rendering must be called from inside
-//   it, in the order they should happen. Any other key is rejected.
-// - dt is the milliseconds since the previous frame, capped at MAX_DELTA_MS. The
-//   first frame after startLoop, resumeLoop or restartLoop always gets 0, so time
-//   spent paused or stalled is never simulated.
-// - pauseLoop cancels the pending frame, so a paused game costs no frame budget.
-//   It is safe to call from inside update, and safe to call twice.
+// What callers need to know:
+// - update(state, dt) is the only callback, so reading input and rendering must be
+//   called from inside it, in the order they should happen.
+// - dt is capped at MAX_DELTA_MS, and the first frame after startLoop, resumeLoop
+//   or restartLoop gets 0, so time spent paused or stalled is never simulated.
 // - resumeLoop does not know why the loop stopped: it restarts a game paused from
 //   the menu exactly as it restarts one stopped by game over. The caller decides
 //   whether resuming is allowed.
-// - restartLoop swaps in a new state and keeps the callbacks from startLoop.
-//   resumeLoop and restartLoop throw if startLoop has not run.
 import { MAX_DELTA_MS } from './constants.js';
 
 // pauseLoop/resumeLoop take no arguments, so the running loop's state lives here
@@ -42,6 +36,10 @@ function frame(timestampMs) {
   frameCallbacks.update(gameState, dt);
 }
 
+// Cancels the pending frame rather than setting a paused flag, so no callback runs
+// at all while paused. Unlike resumeLoop and restartLoop it does not throw when
+// nothing is running (a second Escape, or a call before startup): there is
+// nothing to undo.
 export function pauseLoop() {
   cancelAnimationFrame(rafId);
   rafId = null;
@@ -96,7 +94,7 @@ export function restartLoop(state) {
     throw new TypeError('restartLoop requires a loop started by startLoop');
   }
 
-  // Restart replaces the game, not the wiring, so the callbacks main.js chose at
-  // startup carry over.
+  // Restart replaces the game, not the wiring, so the callbacks passed to
+  // startLoop carry over.
   startLoop(state, frameCallbacks);
 }
