@@ -38,6 +38,24 @@ test('dt is clamped to MAX_DELTA_MS when the browser stops delivering frames', (
   expect(receivedDeltas.at(-1)).toBe(MAX_DELTA_MS);
 });
 
+test('the frame after a stall is measured from the real timestamp, not the clamped one', () => {
+  const normalFrameGapMs = 16;
+  const scheduledFrames = [];
+  vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
+  const receivedDeltas = [];
+  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+
+  const stallEndMs = MAX_DELTA_MS * 10;
+  scheduledFrames.at(-1)(0);
+  scheduledFrames.at(-1)(stallEndMs);
+  scheduledFrames.at(-1)(stallEndMs + normalFrameGapMs);
+
+  // Carrying the clamped value into the baseline instead would leave it lagging
+  // the clock by the whole stall, re-clamping every frame until it caught up —
+  // the game would crawl for about ten seconds after a single tab switch.
+  expect(receivedDeltas.at(-1)).toBe(normalFrameGapMs);
+});
+
 test('pauseLoop halts the loop so no further frames are simulated', () => {
   vi.useFakeTimers();
   let updateCount = 0;
