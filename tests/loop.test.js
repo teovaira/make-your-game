@@ -334,6 +334,13 @@ test('startLoop rejects callbacks with no update function before scheduling anyt
   expect(scheduledFrames).toBe(0);
 });
 
+test('startLoop explains a missing callbacks argument instead of failing on it', () => {
+  // A raw "cannot read properties of undefined" would also mention update, so
+  // the check is on the wording that says what the caller has to supply.
+  expect(() => startLoop({})).toThrow(/requires an update callback/);
+  expect(() => startLoop({}, null)).toThrow(/requires an update callback/);
+});
+
 test('a rejected startLoop leaves the running loop untouched', () => {
   vi.useFakeTimers();
   const seenStates = [];
