@@ -154,6 +154,29 @@ test('pauseLoop called before the first frame still halts the loop', () => {
   expect(updateCount).toBe(0);
 });
 
+test('pauseLoop called from inside update stops the loop after that frame', () => {
+  vi.useFakeTimers();
+  let updateCount = 0;
+  startLoop(
+    {},
+    {
+      update: () => {
+        updateCount += 1;
+        pauseLoop();
+      },
+    }
+  );
+
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+  vi.advanceTimersToNextFrame();
+
+  // The game reads Escape and game over inside update, so this is the pause the
+  // player actually triggers. It only works because frame() has already
+  // scheduled the next frame by then, leaving something for pauseLoop to cancel.
+  expect(updateCount).toBe(1);
+});
+
 test('a request id of 0 still counts as a scheduled frame', () => {
   let scheduledFrames = 0;
   vi.stubGlobal('requestAnimationFrame', () => {
