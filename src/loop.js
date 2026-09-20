@@ -42,6 +42,12 @@ export function resumeLoop() {
 }
 
 export function startLoop(state, callbacks) {
+  // Checked here rather than in frame(), where the reschedule-first ordering
+  // would rethrow it every frame with a stack that hides the real caller.
+  if (typeof callbacks?.update !== 'function') {
+    throw new TypeError('startLoop requires an update callback');
+  }
+
   gameState = state;
   frameCallbacks = callbacks;
 
