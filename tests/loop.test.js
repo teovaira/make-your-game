@@ -364,6 +364,16 @@ test('a rejected startLoop leaves the running loop untouched', () => {
   expect(seenStates).toEqual([runningState, runningState]);
 });
 
+test('pauseLoop before the loop has been started does nothing', async () => {
+  vi.resetModules();
+  const unstartedLoop = await import('../src/loop.js');
+
+  // Pausing a loop that is not running has nothing to undo, so unlike resumeLoop
+  // and restartLoop it has no precondition to enforce, and a defensive call from
+  // a pause handler that fires before startup must stay harmless.
+  expect(() => unstartedLoop.pauseLoop()).not.toThrow();
+});
+
 test('resumeLoop refuses to schedule a frame before the loop has been started', async () => {
   // Every other test leaves callbacks behind in module scope, so a never-started
   // loop only exists in a freshly evaluated copy of the module.
