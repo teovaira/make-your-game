@@ -219,18 +219,22 @@ test('resuming an already-running loop does not start a second one', () => {
   expect(updateCount).toBe(2);
 });
 
-test('starting a loop that is already running does not run update twice per frame', () => {
+test('starting a loop that is already running starts its first frame from a fresh baseline', () => {
   vi.useFakeTimers();
-  let updateCount = 0;
-  const callbacks = { update: () => (updateCount += 1) };
+  const receivedDeltas = [];
+  const callbacks = { update: (state, dt) => receivedDeltas.push(dt) };
   startLoop({}, callbacks);
 
+  vi.advanceTimersToNextFrame();
   vi.advanceTimersToNextFrame();
   startLoop({}, callbacks);
   vi.advanceTimersToNextFrame();
 
-  // A previous chain left pending would run update a second time on this frame.
-  expect(updateCount).toBe(2);
+  // resumeLoop's own guard stops a second chain from being scheduled, so update
+  // is never doubled. What startLoop's cancel changes is that the surviving chain
+  // is a new one: left running, it would keep the abandoned game's baseline and
+  // charge the first frame of the new game for time the old one spent.
+  expect(receivedDeltas.at(-1)).toBe(0);
 });
 
 test('restartLoop over a running loop starts its first frame from a fresh baseline', () => {
