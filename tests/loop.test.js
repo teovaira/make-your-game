@@ -197,3 +197,12 @@ test('resumeLoop refuses to schedule a frame before the loop has been started', 
   expect(() => unstartedLoop.resumeLoop()).toThrow(/start/);
   expect(scheduledFrames).toBe(0);
 });
+
+test('restartLoop before the loop has been started names itself in the error', async () => {
+  vi.resetModules();
+  const unstartedLoop = await import('../src/loop.js');
+
+  // The caller never invoked startLoop, so an error blaming its callbacks would
+  // point them at a call site that does not exist.
+  expect(() => unstartedLoop.restartLoop({})).toThrow(/restartLoop/);
+});
