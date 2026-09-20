@@ -124,3 +124,17 @@ test('startLoop rejects callbacks with no update function', () => {
   // frame, since the reschedule happens before the callback runs.
   expect(() => startLoop({}, {})).toThrow(/update/);
 });
+
+test('resumeLoop refuses to schedule a frame before the loop has been started', async () => {
+  // Every other test leaves callbacks behind in module scope, so a never-started
+  // loop only exists in a freshly evaluated copy of the module.
+  vi.resetModules();
+  const unstartedLoop = await import('../src/loop.js');
+  let scheduledFrames = 0;
+  vi.stubGlobal('requestAnimationFrame', () => (scheduledFrames += 1));
+
+  // Scheduling with no callbacks would throw inside frame() instead, after the
+  // reschedule, leaving an error that repeats every frame and cancels nothing.
+  expect(() => unstartedLoop.resumeLoop()).toThrow(/start/);
+  expect(scheduledFrames).toBe(0);
+});
