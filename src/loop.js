@@ -31,6 +31,12 @@ export function pauseLoop() {
 }
 
 export function resumeLoop() {
+  // Same reason startLoop validates its callbacks: scheduling without them fails
+  // inside frame(), after the reschedule, so the error repeats every frame.
+  if (frameCallbacks === null) {
+    throw new TypeError('resumeLoop requires a loop started by startLoop');
+  }
+
   // A second chain over the same state would double every speed and timer, and
   // only the newest request id would still be cancellable.
   if (rafId !== null) return;
