@@ -61,6 +61,25 @@ test('the frame after a stall is measured from the real timestamp, not the clamp
   expect(receivedDeltas.at(-1)).toBe(normalFrameGapMs);
 });
 
+test('a throwing update still leaves the next frame scheduled', () => {
+  const scheduledFrames = [];
+  vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
+  startLoop(
+    {},
+    {
+      update: () => {
+        throw new Error('update failed');
+      },
+    }
+  );
+
+  expect(() => scheduledFrames.at(-1)(0)).toThrow('update failed');
+
+  // Rescheduling after the update would let one bad frame end the loop for good,
+  // freezing the game with nothing left to observe it dying.
+  expect(scheduledFrames).toHaveLength(2);
+});
+
 test('pauseLoop halts the loop so no further frames are simulated', () => {
   vi.useFakeTimers();
   let updateCount = 0;
