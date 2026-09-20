@@ -29,6 +29,23 @@ test('update receives the time elapsed since the previous frame, not the raw tim
   expect(receivedDeltas.at(-1)).toBe(afterSecondFrameMs - afterFirstFrameMs);
 });
 
+test('dt follows the actual gap between frames instead of assuming a fixed frame time', () => {
+  const scheduledFrames = [];
+  vi.stubGlobal('requestAnimationFrame', (callback) => scheduledFrames.push(callback));
+  const receivedDeltas = [];
+  startLoop({}, { update: (state, dt) => receivedDeltas.push(dt) });
+
+  // Gaps a 120Hz or 144Hz display produces, and a first timestamp far from zero
+  // as in a page that has been open a while.
+  scheduledFrames.at(-1)(1000);
+  scheduledFrames.at(-1)(1007);
+  scheduledFrames.at(-1)(1015.5);
+
+  // The fake clock ticks in exact 16ms steps, so a loop that hardcoded 60Hz
+  // would pass every test that relies on it while running 2.4x fast at 144Hz.
+  expect(receivedDeltas).toEqual([0, 7, 8.5]);
+});
+
 test('dt is clamped to MAX_DELTA_MS when the browser stops delivering frames', () => {
   // Faked rAF keeps firing on schedule, so a stall can only be expressed by
   // capturing the scheduled callback and calling it with the timestamps a
