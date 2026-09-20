@@ -54,6 +54,15 @@ export function startLoop(state, callbacks) {
     throw new TypeError('startLoop requires an update callback');
   }
 
+  // frame() only calls update, so any other key would be accepted and then never
+  // run, with nothing to say why the game updates but the board never redraws.
+  const ignoredKeys = Object.keys(callbacks).filter((key) => key !== 'update');
+  if (ignoredKeys.length > 0) {
+    throw new TypeError(
+      `startLoop only calls update, so it would ignore: ${ignoredKeys.join(', ')}`
+    );
+  }
+
   gameState = state;
   frameCallbacks = callbacks;
 
