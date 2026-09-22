@@ -1,1 +1,4 @@
-// Owner: Vasiliki. See ROADMAP.md §4.3 for updateScoreboard.
+export function updateScoreboard(state) {
+  const scoreElement = document.querySelector('.scoreboard__score');
+  scoreElement.textContent = `Score: ${state.score}`;
+}
