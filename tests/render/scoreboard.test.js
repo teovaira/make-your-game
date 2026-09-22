@@ -1,9 +1,11 @@
 import { test, expect } from 'vitest';
 import { updateScoreboard } from '../../src/render/scoreboard.js';
 test('updates the score text from state', () => {
-  document.body.innerHTML = `<span class="scoreboard__score">Score: 0</span>`;
+  document.body.innerHTML = `<span class="scoreboard__score">Score: 0</span>
+  <span class="scoreboard__timer">Timer: 3:20</span>`;
   const state = {
     score: 100,
+    timeRemainingMs: 125000,
   };
   const scoreElement = document.querySelector('.scoreboard__score');
   updateScoreboard(state);
