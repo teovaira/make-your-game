@@ -8,4 +8,6 @@ export function updateScoreboard(state) {
   const strMinutes = String(minutes).padStart(2, '0');
   const strSeconds = String(seconds).padStart(2, '0');
   timerElement.textContent = `Timer: ${strMinutes}:${strSeconds}`;
+  const livesElement = document.querySelector('.scoreboard__lives');
+  livesElement.textContent = `Lives: ${state.player.livesRemaining}`;
 }
