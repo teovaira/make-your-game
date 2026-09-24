@@ -38,3 +38,12 @@ test('an action stays pressed while another key bound to it is still held', () =
 
   expect(getKeysPressed().up).toBe(true);
 });
+
+test('a letter key counts as pressed whatever its case', () => {
+  bindKeyboardListeners(() => {});
+
+  // CapsLock or Shift makes the browser report 'W' for the same physical key as 'w'.
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'W' }));
+
+  expect(getKeysPressed().up).toBe(true);
+});
