@@ -17,8 +17,14 @@ function handleKeyDown(event) {
   if (action) keysPressed[action] = true;
 }
 
+function handleKeyUp(event) {
+  const action = KEY_BINDINGS[event.key];
+  if (action) keysPressed[action] = false;
+}
+
 export function bindKeyboardListeners(_onChange) {
   window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keyup', handleKeyUp);
 }
 
 // Returned by reference, never copied: the loop calls this once per frame, and handing back
