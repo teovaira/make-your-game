@@ -23,9 +23,17 @@ function recomputeKeysPressed() {
   for (const key of heldKeys) keysPressed[KEY_BINDINGS[key]] = true;
 }
 
+// Shift or CapsLock changes event.key for letters ('w' becomes 'W'), but KEY_BINDINGS only
+// lists the lowercase form. Named keys like 'ArrowUp' are longer than one character, so they
+// pass through untouched.
+function normalizeKey(key) {
+  return key.length === 1 ? key.toLowerCase() : key;
+}
+
 function handleKeyDown(event) {
-  if (!KEY_BINDINGS[event.key]) return;
-  heldKeys.add(event.key);
+  const key = normalizeKey(event.key);
+  if (!KEY_BINDINGS[key]) return;
+  heldKeys.add(key);
   recomputeKeysPressed();
 }
 
