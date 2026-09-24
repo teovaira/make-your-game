@@ -47,3 +47,13 @@ test('a letter key counts as pressed whatever its case', () => {
 
   expect(getKeysPressed().up).toBe(true);
 });
+
+test('releasing a letter key clears its action even if the case changed mid-hold', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }));
+
+  // CapsLock toggled while the key was still held, so the release reports the other case.
+  window.dispatchEvent(new KeyboardEvent('keyup', { key: 'W' }));
+
+  expect(getKeysPressed().up).toBe(false);
+});
