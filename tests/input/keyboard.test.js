@@ -1,8 +1,9 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 
-// Each test needs a clean module instance: keyboard.js's key state lives at module scope
-// (ROADMAP §4.3), and a previous test's window listeners are never torn down. resetModules()
-// gives a fresh module/state pair instead of requiring an unbind API.
+// Each test needs a clean module instance: keyboard.js's key state lives at module scope,
+// and a previous test's window listeners are never torn down. resetModules() gives a fresh
+// module/state pair instead of requiring an unbind API. The orphaned listeners are inert:
+// each old instance only writes to its own module-scoped state.
 let bindKeyboardListeners;
 let getKeysPressed;
 
@@ -17,4 +18,13 @@ test('pressing a bound key marks its action as pressed', () => {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
 
   expect(getKeysPressed().up).toBe(true);
+});
+
+test('releasing a key clears its action', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' }));
+
+  expect(getKeysPressed().up).toBe(false);
 });
