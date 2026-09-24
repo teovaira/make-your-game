@@ -38,8 +38,9 @@ function handleKeyDown(event) {
 }
 
 function handleKeyUp(event) {
-  if (!KEY_BINDINGS[event.key]) return;
-  heldKeys.delete(event.key);
+  const key = normalizeKey(event.key);
+  if (!KEY_BINDINGS[key]) return;
+  heldKeys.delete(key);
   recomputeKeysPressed();
 }
 
