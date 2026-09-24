@@ -57,3 +57,20 @@ test('releasing a letter key clears its action even if the case changed mid-hold
 
   expect(getKeysPressed().up).toBe(false);
 });
+
+test('losing window focus clears every held key', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+
+  window.dispatchEvent(new Event('blur'));
+
+  expect(getKeysPressed()).toEqual({
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+    bomb: false,
+    pause: false,
+  });
+});
