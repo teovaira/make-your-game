@@ -28,3 +28,13 @@ test('releasing a key clears its action', () => {
 
   expect(getKeysPressed().up).toBe(false);
 });
+
+test('an action stays pressed while another key bound to it is still held', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { key: 'w' }));
+
+  expect(getKeysPressed().up).toBe(true);
+});
