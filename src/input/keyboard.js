@@ -12,14 +12,27 @@ const keysPressed = {
   pause: false,
 };
 
+// Actions are derived from the physical keys held rather than toggled per event: two keys
+// can map to one action (w and ArrowUp), and releasing one must not clear an action the
+// other is still holding.
+const heldKeys = new Set();
+
+// Runs only on key events, never per frame, so the loop's polling stays allocation-free.
+function recomputeKeysPressed() {
+  for (const action of Object.keys(keysPressed)) keysPressed[action] = false;
+  for (const key of heldKeys) keysPressed[KEY_BINDINGS[key]] = true;
+}
+
 function handleKeyDown(event) {
-  const action = KEY_BINDINGS[event.key];
-  if (action) keysPressed[action] = true;
+  if (!KEY_BINDINGS[event.key]) return;
+  heldKeys.add(event.key);
+  recomputeKeysPressed();
 }
 
 function handleKeyUp(event) {
-  const action = KEY_BINDINGS[event.key];
-  if (action) keysPressed[action] = false;
+  if (!KEY_BINDINGS[event.key]) return;
+  heldKeys.delete(event.key);
+  recomputeKeysPressed();
 }
 
 export function bindKeyboardListeners(_onChange) {
