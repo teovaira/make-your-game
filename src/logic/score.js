@@ -6,3 +6,12 @@ export function loseLife(state) {
     state.player.livesRemaining -= 1;
   }
 }
+export function checkWinCondition(state) {
+  if (
+    state.enemies.every((enemy) => enemy.alive === false) &&
+    state.grid[state.player.row][state.player.col].type === 'exit'
+  ) {
+    return true;
+  }
+  return false;
+}
