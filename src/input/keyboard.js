@@ -44,9 +44,17 @@ function handleKeyUp(event) {
   recomputeKeysPressed();
 }
 
+// The browser stops sending keyup once focus leaves the window, so a key held during an
+// alt-tab would stay in heldKeys and keep the player walking until that key is pressed again.
+function handleBlur() {
+  heldKeys.clear();
+  recomputeKeysPressed();
+}
+
 export function bindKeyboardListeners(_onChange) {
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('keyup', handleKeyUp);
+  window.addEventListener('blur', handleBlur);
 }
 
 // Returned by reference, never copied: the loop calls this once per frame, and handing back
