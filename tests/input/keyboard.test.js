@@ -133,3 +133,13 @@ test('binding a second time throws instead of registering every listener again',
 test('binding without an onChange function throws at the call', () => {
   expect(() => bindKeyboardListeners()).toThrow(TypeError);
 });
+
+test('a binding rejected for a missing onChange can be retried with a valid one', () => {
+  expect(() => bindKeyboardListeners()).toThrow(TypeError);
+  const onChange = vi.fn();
+
+  bindKeyboardListeners(onChange);
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
