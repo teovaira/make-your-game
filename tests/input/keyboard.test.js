@@ -74,3 +74,13 @@ test('losing window focus clears every held key', () => {
     pause: false,
   });
 });
+
+test('a key that scrolls the page has its default action prevented', () => {
+  bindKeyboardListeners(() => {});
+  // cancelable is off by default, which would turn preventDefault into a silent no-op.
+  const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+
+  window.dispatchEvent(event);
+
+  expect(event.defaultPrevented).toBe(true);
+});
