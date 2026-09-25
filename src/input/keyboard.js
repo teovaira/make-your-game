@@ -19,11 +19,26 @@ const heldKeys = new Set();
 
 let onKeysChanged = () => {};
 
+function isActionHeld(action) {
+  for (const key of heldKeys) {
+    if (KEY_BINDINGS[key] === action) return true;
+  }
+  return false;
+}
+
 // Runs only on key events, never per frame, so the loop's polling stays allocation-free.
+// Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
+// that is already held, from looking like a fresh press to edge-triggered consumers.
 function recomputeKeysPressed() {
-  for (const action of Object.keys(keysPressed)) keysPressed[action] = false;
-  for (const key of heldKeys) keysPressed[KEY_BINDINGS[key]] = true;
-  onKeysChanged(keysPressed);
+  let changed = false;
+  for (const action of Object.keys(keysPressed)) {
+    const isHeld = isActionHeld(action);
+    if (keysPressed[action] !== isHeld) {
+      keysPressed[action] = isHeld;
+      changed = true;
+    }
+  }
+  if (changed) onKeysChanged(keysPressed);
 }
 
 // Shift or CapsLock changes event.key for letters ('w' becomes 'W'), but KEY_BINDINGS only
