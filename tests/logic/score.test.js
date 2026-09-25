@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { addScore, loseLife } from '../../src/logic/score.js';
+import { addScore, loseLife, checkWinCondition } from '../../src/logic/score.js';
 
 test('adds points to the score', () => {
   const state = {
@@ -27,4 +27,28 @@ test('does not decrease player lives below zero', () => {
   };
   loseLife(state);
   expect(state.player.livesRemaining).toBe(0);
+});
+test('returns true when all enemies are dead and player is on exit', () => {
+  const state = {
+    enemies: [
+      {
+        alive: false,
+      },
+      {
+        alive: false,
+      },
+    ],
+    player: {
+      row: 0,
+      col: 0,
+    },
+    grid: [
+      [
+        {
+          type: 'exit',
+        },
+      ],
+    ],
+  };
+  expect(checkWinCondition(state)).toBe(true);
 });
