@@ -93,3 +93,13 @@ test('Escape keeps its default action so the pause dialog can still close on it'
 
   expect(event.defaultPrevented).toBe(false);
 });
+
+test('onChange is called with the current keys when a press changes an action', () => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange).toHaveBeenCalledWith(getKeysPressed());
+});
