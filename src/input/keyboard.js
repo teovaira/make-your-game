@@ -75,7 +75,14 @@ function handleBlur() {
   recomputeKeysPressed();
 }
 
+let isBound = false;
+
 export function bindKeyboardListeners(onChange) {
+  // Re-adding the same handlers is a no-op for the DOM, so the danger of a second call is the
+  // callback: it would silently replace the first caller's onChange. The check runs before the
+  // assignment below so a refused call can't do that on its way to throwing.
+  if (isBound) throw new TypeError('bindKeyboardListeners was already called');
+  isBound = true;
   onKeysChanged = onChange;
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('keyup', handleKeyUp);
