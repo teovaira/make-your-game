@@ -84,3 +84,12 @@ test('a key that scrolls the page has its default action prevented', () => {
 
   expect(event.defaultPrevented).toBe(true);
 });
+
+test('Escape keeps its default action so the pause dialog can still close on it', () => {
+  bindKeyboardListeners(() => {});
+  const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+
+  window.dispatchEvent(event);
+
+  expect(event.defaultPrevented).toBe(false);
+});
