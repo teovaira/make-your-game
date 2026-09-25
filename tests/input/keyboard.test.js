@@ -1,15 +1,24 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-// Each test needs a clean module instance: keyboard.js's key state lives at module scope,
-// and a previous test's window listeners are never torn down. resetModules() gives a fresh
-// module/state pair instead of requiring an unbind API. The orphaned listeners are inert:
-// each old instance only writes to its own module-scoped state.
+// keyboard.js keeps its state at module scope and has no unbind, so each test imports a fresh
+// copy and afterEach removes the window listeners that copy added. Left in place, an earlier
+// copy's listeners keep reacting to later tests' events, so a test could pass on their behavior
+// without its own copy doing anything.
 let bindKeyboardListeners;
 let getKeysPressed;
+let addEventListenerSpy;
 
 beforeEach(async () => {
   vi.resetModules();
+  addEventListenerSpy = vi.spyOn(window, 'addEventListener');
   ({ bindKeyboardListeners, getKeysPressed } = await import('../../src/input/keyboard.js'));
+});
+
+afterEach(() => {
+  for (const [type, listener, options] of addEventListenerSpy.mock.calls) {
+    window.removeEventListener(type, listener, options);
+  }
+  addEventListenerSpy.mockRestore();
 });
 
 test('pressing a bound key marks its action as pressed', () => {
