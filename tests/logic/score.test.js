@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { addScore } from '../../src/logic/score.js';
+import { addScore, loseLife } from '../../src/logic/score.js';
 
 test('adds points to the score', () => {
   const state = {
@@ -7,4 +7,14 @@ test('adds points to the score', () => {
   };
   addScore(state, 200);
   expect(state.score).toBe(300);
+});
+test('decreases the player lives by one', () => {
+  const state = {
+    score: 0,
+    player: {
+      livesRemaining: 3,
+    },
+  };
+  loseLife(state);
+  expect(state.player.livesRemaining).toBe(2);
 });
