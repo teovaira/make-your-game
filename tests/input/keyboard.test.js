@@ -155,3 +155,15 @@ test('a binding rejected for a missing onChange can be retried with a valid one'
 
   expect(onChange).toHaveBeenCalledTimes(1);
 });
+
+test('getKeysPressed returns the same live object that key events update', () => {
+  bindKeyboardListeners(() => {});
+  const keys = getKeysPressed();
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  // toEqual elsewhere can't tell a copy from the original; a copy per call would allocate
+  // every frame, since the loop polls this once per frame.
+  expect(getKeysPressed()).toBe(keys);
+  expect(keys.up).toBe(true);
+});
