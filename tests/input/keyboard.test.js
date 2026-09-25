@@ -114,3 +114,9 @@ test('onChange stays quiet when a repeated keydown changes nothing', () => {
 
   expect(onChange).toHaveBeenCalledTimes(1);
 });
+
+test('binding a second time throws instead of registering every listener again', () => {
+  bindKeyboardListeners(() => {});
+
+  expect(() => bindKeyboardListeners(() => {})).toThrow(TypeError);
+});
