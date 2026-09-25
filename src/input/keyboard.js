@@ -30,10 +30,15 @@ function normalizeKey(key) {
   return key.length === 1 ? key.toLowerCase() : key;
 }
 
+// preventDefault exists to stop the page scrolling under the player, so it applies only to
+// the keys that scroll. Escape is bound too, but cancelling it would stop the pause dialog's
+// native Escape-to-close from firing.
+const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ']);
+
 function handleKeyDown(event) {
   const key = normalizeKey(event.key);
   if (!KEY_BINDINGS[key]) return;
-  event.preventDefault();
+  if (SCROLLING_KEYS.has(key)) event.preventDefault();
   heldKeys.add(key);
   recomputeKeysPressed();
 }
