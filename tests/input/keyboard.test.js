@@ -103,3 +103,14 @@ test('onChange is called with the current keys when a press changes an action', 
   expect(onChange).toHaveBeenCalledTimes(1);
   expect(onChange).toHaveBeenCalledWith(getKeysPressed());
 });
+
+test('onChange stays quiet when a repeated keydown changes nothing', () => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  // The OS keeps sending keydown while a key is held.
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', repeat: true }));
+
+  expect(onChange).toHaveBeenCalledTimes(1);
+});
