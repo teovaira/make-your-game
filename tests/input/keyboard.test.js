@@ -129,3 +129,7 @@ test('binding a second time throws instead of registering every listener again',
 
   expect(() => bindKeyboardListeners(() => {})).toThrow(TypeError);
 });
+
+test('binding without an onChange function throws at the call', () => {
+  expect(() => bindKeyboardListeners()).toThrow(TypeError);
+});
