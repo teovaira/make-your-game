@@ -18,3 +18,13 @@ test('decreases the player lives by one', () => {
   loseLife(state);
   expect(state.player.livesRemaining).toBe(2);
 });
+test('does not decrease player lives below zero', () => {
+  const state = {
+    score: 0,
+    player: {
+      livesRemaining: 0,
+    },
+  };
+  loseLife(state);
+  expect(state.player.livesRemaining).toBe(0);
+});
