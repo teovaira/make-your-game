@@ -33,6 +33,7 @@ function normalizeKey(key) {
 function handleKeyDown(event) {
   const key = normalizeKey(event.key);
   if (!KEY_BINDINGS[key]) return;
+  event.preventDefault();
   heldKeys.add(key);
   recomputeKeysPressed();
 }
