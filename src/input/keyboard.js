@@ -17,10 +17,13 @@ const keysPressed = {
 // other is still holding.
 const heldKeys = new Set();
 
+let onKeysChanged = () => {};
+
 // Runs only on key events, never per frame, so the loop's polling stays allocation-free.
 function recomputeKeysPressed() {
   for (const action of Object.keys(keysPressed)) keysPressed[action] = false;
   for (const key of heldKeys) keysPressed[KEY_BINDINGS[key]] = true;
+  onKeysChanged(keysPressed);
 }
 
 // Shift or CapsLock changes event.key for letters ('w' becomes 'W'), but KEY_BINDINGS only
@@ -57,7 +60,8 @@ function handleBlur() {
   recomputeKeysPressed();
 }
 
-export function bindKeyboardListeners(_onChange) {
+export function bindKeyboardListeners(onChange) {
+  onKeysChanged = onChange;
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('keyup', handleKeyUp);
   window.addEventListener('blur', handleBlur);
