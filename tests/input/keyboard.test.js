@@ -124,10 +124,22 @@ test('onChange stays quiet when a repeated keydown changes nothing', () => {
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
-test('binding a second time throws instead of registering every listener again', () => {
+test('binding a second time throws', () => {
   bindKeyboardListeners(() => {});
 
   expect(() => bindKeyboardListeners(() => {})).toThrow(TypeError);
+});
+
+test('a refused second binding leaves the first onChange wired', () => {
+  const firstOnChange = vi.fn();
+  const secondOnChange = vi.fn();
+  bindKeyboardListeners(firstOnChange);
+  expect(() => bindKeyboardListeners(secondOnChange)).toThrow(TypeError);
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+
+  expect(firstOnChange).toHaveBeenCalledTimes(1);
+  expect(secondOnChange).not.toHaveBeenCalled();
 });
 
 test('binding without an onChange function throws at the call', () => {
