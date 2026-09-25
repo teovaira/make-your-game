@@ -78,6 +78,11 @@ function handleBlur() {
 let isBound = false;
 
 export function bindKeyboardListeners(onChange) {
+  // Checked here rather than left to fail on the first key press, where the error would come
+  // from inside an event handler, after state had already changed, far from the bad call.
+  if (typeof onChange !== 'function') {
+    throw new TypeError('bindKeyboardListeners requires an onChange function');
+  }
   // Re-adding the same handlers is a no-op for the DOM, so the danger of a second call is the
   // callback: it would silently replace the first caller's onChange. The check runs before the
   // assignment below so a refused call can't do that on its way to throwing.
