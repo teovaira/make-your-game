@@ -75,11 +75,17 @@ let isBound = false;
 /**
  * Starts tracking the keyboard. Call once at startup.
  *
- * `onChange(keys)` runs after an action's pressed state actually changes, with the same live
- * object `getKeysPressed()` returns; treat it as read-only. Key repeat, or pressing a second
- * key bound to an action that is already held, does not call it. That makes it the "just
- * pressed" signal for one-shot actions such as `bomb` and `pause`: polling those two every
- * frame would fire them on every frame the key stays down.
+ * `onChange(keys)` runs after any action's pressed state changes, with the same live object
+ * `getKeysPressed()` returns; treat it as read-only. Key repeat, or pressing a second key
+ * bound to an action that is already held, does not call it.
+ *
+ * A call does not say which action changed: pressing an arrow while Space is held calls it
+ * with `bomb` still true. So for one-shot actions such as `bomb` and `pause`, keep the value
+ * you saw last and act only when it goes from false to true. Acting on `keys.bomb` whenever
+ * `onChange` runs would drop a bomb on every direction change while Space is down.
+ *
+ * It also keeps running while the game is paused or over, so check the game status before
+ * acting on a key.
  *
  * Throws a TypeError if `onChange` is not a function or if it was already called.
  */
