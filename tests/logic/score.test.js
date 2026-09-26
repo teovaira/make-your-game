@@ -52,3 +52,27 @@ test('returns true when all enemies are dead and player is on exit', () => {
   };
   expect(checkWinCondition(state)).toBe(true);
 });
+test('returns false when an enemy is still alive', () => {
+  const state = {
+    enemies: [
+      {
+        alive: false,
+      },
+      {
+        alive: true,
+      },
+    ],
+    player: {
+      row: 0,
+      col: 0,
+    },
+    grid: [
+      [
+        {
+          type: 'exit',
+        },
+      ],
+    ],
+  };
+  expect(checkWinCondition(state)).toBe(false);
+});
