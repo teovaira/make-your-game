@@ -15,3 +15,9 @@ export function checkWinCondition(state) {
   }
   return false;
 }
+export function checkLoseCondition(state) {
+  if (state.player.livesRemaining <= 0) {
+    return true;
+  }
+  return false;
+}
