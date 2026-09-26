@@ -19,6 +19,7 @@ afterEach(() => {
     window.removeEventListener(type, listener, options);
   }
   addEventListenerSpy.mockRestore();
+  document.body.replaceChildren();
 });
 
 test('pressing a bound key marks its action as pressed', () => {
@@ -253,6 +254,22 @@ test.for([
   window.dispatchEvent(new KeyboardEvent('keydown', { code }));
 
   expect(getKeysPressed()[action]).toBe(true);
+});
+
+test('a key pressed inside an open dialog keeps its default action', () => {
+  bindKeyboardListeners(() => {});
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('open', '');
+  const button = document.createElement('button');
+  dialog.append(button);
+  document.body.append(dialog);
+  // Bubbles so the event reaches the window listener, as a real key press on a focused button
+  // would; Space on that button is what activates it.
+  const event = new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
+
+  button.dispatchEvent(event);
+
+  expect(event.defaultPrevented).toBe(false);
 });
 
 test('a movement key works by its physical position, whatever character the layout gives it', () => {
