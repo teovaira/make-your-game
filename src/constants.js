@@ -48,12 +48,19 @@ export const ENEMY_POINTS = Object.freeze({
 export const ENEMY_AI_TYPES = Object.freeze(['walker', 'chaser']);
 
 // Arrows + WASD both bound; Space for bomb; Escape is fixed (not remappable) so it can
-// always reach the pause menu even mid-play.
+// always reach the pause menu even mid-play. KeyW/KeyS/KeyA/KeyD/Space name the physical key
+// (KeyboardEvent.code), which stays the same on a Greek or AZERTY layout where the W position
+// types a different character; w/s/a/d/' ' are the typed-character names they replace.
 export const KEY_BINDINGS = Object.freeze({
   ArrowUp: 'up',
   ArrowDown: 'down',
   ArrowLeft: 'left',
   ArrowRight: 'right',
+  KeyW: 'up',
+  KeyS: 'down',
+  KeyA: 'left',
+  KeyD: 'right',
+  Space: 'bomb',
   w: 'up',
   s: 'down',
   a: 'left',
