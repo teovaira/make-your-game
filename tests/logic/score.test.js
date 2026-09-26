@@ -1,5 +1,10 @@
 import { test, expect } from 'vitest';
-import { addScore, loseLife, checkWinCondition } from '../../src/logic/score.js';
+import {
+  addScore,
+  loseLife,
+  checkWinCondition,
+  checkLoseCondition,
+} from '../../src/logic/score.js';
 
 test('adds points to the score', () => {
   const state = {
@@ -99,4 +104,13 @@ test('returns false when player is not on exit', () => {
     ],
   };
   expect(checkWinCondition(state)).toBe(false);
+});
+test('returns true when player has no lives remaining', () => {
+  const state = {
+    player: {
+      livesRemaining: 0,
+    },
+    timeRemainingMs: 10000,
+  };
+  expect(checkLoseCondition(state)).toBe(true);
 });
