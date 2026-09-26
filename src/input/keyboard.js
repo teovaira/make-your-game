@@ -13,7 +13,7 @@ const keysPressed = {
 };
 
 // Actions are derived from the physical keys held rather than toggled per event: two keys
-// can map to one action (w and ArrowUp), and releasing one must not clear an action the
+// can map to one action (KeyW and ArrowUp), and releasing one must not clear an action the
 // other is still holding.
 const heldKeys = new Set();
 
@@ -41,20 +41,15 @@ function recomputeKeysPressed() {
   if (changed) onKeysChanged(keysPressed);
 }
 
-// Shift or CapsLock changes event.key for letters ('w' becomes 'W'), but KEY_BINDINGS only
-// lists the lowercase form. Named keys like 'ArrowUp' are longer than one character, so they
-// pass through untouched.
-function normalizeKey(key) {
-  return key.length === 1 ? key.toLowerCase() : key;
-}
-
 // preventDefault exists to stop the page scrolling under the player, so it applies only to
 // the keys that scroll. Escape is bound too, but cancelling it would stop the pause dialog's
 // native Escape-to-close from firing.
-const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ']);
+const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
 
+// Matched on event.code, the physical key: unlike event.key it does not change with Shift,
+// CapsLock or the keyboard layout, so a keyup always arrives under the same name as its keydown.
 function handleKeyDown(event) {
-  const key = normalizeKey(event.key);
+  const key = event.code;
   if (!KEY_BINDINGS[key]) return;
   if (SCROLLING_KEYS.has(key)) event.preventDefault();
   heldKeys.add(key);
@@ -62,7 +57,7 @@ function handleKeyDown(event) {
 }
 
 function handleKeyUp(event) {
-  const key = normalizeKey(event.key);
+  const key = event.code;
   if (!KEY_BINDINGS[key]) return;
   heldKeys.delete(key);
   recomputeKeysPressed();
@@ -107,7 +102,7 @@ export function bindKeyboardListeners(onChange) {
 
 /**
  * Which actions are held right now: `{ up, down, left, right, bomb, pause }`, all booleans,
- * keyed by action rather than by physical key, so `w` and `ArrowUp` both set `up`.
+ * keyed by action rather than by physical key, so the W key and ArrowUp both set `up`.
  *
  * Returned by reference, never copied: the loop calls this once per frame, and handing back
  * a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
