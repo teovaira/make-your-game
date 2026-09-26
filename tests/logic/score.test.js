@@ -123,3 +123,12 @@ test('returns true when time runs out', () => {
   };
   expect(checkLoseCondition(state)).toBe(true);
 });
+test('returns false when player has lives and time remaining', () => {
+  const state = {
+    player: {
+      livesRemaining: 3,
+    },
+    timeRemainingMs: 10000,
+  };
+  expect(checkLoseCondition(state)).toBe(false);
+});
