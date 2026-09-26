@@ -65,15 +65,18 @@ test('losing window focus clears every held key', () => {
   });
 });
 
-test('a key that scrolls the page has its default action prevented', () => {
-  bindKeyboardListeners(() => {});
-  // cancelable is off by default, which would turn preventDefault into a silent no-op.
-  const event = new KeyboardEvent('keydown', { code: 'ArrowDown', cancelable: true });
+test.for(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'])(
+  'the %s key, which scrolls the page, has its default action prevented',
+  (code) => {
+    bindKeyboardListeners(() => {});
+    // cancelable is off by default, which would turn preventDefault into a silent no-op.
+    const event = new KeyboardEvent('keydown', { code, cancelable: true });
 
-  window.dispatchEvent(event);
+    window.dispatchEvent(event);
 
-  expect(event.defaultPrevented).toBe(true);
-});
+    expect(event.defaultPrevented).toBe(true);
+  }
+);
 
 test('Escape keeps its default action so the pause dialog can still close on it', () => {
   bindKeyboardListeners(() => {});
