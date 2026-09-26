@@ -1,4 +1,4 @@
-import { configDefaults, defineConfig } from 'vitest/config';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -9,11 +9,9 @@ export default defineConfig({
     fakeTimers: {
       toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
     },
-    // Spreading configDefaults.exclude (not replacing it) keeps node_modules etc.
-    // excluded too — setting `exclude` outright would silently drop those defaults.
-    // .kilo/ is a gitignored worktree another local tool creates alongside this repo;
-    // without this, its own checked-out tests/ directory gets discovered and run
-    // a second time by any unscoped `vitest run` (e.g. the pre-commit hook).
-    exclude: [...configDefaults.exclude, '**/.kilo/**'],
+    // Tests live in tests/. Naming that directory, instead of Vitest's match-anywhere default,
+    // keeps a nested checkout of this repo (a git worktree, for instance) from being found
+    // and having its own copy of every test run a second time.
+    include: ['tests/**/*.test.js'],
   },
 });
