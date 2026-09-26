@@ -87,6 +87,18 @@ test('Escape keeps its default action so the pause dialog can still close on it'
   expect(event.defaultPrevented).toBe(false);
 });
 
+test.for(['KeyW', 'KeyA', 'KeyS', 'KeyD'])(
+  'the %s key does not scroll the page, so its default action is left alone',
+  (code) => {
+    bindKeyboardListeners(() => {});
+    const event = new KeyboardEvent('keydown', { code, cancelable: true });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  }
+);
+
 test('onChange is called with the current keys when a press changes an action', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
