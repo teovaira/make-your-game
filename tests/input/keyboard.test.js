@@ -234,6 +234,27 @@ test('getKeysPressed returns the same live object that key events update', () =>
   expect(keys.up).toBe(true);
 });
 
+// Spelled out here rather than read from KEY_BINDINGS: a test that reused the table would keep
+// passing if an entry in it were wrong.
+test.for([
+  ['ArrowUp', 'up'],
+  ['ArrowDown', 'down'],
+  ['ArrowLeft', 'left'],
+  ['ArrowRight', 'right'],
+  ['KeyW', 'up'],
+  ['KeyS', 'down'],
+  ['KeyA', 'left'],
+  ['KeyD', 'right'],
+  ['Space', 'bomb'],
+  ['Escape', 'pause'],
+])('pressing %s sets the %s action', ([code, action]) => {
+  bindKeyboardListeners(() => {});
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code }));
+
+  expect(getKeysPressed()[action]).toBe(true);
+});
+
 test('a movement key works by its physical position, whatever character the layout gives it', () => {
   bindKeyboardListeners(() => {});
 
