@@ -76,3 +76,27 @@ test('returns false when an enemy is still alive', () => {
   };
   expect(checkWinCondition(state)).toBe(false);
 });
+test('returns false when player is not on exit', () => {
+  const state = {
+    enemies: [
+      {
+        alive: false,
+      },
+      {
+        alive: false,
+      },
+    ],
+    player: {
+      row: 0,
+      col: 0,
+    },
+    grid: [
+      [
+        {
+          type: 'empty',
+        },
+      ],
+    ],
+  };
+  expect(checkWinCondition(state)).toBe(false);
+});
