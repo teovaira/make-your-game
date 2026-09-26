@@ -77,6 +77,17 @@ function handleBlur() {
 
 let isBound = false;
 
+/**
+ * Starts tracking the keyboard. Call once at startup.
+ *
+ * `onChange(keys)` runs after an action's pressed state actually changes, with the same live
+ * object `getKeysPressed()` returns; treat it as read-only. Key repeat, or pressing a second
+ * key bound to an action that is already held, does not call it. That makes it the "just
+ * pressed" signal for one-shot actions such as `bomb` and `pause`: polling those two every
+ * frame would fire them on every frame the key stays down.
+ *
+ * Throws a TypeError if `onChange` is not a function or if it was already called.
+ */
 export function bindKeyboardListeners(onChange) {
   // Checked here rather than left to fail on the first key press, where the error would come
   // from inside an event handler, after state had already changed, far from the bad call.
@@ -94,8 +105,13 @@ export function bindKeyboardListeners(onChange) {
   window.addEventListener('blur', handleBlur);
 }
 
-// Returned by reference, never copied: the loop calls this once per frame, and handing back
-// a fresh object each time would allocate garbage in the hot path.
+/**
+ * Which actions are held right now: `{ up, down, left, right, bomb, pause }`, all booleans,
+ * keyed by action rather than by physical key, so `w` and `ArrowUp` both set `up`.
+ *
+ * Returned by reference, never copied: the loop calls this once per frame, and handing back
+ * a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
+ */
 export function getKeysPressed() {
   return keysPressed;
 }
