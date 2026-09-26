@@ -141,6 +141,19 @@ test('onChange is called when losing window focus releases a held key', () => {
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
+test('onChange already sees the new pressed state at the moment it is called', () => {
+  let upWhenCalled;
+  bindKeyboardListeners((keys) => {
+    upWhenCalled = keys.up;
+  });
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  // Read inside the callback: the object is live, so checking it afterwards would pass even
+  // if the callback ran before the flags were written.
+  expect(upWhenCalled).toBe(true);
+});
+
 test('onChange stays quiet when a second key bound to an already-held action is pressed', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
