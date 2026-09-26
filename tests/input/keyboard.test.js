@@ -256,13 +256,19 @@ test.for([
   expect(getKeysPressed()[action]).toBe(true);
 });
 
-test('a key pressed inside an open dialog keeps its default action', () => {
-  bindKeyboardListeners(() => {});
+// jsdom does not implement showModal(), but the code under test only looks for the open attribute.
+function appendOpenDialogWithButton() {
   const dialog = document.createElement('dialog');
   dialog.setAttribute('open', '');
   const button = document.createElement('button');
   dialog.append(button);
   document.body.append(dialog);
+  return button;
+}
+
+test('a key pressed inside an open dialog keeps its default action', () => {
+  bindKeyboardListeners(() => {});
+  const button = appendOpenDialogWithButton();
   // Bubbles so the event reaches the window listener, as a real key press on a focused button
   // would; Space on that button is what activates it.
   const event = new KeyboardEvent('keydown', { code: 'Space', bubbles: true, cancelable: true });
@@ -270,6 +276,15 @@ test('a key pressed inside an open dialog keeps its default action', () => {
   button.dispatchEvent(event);
 
   expect(event.defaultPrevented).toBe(false);
+});
+
+test('a key pressed inside an open dialog does not count as a game key press', () => {
+  bindKeyboardListeners(() => {});
+  const button = appendOpenDialogWithButton();
+
+  button.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', bubbles: true }));
+
+  expect(getKeysPressed().bomb).toBe(false);
 });
 
 test('a movement key works by its physical position, whatever character the layout gives it', () => {
