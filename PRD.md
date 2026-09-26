@@ -137,7 +137,7 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 - Keyboard-only controls.
 - A `keysPressed` state object/Set is updated on `keydown`/`keyup`; the loop reads this state each frame to drive movement.
 - `blur` (or `visibilitychange`) listener clears pressed-key state on focus loss to prevent "stuck" keys.
-- `preventDefault()` on game-control keys to stop unwanted page scroll.
+- `preventDefault()` on the game-control keys that scroll the page (arrows, Space) to stop unwanted page scroll. Not on Escape: it must still reach the native pause dialog's Escape-to-close (§6.5).
 
 ### 6.5 Pause Menu
 
