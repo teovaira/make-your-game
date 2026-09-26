@@ -131,6 +131,18 @@ test('onChange is called when losing window focus releases a held key', () => {
   expect(onChange).toHaveBeenCalledTimes(1);
 });
 
+test('onChange stays quiet when a second key bound to an already-held action is pressed', () => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  onChange.mockClear();
+
+  // KeyW also means 'up', which is already true, so nothing about the pressed actions changes.
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW' }));
+
+  expect(onChange).not.toHaveBeenCalled();
+});
+
 test('onChange stays quiet when a repeated keydown changes nothing', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
