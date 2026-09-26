@@ -99,6 +99,16 @@ test.for(['KeyW', 'KeyA', 'KeyS', 'KeyD'])(
   }
 );
 
+test('a key held before losing focus does not come back on the next unrelated key press', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  window.dispatchEvent(new Event('blur'));
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+
+  expect(getKeysPressed().up).toBe(false);
+});
+
 test('onChange is called with the current keys when a press changes an action', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
