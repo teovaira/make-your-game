@@ -167,3 +167,13 @@ test('getKeysPressed returns the same live object that key events update', () =>
   expect(getKeysPressed()).toBe(keys);
   expect(keys.up).toBe(true);
 });
+
+test('a movement key works by its physical position, whatever character the layout gives it', () => {
+  bindKeyboardListeners(() => {});
+
+  // The W position on a Greek layout types 'ς', so matching on the typed character would
+  // leave WASD dead for a player on that layout.
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ς', code: 'KeyW' }));
+
+  expect(getKeysPressed().up).toBe(true);
+});
