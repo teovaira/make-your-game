@@ -287,6 +287,17 @@ test('a key pressed inside an open dialog does not count as a game key press', (
   expect(getKeysPressed().bomb).toBe(false);
 });
 
+test('a key held before a dialog opened is still released by a key release inside it', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  const button = appendOpenDialogWithButton();
+
+  // Ignoring this too would leave the player walking up for as long as the dialog stays open.
+  button.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp', bubbles: true }));
+
+  expect(getKeysPressed().up).toBe(false);
+});
+
 test('a movement key works by its physical position, whatever character the layout gives it', () => {
   bindKeyboardListeners(() => {});
 
