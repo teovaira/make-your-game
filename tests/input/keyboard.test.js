@@ -154,6 +154,19 @@ test('onChange already sees the new pressed state at the moment it is called', (
   expect(upWhenCalled).toBe(true);
 });
 
+test('onChange is also called for a change to another action while bomb stays held', () => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  onChange.mockClear();
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  // So a call is not a bomb press on its own: a caller has to compare bomb with its last value.
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange.mock.calls[0][0].bomb).toBe(true);
+});
+
 test('onChange stays quiet when a second key bound to an already-held action is pressed', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
