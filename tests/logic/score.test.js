@@ -114,3 +114,12 @@ test('returns true when player has no lives remaining', () => {
   };
   expect(checkLoseCondition(state)).toBe(true);
 });
+test('returns true when time runs out', () => {
+  const state = {
+    player: {
+      livesRemaining: 3,
+    },
+    timeRemainingMs: 0,
+  };
+  expect(checkLoseCondition(state)).toBe(true);
+});
