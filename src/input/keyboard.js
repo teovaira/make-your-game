@@ -49,6 +49,10 @@ const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight
 // Matched on event.code, the physical key: unlike event.key it does not change with Shift,
 // CapsLock or the keyboard layout, so a keyup always arrives under the same name as its keydown.
 function handleKeyDown(event) {
+  // An open dialog owns the keyboard: Space has to reach its focused button to activate it,
+  // and Escape has to reach the dialog to close it. Optional chaining because the target can
+  // be the window or document, which have no closest().
+  if (event.target?.closest?.('dialog[open]')) return;
   const key = event.code;
   if (!KEY_BINDINGS[key]) return;
   if (SCROLLING_KEYS.has(key)) event.preventDefault();
