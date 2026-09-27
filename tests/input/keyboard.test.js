@@ -322,6 +322,26 @@ test('a key held before a dialog opened is still released by a key release insid
   expect(getKeysPressed().up).toBe(false);
 });
 
+test.for([
+  [
+    'a key that is not bound',
+    () => new KeyboardEvent('keydown', { code: 'KeyQ', cancelable: true }),
+  ],
+  ['a browser shortcut key', () => new KeyboardEvent('keydown', { code: 'F5', cancelable: true })],
+  ['a key event with no code', () => new KeyboardEvent('keydown', { cancelable: true })],
+  ['an event that is not a key event at all', () => new Event('keydown', { cancelable: true })],
+])('%s is left completely alone', ([, makeEvent]) => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+  const event = makeEvent();
+
+  window.dispatchEvent(event);
+
+  expect(onChange).not.toHaveBeenCalled();
+  expect(event.defaultPrevented).toBe(false);
+  expect(Object.values(getKeysPressed())).not.toContain(true);
+});
+
 test('a movement key works by its physical position, whatever character the layout gives it', () => {
   bindKeyboardListeners(() => {});
 
