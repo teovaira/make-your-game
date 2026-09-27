@@ -22,6 +22,19 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
+test('no action is pressed before any key event', () => {
+  bindKeyboardListeners(() => {});
+
+  expect(getKeysPressed()).toEqual({
+    up: false,
+    down: false,
+    left: false,
+    right: false,
+    bomb: false,
+    pause: false,
+  });
+});
+
 test('pressing a bound key marks its action as pressed', () => {
   bindKeyboardListeners(() => {});
 
