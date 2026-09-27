@@ -1,7 +1,7 @@
 import { KEY_BINDINGS } from '../constants.js';
 
-// Seeded with all six actions so the shape never changes at runtime. The loop polls this
-// object every frame: a key added on first press would read as undefined until then, and
+// Seeded with all six actions so the shape never changes at runtime. The per-frame update
+// polls this object: a key added on first press would read as undefined until then, and
 // growing the object mid-game forces the engine to rebuild its hidden class.
 const keysPressed = {
   up: false,
@@ -26,7 +26,7 @@ function isActionHeld(action) {
   return false;
 }
 
-// Runs only on key events, never per frame, so the loop's polling stays allocation-free.
+// Runs only from the key and blur handlers, never per frame, so polling stays allocation-free.
 // Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
 // that is already held, from looking like a fresh press to edge-triggered consumers.
 function recomputeKeysPressed() {
@@ -68,7 +68,7 @@ function handleKeyUp(event) {
 }
 
 // The browser stops sending keyup once focus leaves the window, so a key held during an
-// alt-tab would stay in heldKeys and keep the player walking until that key is pressed again.
+// alt-tab would stay in heldKeys and keep the player walking until that key is next released.
 function handleBlur() {
   heldKeys.clear();
   recomputeKeysPressed();
@@ -114,8 +114,8 @@ export function bindKeyboardListeners(onChange) {
  * Which actions are held right now: `{ up, down, left, right, bomb, pause }`, all booleans,
  * keyed by action rather than by physical key, so the W key and ArrowUp both set `up`.
  *
- * Returned by reference, never copied: the loop calls this once per frame, and handing back
- * a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
+ * Returned by reference, never copied: the per-frame update calls this every frame, and handing
+ * back a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
  */
 export function getKeysPressed() {
   return keysPressed;
