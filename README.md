@@ -10,10 +10,11 @@ Single-player Bomberman built with vanilla HTML/CSS/JS — no frameworks, no can
 - [x] Shared constants (`src/constants.js`)
 - [x] Game state and random board generation (`src/state.js`)
 - [x] Game loop: delta-time frames, pause, resume, restart (`src/loop.js`)
+- [x] Keyboard input: held-key state by physical key, blur clearing, page-scroll prevention (`src/input/keyboard.js`)
 
 ### In Progress
 
-- [ ] Phase 1 — Architecture & Setup: keyboard input (`src/input/keyboard.js`) and the playfield DOM (`createPlayfieldDOM`)
+- [ ] Phase 1 — Architecture & Setup: the playfield DOM (`createPlayfieldDOM`)
 
 ### Remaining
 
