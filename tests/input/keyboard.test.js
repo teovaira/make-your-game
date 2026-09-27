@@ -120,6 +120,17 @@ test('onChange is called with the current keys when a press changes an action', 
   expect(onChange).toHaveBeenCalledWith(getKeysPressed());
 });
 
+test('onChange receives the very object getKeysPressed returns, not a copy', () => {
+  const onChange = vi.fn();
+  bindKeyboardListeners(onChange);
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  // toBe compares identity; toHaveBeenCalledWith above only compares contents, which a
+  // per-call copy would also satisfy.
+  expect(onChange.mock.calls[0][0]).toBe(getKeysPressed());
+});
+
 test('onChange is called again when the key is released', () => {
   const onChange = vi.fn();
   bindKeyboardListeners(onChange);
