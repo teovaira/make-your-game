@@ -47,10 +47,10 @@ export const ENEMY_POINTS = Object.freeze({
 // add a score entry too, but the two lists are allowed to diverge.
 export const ENEMY_AI_TYPES = Object.freeze(['walker', 'chaser']);
 
-// Arrows + WASD both bound; Space for bomb; Escape is fixed (not remappable) so it can
-// always reach the pause menu even mid-play. Keyed by KeyboardEvent.code, the physical key,
-// not event.key, the typed character: on a Greek or AZERTY layout the W position types a
-// different character, which would leave WASD dead.
+// Arrows + WASD both bound; Space for bomb; Escape for pause, so the pause menu is always
+// reachable mid-play. Keyed by KeyboardEvent.code, the physical key, not event.key, the typed
+// character: on a Greek layout the WASD positions type Greek letters, and on AZERTY the W and A
+// positions type Z and Q, so matching typed characters would break some or all of WASD.
 export const KEY_BINDINGS = Object.freeze({
   ArrowUp: 'up',
   ArrowDown: 'down',
