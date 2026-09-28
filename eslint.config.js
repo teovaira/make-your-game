@@ -35,6 +35,10 @@ export default [
         beforeEach: 'readonly',
         afterEach: 'readonly',
         vi: 'readonly',
+        // Only tests construct these directly (to dispatch synthetic events at jsdom);
+        // production code just reads properties off events the browser already built.
+        KeyboardEvent: 'readonly',
+        Event: 'readonly',
       },
     },
   },

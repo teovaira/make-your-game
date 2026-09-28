@@ -1,1 +1,122 @@
-// Owner: Theo. See ROADMAP.md §4.3 for bindKeyboardListeners/getKeysPressed.
+import { KEY_BINDINGS } from '../constants.js';
+
+// Seeded with all six actions so the shape never changes at runtime. The per-frame update
+// polls this object: a key added on first press would read as undefined until then, and
+// growing the object mid-game forces the engine to rebuild its hidden class.
+const keysPressed = {
+  up: false,
+  down: false,
+  left: false,
+  right: false,
+  bomb: false,
+  pause: false,
+};
+
+// Actions are derived from the physical keys held rather than toggled per event: two keys
+// can map to one action (KeyW and ArrowUp), and releasing one must not clear an action the
+// other is still holding.
+const heldKeys = new Set();
+
+let onKeysChanged = () => {};
+
+function isActionHeld(action) {
+  for (const key of heldKeys) {
+    if (KEY_BINDINGS[key] === action) return true;
+  }
+  return false;
+}
+
+// Runs only from the key and blur handlers, never per frame, so polling stays allocation-free.
+// Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
+// that is already held, from looking like a fresh press to edge-triggered consumers.
+function recomputeKeysPressed() {
+  let changed = false;
+  for (const action of Object.keys(keysPressed)) {
+    const isHeld = isActionHeld(action);
+    if (keysPressed[action] !== isHeld) {
+      keysPressed[action] = isHeld;
+      changed = true;
+    }
+  }
+  if (changed) onKeysChanged(keysPressed);
+}
+
+// preventDefault exists to stop the page scrolling under the player, so it applies only to
+// the keys that scroll. Escape is bound too, but cancelling it would stop the pause dialog's
+// native Escape-to-close from firing.
+const SCROLLING_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
+
+// Matched on event.code, the physical key: unlike event.key it does not change with Shift,
+// CapsLock or the keyboard layout, so a keyup always arrives under the same name as its keydown.
+function handleKeyDown(event) {
+  // An open dialog owns the keyboard: Space has to reach its focused button to activate it,
+  // and Escape has to reach the dialog to close it. Optional chaining because the target can
+  // be the window or document, which have no closest().
+  if (event.target?.closest?.('dialog[open]')) return;
+  const key = event.code;
+  if (!KEY_BINDINGS[key]) return;
+  if (SCROLLING_KEYS.has(key)) event.preventDefault();
+  heldKeys.add(key);
+  recomputeKeysPressed();
+}
+
+function handleKeyUp(event) {
+  const key = event.code;
+  if (!KEY_BINDINGS[key]) return;
+  heldKeys.delete(key);
+  recomputeKeysPressed();
+}
+
+// The browser stops sending keyup once focus leaves the window, so a key held during an
+// alt-tab would stay in heldKeys and keep the player walking until that key is next released.
+function handleBlur() {
+  heldKeys.clear();
+  recomputeKeysPressed();
+}
+
+let isBound = false;
+
+/**
+ * Starts tracking the keyboard. Call once at startup.
+ *
+ * `onChange(keys)` runs after any action's pressed state changes, with the same live object
+ * `getKeysPressed()` returns; treat it as read-only. Key repeat, or pressing a second key
+ * bound to an action that is already held, does not call it.
+ *
+ * A call does not say which action changed: pressing an arrow while Space is held calls it
+ * with `bomb` still true. So for one-shot actions such as `bomb` and `pause`, keep the value
+ * you saw last and act only when it goes from false to true. Acting on `keys.bomb` whenever
+ * `onChange` runs would drop a bomb on every direction change while Space is down.
+ *
+ * It also keeps running while the game is paused or over, so check the game status before
+ * acting on a key.
+ *
+ * Throws a TypeError if `onChange` is not a function or if it was already called.
+ */
+export function bindKeyboardListeners(onChange) {
+  // Checked here rather than left to fail on the first key press, where the error would come
+  // from inside an event handler, after state had already changed, far from the bad call.
+  if (typeof onChange !== 'function') {
+    throw new TypeError('bindKeyboardListeners requires an onChange function');
+  }
+  // Re-adding the same handlers is a no-op for the DOM, so the danger of a second call is the
+  // callback: it would silently replace the first caller's onChange. The check runs before the
+  // assignment below so a refused call can't do that on its way to throwing.
+  if (isBound) throw new TypeError('bindKeyboardListeners was already called');
+  isBound = true;
+  onKeysChanged = onChange;
+  window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keyup', handleKeyUp);
+  window.addEventListener('blur', handleBlur);
+}
+
+/**
+ * Which actions are held right now: `{ up, down, left, right, bomb, pause }`, all booleans,
+ * keyed by action rather than by physical key, so the W key and ArrowUp both set `up`.
+ *
+ * Returned by reference, never copied: the per-frame update calls this every frame, and handing
+ * back a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
+ */
+export function getKeysPressed() {
+  return keysPressed;
+}

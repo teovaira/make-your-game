@@ -10,6 +10,14 @@ None — no build step. Open `index.html` directly, or serve statically (e.g. VS
 
 `npx vitest run`
 
+## Lint
+
+`npx eslint .`
+
+## Format
+
+`npx prettier --write .`
+
 ## Run
 
 Open `index.html` in a Chromium-based browser, or serve the project root with any static file server.
