@@ -1,0 +1,25 @@
+import { describe, it, expect } from 'vitest';
+import { initGameState } from '../../src/state.js';
+import { placeBomb } from '../../src/logic/bombs.js';
+import { BOMB_FUSE_MS } from '../../src/constants.js';
+
+describe('placeBomb', () => {
+  it("returns a bomb on the player's tile with a full fuse, the player's radius and the owner id", () => {
+    const state = initGameState();
+    // Away from spawn, with row !== col and a non-default radius, so reading PLAYER_SPAWN or
+    // DEFAULT_BLAST_RADIUS instead of the player, or swapping row and col, fails here.
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.blastRadius = 2;
+
+    const bomb = placeBomb(state, 'player');
+
+    expect(bomb).toMatchObject({
+      row: 3,
+      col: 5,
+      fuseMs: BOMB_FUSE_MS,
+      radius: 2,
+      ownerId: 'player',
+    });
+  });
+});
