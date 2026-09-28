@@ -21,3 +21,6 @@ export function checkLoseCondition(state) {
   }
   return false;
 }
+export function tickTimer(state, dt) {
+  state.timeRemainingMs -= dt;
+}
