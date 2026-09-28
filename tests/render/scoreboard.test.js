@@ -43,7 +43,9 @@ test('adds low class to timer when time is under 30 seconds', () => {
     player: { livesRemaining: 3 },
   };
   updateScoreboard(state);
-  expect(document.querySelector('.scoreboard__timer').classList.contains('scoreboard__timer--low')).toBe(true);
+  expect(
+    document.querySelector('.scoreboard__timer').classList.contains('scoreboard__timer--low')
+  ).toBe(true);
 });
 
 test('removes low class from timer when time is above 30 seconds', () => {
@@ -58,7 +60,9 @@ test('removes low class from timer when time is above 30 seconds', () => {
     player: { livesRemaining: 3 },
   };
   updateScoreboard(state);
-  expect(document.querySelector('.scoreboard__timer').classList.contains('scoreboard__timer--low')).toBe(false);
+  expect(
+    document.querySelector('.scoreboard__timer').classList.contains('scoreboard__timer--low')
+  ).toBe(false);
 });
 
 test('renders one life dot per remaining life', () => {

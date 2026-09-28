@@ -81,7 +81,7 @@ body {
   font-size: 3rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
- background: linear-gradient(to right, #9c4fe0, rgba(56, 253, 247, 0.9));
+  background: linear-gradient(to right, #9c4fe0, rgba(56, 253, 247, 0.9));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
