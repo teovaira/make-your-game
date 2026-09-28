@@ -4,6 +4,7 @@ import {
   loseLife,
   checkWinCondition,
   checkLoseCondition,
+  tickTimer,
 } from '../../src/logic/score.js';
 
 test('adds points to the score', () => {
@@ -131,4 +132,12 @@ test('returns false when player has lives and time remaining', () => {
     timeRemainingMs: 10000,
   };
   expect(checkLoseCondition(state)).toBe(false);
+});
+test('decreases remaining time by dt', () => {
+  const state = {
+    timeRemainingMs: 1000,
+  };
+  const dt = 100;
+  tickTimer(state, dt);
+  expect(state.timeRemainingMs).toBe(900);
 });
