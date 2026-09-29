@@ -14,5 +14,6 @@ export function placeBomb(state, ownerId) {
     ownerId,
   };
   state.bombs.push(bomb);
+  player.activeBombs += 1;
   return bomb;
 }
