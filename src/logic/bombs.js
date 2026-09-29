@@ -13,5 +13,6 @@ export function placeBomb(state, ownerId) {
     radius: player.blastRadius,
     ownerId,
   };
+  state.bombs.push(bomb);
   return bomb;
 }
