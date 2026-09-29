@@ -22,4 +22,12 @@ describe('placeBomb', () => {
       ownerId: 'player',
     });
   });
+
+  it('adds the bomb to state.bombs', () => {
+    const state = initGameState();
+
+    const bomb = placeBomb(state, 'player');
+
+    expect(state.bombs).toContain(bomb);
+  });
 });
