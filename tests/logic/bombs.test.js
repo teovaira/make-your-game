@@ -30,4 +30,12 @@ describe('placeBomb', () => {
 
     expect(state.bombs).toContain(bomb);
   });
+
+  it('increments player.activeBombs', () => {
+    const state = initGameState();
+
+    placeBomb(state, 'player');
+
+    expect(state.player.activeBombs).toBe(1);
+  });
 });
