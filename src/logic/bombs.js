@@ -1,1 +1,17 @@
 // Owner: Theo. See ROADMAP.md §4.3 for placeBomb/detonateBomb/tickBombs.
+import { BOMB_FUSE_MS } from '../constants.js';
+
+let nextBombId = 0;
+
+export function placeBomb(state, ownerId) {
+  const { player } = state;
+  const bomb = {
+    id: `bomb-${nextBombId++}`,
+    row: player.row,
+    col: player.col,
+    fuseMs: BOMB_FUSE_MS,
+    radius: player.blastRadius,
+    ownerId,
+  };
+  return bomb;
+}
