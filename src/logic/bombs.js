@@ -53,8 +53,10 @@ function blastCells(state, bomb) {
 
 export function detonateBomb(state, bombId) {
   const bomb = state.bombs.find((candidate) => candidate.id === bombId);
-  return {
+  const explosion = {
     cells: blastCells(state, bomb),
     durationMs: EXPLOSION_DURATION_MS,
   };
+  state.explosions.push(explosion);
+  return explosion;
 }
