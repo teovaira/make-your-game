@@ -105,4 +105,16 @@ describe('detonateBomb', () => {
     );
     expect(explosion.cells).toHaveLength(5);
   });
+
+  it('adds the explosion to state.explosions', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.row = 2;
+    state.player.col = 2;
+    const bomb = placeBomb(state, 'player');
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(state.explosions).toContain(explosion);
+  });
 });
