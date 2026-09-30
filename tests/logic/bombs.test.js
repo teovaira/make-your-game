@@ -129,4 +129,16 @@ describe('detonateBomb', () => {
 
     expect(state.bombs).not.toContain(bomb);
   });
+
+  it('decrements player.activeBombs', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.row = 2;
+    state.player.col = 2;
+    const bomb = placeBomb(state, 'player');
+
+    detonateBomb(state, bomb.id);
+
+    expect(state.player.activeBombs).toBe(0);
+  });
 });
