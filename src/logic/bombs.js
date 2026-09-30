@@ -1,5 +1,12 @@
 // Owner: Theo. See ROADMAP.md §4.3 for placeBomb/detonateBomb/tickBombs.
-import { BOMB_FUSE_MS } from '../constants.js';
+import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS } from '../constants.js';
+
+const ARM_STEPS = [
+  { dRow: -1, dCol: 0 },
+  { dRow: 1, dCol: 0 },
+  { dRow: 0, dCol: -1 },
+  { dRow: 0, dCol: 1 },
+];
 
 let nextBombId = 0;
 
@@ -23,4 +30,31 @@ export function placeBomb(state, ownerId) {
   state.bombs.push(bomb);
   player.activeBombs += 1;
   return bomb;
+}
+
+function blastCells(state, bomb) {
+  const cells = [{ row: bomb.row, col: bomb.col }];
+  for (const { dRow, dCol } of ARM_STEPS) {
+    for (let step = 1; step <= bomb.radius; step += 1) {
+      const row = bomb.row + dRow * step;
+      const col = bomb.col + dCol * step;
+      const type = state.grid[row][col].type;
+      if (type === 'wall') {
+        break;
+      }
+      cells.push({ row, col });
+      if (type === 'soft') {
+        break;
+      }
+    }
+  }
+  return cells;
+}
+
+export function detonateBomb(state, bombId) {
+  const bomb = state.bombs.find((candidate) => candidate.id === bombId);
+  return {
+    cells: blastCells(state, bomb),
+    durationMs: EXPLOSION_DURATION_MS,
+  };
 }
