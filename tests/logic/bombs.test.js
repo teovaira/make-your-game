@@ -62,4 +62,16 @@ describe('placeBomb', () => {
     expect(second).toBeNull();
     expect(state.bombs).toEqual([first]);
   });
+
+  it('gives each bomb a distinct id', () => {
+    const state = initGameState();
+    state.player.maxBombs = 2;
+    const first = placeBomb(state, 'player');
+    state.player.row = 4;
+    state.player.col = 4;
+
+    const second = placeBomb(state, 'player');
+
+    expect(second.id).not.toBe(first.id);
+  });
 });
