@@ -38,4 +38,14 @@ describe('placeBomb', () => {
 
     expect(state.player.activeBombs).toBe(1);
   });
+
+  it('returns null and adds nothing when activeBombs equals maxBombs', () => {
+    const state = initGameState();
+    state.player.activeBombs = state.player.maxBombs;
+
+    const bomb = placeBomb(state, 'player');
+
+    expect(bomb).toBeNull();
+    expect(state.bombs).toEqual([]);
+  });
 });
