@@ -5,6 +5,9 @@ let nextBombId = 0;
 
 export function placeBomb(state, ownerId) {
   const { player } = state;
+  if (player.activeBombs >= player.maxBombs) {
+    return null;
+  }
   const bomb = {
     id: `bomb-${nextBombId++}`,
     row: player.row,
