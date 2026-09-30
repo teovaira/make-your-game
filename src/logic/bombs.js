@@ -8,6 +8,10 @@ export function placeBomb(state, ownerId) {
   if (player.activeBombs >= player.maxBombs) {
     return null;
   }
+  const occupied = state.bombs.some((bomb) => bomb.row === player.row && bomb.col === player.col);
+  if (occupied) {
+    return null;
+  }
   const bomb = {
     id: `bomb-${nextBombId++}`,
     row: player.row,
