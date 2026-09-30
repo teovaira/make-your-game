@@ -48,4 +48,18 @@ describe('placeBomb', () => {
     expect(bomb).toBeNull();
     expect(state.bombs).toEqual([]);
   });
+
+  it('returns null when a bomb already sits on the player’s tile', () => {
+    const state = initGameState();
+    // Raised above 1 so this is isolated from the maxBombs case above: activeBombs stays
+    // below maxBombs, so only the same-tile check can be what returns null.
+    state.player.maxBombs = 2;
+
+    const first = placeBomb(state, 'player');
+    const second = placeBomb(state, 'player');
+
+    expect(first).not.toBeNull();
+    expect(second).toBeNull();
+    expect(state.bombs).toEqual([first]);
+  });
 });
