@@ -1,7 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { placeBomb } from '../../src/logic/bombs.js';
-import { BOMB_FUSE_MS } from '../../src/constants.js';
+import { placeBomb, detonateBomb } from '../../src/logic/bombs.js';
+import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS } from '../../src/constants.js';
+
+// '#' wall, 's' soft, '.' empty, 'e' exit — swapped into a real initGameState() so
+// player/bombs/explosions keep their real shapes; only the grid layout is controlled.
+const CELL_TYPES = { '#': 'wall', s: 'soft', '.': 'empty', e: 'exit' };
+function gridFrom(rows) {
+  return rows.map((row) => row.split('').map((ch) => ({ type: CELL_TYPES[ch] })));
+}
 
 describe('placeBomb', () => {
   it("returns a bomb on the player's tile with a full fuse, the player's radius and the owner id", () => {
@@ -73,5 +80,29 @@ describe('placeBomb', () => {
     const second = placeBomb(state, 'player');
 
     expect(second.id).not.toBe(first.id);
+  });
+});
+
+describe('detonateBomb', () => {
+  it('returns an explosion with the centre and 4 neighbours at full duration for a radius-1 bomb in open ground', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.row = 2;
+    state.player.col = 2;
+    const bomb = placeBomb(state, 'player');
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.durationMs).toBe(EXPLOSION_DURATION_MS);
+    expect(explosion.cells).toEqual(
+      expect.arrayContaining([
+        { row: 2, col: 2 },
+        { row: 1, col: 2 },
+        { row: 3, col: 2 },
+        { row: 2, col: 1 },
+        { row: 2, col: 3 },
+      ])
+    );
+    expect(explosion.cells).toHaveLength(5);
   });
 });
