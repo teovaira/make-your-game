@@ -117,4 +117,16 @@ describe('detonateBomb', () => {
 
     expect(state.explosions).toContain(explosion);
   });
+
+  it('removes the bomb from state.bombs', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.row = 2;
+    state.player.col = 2;
+    const bomb = placeBomb(state, 'player');
+
+    detonateBomb(state, bomb.id);
+
+    expect(state.bombs).not.toContain(bomb);
+  });
 });
