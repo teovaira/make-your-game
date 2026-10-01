@@ -148,4 +148,25 @@ describe('detonateBomb', () => {
 
     expect(() => detonateBomb(state, 'no-such-bomb')).toThrow('no-such-bomb');
   });
+
+  it("matches the bomb's radius in arm length", () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.row = 3;
+    state.player.col = 3;
+    state.player.blastRadius = 2;
+    const bomb = placeBomb(state, 'player');
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.cells).toHaveLength(9);
+  });
 });
