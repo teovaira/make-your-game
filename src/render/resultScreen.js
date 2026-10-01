@@ -3,4 +3,7 @@ export function showResultScreen(status) {
   if (status === 'win') {
     result.textContent = 'Win';
   }
+  if (status==='gameover') {
+    result.textContent = 'GameOver';
+  }
 }
