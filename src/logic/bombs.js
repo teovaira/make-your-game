@@ -53,6 +53,9 @@ function blastCells(state, bomb) {
 
 export function detonateBomb(state, bombId) {
   const index = state.bombs.findIndex((candidate) => candidate.id === bombId);
+  if (index === -1) {
+    throw new Error(`detonateBomb: no bomb with id "${bombId}"`);
+  }
   const [bomb] = state.bombs.splice(index, 1);
   state.player.activeBombs -= 1;
   const explosion = {
