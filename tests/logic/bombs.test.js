@@ -141,4 +141,11 @@ describe('detonateBomb', () => {
 
     expect(state.player.activeBombs).toBe(0);
   });
+
+  it('throws for an id not in state.bombs', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+
+    expect(() => detonateBomb(state, 'no-such-bomb')).toThrow('no-such-bomb');
+  });
 });
