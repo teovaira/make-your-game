@@ -54,6 +54,7 @@ function blastCells(state, bomb) {
 export function detonateBomb(state, bombId) {
   const index = state.bombs.findIndex((candidate) => candidate.id === bombId);
   const [bomb] = state.bombs.splice(index, 1);
+  state.player.activeBombs -= 1;
   const explosion = {
     cells: blastCells(state, bomb),
     durationMs: EXPLOSION_DURATION_MS,
