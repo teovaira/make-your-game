@@ -238,4 +238,21 @@ describe('detonateBomb', () => {
     expect(explosion.cells).toContainEqual({ row: 3, col: 5 });
     expect(explosion.cells).toHaveLength(9);
   });
+
+  it('gives each explosion a distinct id', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.maxBombs = 2;
+    state.player.row = 1;
+    state.player.col = 1;
+    const firstBomb = placeBomb(state, 'player');
+    state.player.row = 3;
+    state.player.col = 3;
+    const secondBomb = placeBomb(state, 'player');
+
+    const firstExplosion = detonateBomb(state, firstBomb.id);
+    const secondExplosion = detonateBomb(state, secondBomb.id);
+
+    expect(secondExplosion.id).not.toBe(firstExplosion.id);
+  });
 });
