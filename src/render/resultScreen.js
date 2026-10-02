@@ -3,7 +3,9 @@ export function showResultScreen(status) {
   if (status === 'win') {
     result.textContent = 'Win';
   }
-  if (status==='gameover') {
+  if (status === 'gameover') {
     result.textContent = 'GameOver';
   }
+  const resultDialog = document.querySelector('.result-overlay');
+  resultDialog.showModal();
 }
