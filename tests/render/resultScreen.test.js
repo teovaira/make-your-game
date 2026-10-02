@@ -14,3 +14,10 @@ test('show gameover when status is gameover', () => {
   showResultScreen('gameover');
   expect(result.textContent).toBe('GameOver');
 });
+test('opens the result dialog', () => {
+  document.body.innerHTML = `<dialog class="result-overlay">
+  <h2 class="result-overlay__title"></h2>`;
+  const result = document.querySelector('.result-overlay');
+  showResultScreen('win');
+  expect(result.open).toBe(true);
+});
