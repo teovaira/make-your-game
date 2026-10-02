@@ -215,4 +215,27 @@ describe('detonateBomb', () => {
     expect(explosion.cells).not.toContainEqual({ row: 3, col: 5 });
     expect(explosion.cells).toHaveLength(8);
   });
+
+  it('includes an exit cell without stopping the arm', () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#...e.#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.row = 3;
+    state.player.col = 3;
+    state.player.blastRadius = 2;
+    const bomb = placeBomb(state, 'player');
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.cells).toContainEqual({ row: 3, col: 4 });
+    expect(explosion.cells).toContainEqual({ row: 3, col: 5 });
+    expect(explosion.cells).toHaveLength(9);
+  });
 });
