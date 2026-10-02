@@ -9,6 +9,7 @@ const ARM_STEPS = [
 ];
 
 let nextBombId = 0;
+let nextExplosionId = 0;
 
 export function placeBomb(state, ownerId) {
   const { player } = state;
@@ -59,6 +60,7 @@ export function detonateBomb(state, bombId) {
   const [bomb] = state.bombs.splice(index, 1);
   state.player.activeBombs -= 1;
   const explosion = {
+    id: `explosion-${nextExplosionId++}`,
     cells: blastCells(state, bomb),
     durationMs: EXPLOSION_DURATION_MS,
   };
