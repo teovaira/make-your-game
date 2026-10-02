@@ -4,6 +4,10 @@ test('show the win result when status is win', () => {
   document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>`;
   const result = document.querySelector('.result-overlay__title');
+  const resultDialog = document.querySelector('.result-overlay');
+  resultDialog.showModal = () => {
+    resultDialog.open = true;
+  };
   showResultScreen('win');
   expect(result.textContent).toBe('Win');
 });
@@ -11,6 +15,10 @@ test('show gameover when status is gameover', () => {
   document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>`;
   const result = document.querySelector('.result-overlay__title');
+  const resultDialog = document.querySelector('.result-overlay');
+  resultDialog.showModal = () => {
+    resultDialog.open = true;
+  };
   showResultScreen('gameover');
   expect(result.textContent).toBe('GameOver');
 });
@@ -18,6 +26,9 @@ test('opens the result dialog', () => {
   document.body.innerHTML = `<dialog class="result-overlay">
   <h2 class="result-overlay__title"></h2>`;
   const result = document.querySelector('.result-overlay');
+  result.showModal = () => {
+    result.open = true;
+  };
   showResultScreen('win');
   expect(result.open).toBe(true);
 });
