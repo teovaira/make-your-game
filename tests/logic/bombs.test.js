@@ -289,4 +289,18 @@ describe('tickBombs', () => {
     expect(state.bombs).not.toContain(bomb);
     expect(state.explosions).toHaveLength(1);
   });
+
+  it('leaves the same fuse for one big step as for many small steps summing to the same dt', () => {
+    const bigStepState = initGameState();
+    const bigStepBomb = placeBomb(bigStepState, 'player');
+    const smallStepsState = initGameState();
+    const smallStepsBomb = placeBomb(smallStepsState, 'player');
+
+    tickBombs(bigStepState, 1500);
+    for (let i = 0; i < 15; i += 1) {
+      tickBombs(smallStepsState, 100);
+    }
+
+    expect(smallStepsBomb.fuseMs).toBe(bigStepBomb.fuseMs);
+  });
 });
