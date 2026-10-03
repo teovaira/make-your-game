@@ -1,4 +1,10 @@
 import { TILE_SIZE_PX } from '../constants.js';
+export function createEntities(state) {
+  const playfield = document.querySelector('.playfield');
+  const player = document.createElement('div');
+  player.classList.add('sprite', 'sprite--player');
+  playfield.append(player);
+}
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
   player.style.transform = `translate(${state.player.x}px, ${state.player.y}px)`;
