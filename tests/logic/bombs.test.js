@@ -387,4 +387,35 @@ describe('tickBombs', () => {
     expect(state.bombs).toContain(behindWall);
     expect(state.explosions).toHaveLength(1);
   });
+
+  it('chains transitively, detonating a bomb that only the second bomb’s blast reaches', () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.maxBombs = 3;
+    state.player.blastRadius = 1;
+    state.player.row = 3;
+    state.player.col = 3;
+    const third = placeBomb(state, 'player');
+    third.fuseMs = BOMB_FUSE_MS + 2000;
+    state.player.row = 3;
+    state.player.col = 2;
+    const second = placeBomb(state, 'player');
+    second.fuseMs = BOMB_FUSE_MS + 1000;
+    state.player.row = 3;
+    state.player.col = 1;
+    placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toEqual([]);
+    expect(state.explosions).toHaveLength(3);
+  });
 });
