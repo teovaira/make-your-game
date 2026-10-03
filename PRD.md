@@ -4,7 +4,7 @@
 | ------------------ | -------------------------------------------------- |
 | **Document owner** | Theo (game logic) · Vasiliki (rendering & UI)      |
 | **Status**         | v1.1 — genre locked, verified against 2026 sources |
-| **Last updated**   | 2026-09-27                                         |
+| **Last updated**   | 2026-10-03                                         |
 | **Stakeholders**   | Project team, school reviewer/grader (zone01)      |
 | **Genre**          | **Bomberman** (from the pre-approved list)         |
 
@@ -207,16 +207,16 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 
 ## 10. Risks & Open Questions
 
-| Risk / Question                                                           | Mitigation / Next Step                                                                                                                                   |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~Genre not finalized~~                                                   | **RESOLVED — Bomberman selected**                                                                                                                        |
-| Team searches for the old DevTools "FPS chart" and can't find it          | Panel was redesigned; use the Frames track + Frame rendering stats (§7). Both members practice on the official jank demo before the graded profiling run |
-| `position: fixed` overlays break when nested inside the transformed board | Keep pause/scoreboard overlays as siblings of the board — enforced in code review (§6.2)                                                                 |
-| "Layer explosion" from over-applying `will-change`                        | Code review checklist item; verify layer count ≈ moving-sprite count via Layer borders before merging                                                    |
-| Garbage-collection pauses from per-frame allocations                      | Enforce object reuse pattern in loop-critical code during review; audit in the performance phase                                                         |
-| Bomb chain-reaction logic causes an unbounded loop / long task            | Cap chain depth per frame; profile with several bombs chained                                                                                            |
-| Tests silently pass because rAF isn't actually faked                      | Explicit `fakeTimers.toFake` config (§8); verify fake-timer behavior in the installed Vitest version                                                     |
-| Team member unfamiliarity with rendering pipeline concepts                | Reference the shared research summary and the source-audit document before implementation begins                                                         |
+| Risk / Question                                                           | Mitigation / Next Step                                                                                                                                                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~Genre not finalized~~                                                   | **RESOLVED — Bomberman selected**                                                                                                                                                                           |
+| Team searches for the old DevTools "FPS chart" and can't find it          | Panel was redesigned; use the Frames track + Frame rendering stats (§7). Both members practice on the official jank demo before the graded profiling run                                                    |
+| `position: fixed` overlays break when nested inside the transformed board | Keep pause/scoreboard overlays as siblings of the board — enforced in code review (§6.2)                                                                                                                    |
+| "Layer explosion" from over-applying `will-change`                        | Code review checklist item; verify layer count ≈ moving-sprite count via Layer borders before merging                                                                                                       |
+| Garbage-collection pauses from per-frame allocations                      | Enforce object reuse pattern in loop-critical code during review; audit in the performance phase                                                                                                            |
+| Bomb chain-reaction logic causes an unbounded loop / long task            | Each chained detonation removes one bomb, so the chain ends after at most as many steps as there are bombs; a test covers two bombs each inside the other's blast. Still profile with several bombs chained |
+| Tests silently pass because rAF isn't actually faked                      | Explicit `fakeTimers.toFake` config (§8); verify fake-timer behavior in the installed Vitest version                                                                                                        |
+| Team member unfamiliarity with rendering pipeline concepts                | Reference the shared research summary and the source-audit document before implementation begins                                                                                                            |
 
 ## 11. Milestones
 
