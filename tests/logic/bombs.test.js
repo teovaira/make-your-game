@@ -330,4 +330,14 @@ describe('tickBombs', () => {
     tickBombs(state, 1);
     expect(state.explosions).not.toContain(explosion);
   });
+
+  it('gives an explosion created during a tick its full duration', () => {
+    const state = initGameState();
+    placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.explosions).toHaveLength(1);
+    expect(state.explosions[0].durationMs).toBe(EXPLOSION_DURATION_MS);
+  });
 });
