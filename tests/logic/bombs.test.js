@@ -359,4 +359,32 @@ describe('tickBombs', () => {
     expect(state.bombs).toEqual([]);
     expect(state.explosions).toHaveLength(2);
   });
+
+  it('does not chain to a bomb behind a wall within the blast radius', () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#...#.#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.maxBombs = 2;
+    state.player.blastRadius = 2;
+    state.player.row = 3;
+    state.player.col = 5;
+    const behindWall = placeBomb(state, 'player');
+    // Longer than the trigger's fuse, so only a chain could detonate it in this tick.
+    behindWall.fuseMs = BOMB_FUSE_MS + 1000;
+    state.player.row = 3;
+    state.player.col = 3;
+    placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toContain(behindWall);
+    expect(state.explosions).toHaveLength(1);
+  });
 });
