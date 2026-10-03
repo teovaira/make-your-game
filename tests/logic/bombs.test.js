@@ -318,4 +318,16 @@ describe('tickBombs', () => {
     expect(bomb.fuseMs).toBe(BOMB_FUSE_MS);
     expect(explosion.durationMs).toBe(EXPLOSION_DURATION_MS);
   });
+
+  it('removes an explosion once its duration has passed, and not before', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+    const explosion = detonateBomb(state, bomb.id);
+
+    tickBombs(state, EXPLOSION_DURATION_MS - 1);
+    expect(state.explosions).toContain(explosion);
+
+    tickBombs(state, 1);
+    expect(state.explosions).not.toContain(explosion);
+  });
 });
