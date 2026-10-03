@@ -418,4 +418,24 @@ describe('tickBombs', () => {
     expect(state.bombs).toEqual([]);
     expect(state.explosions).toHaveLength(3);
   });
+
+  it('terminates when two bombs are each inside the other’s blast', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.maxBombs = 2;
+    state.player.blastRadius = 1;
+    state.player.row = 2;
+    state.player.col = 3;
+    const right = placeBomb(state, 'player');
+    right.fuseMs = BOMB_FUSE_MS + 1000;
+    state.player.row = 2;
+    state.player.col = 2;
+    placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toEqual([]);
+    expect(state.explosions).toHaveLength(2);
+    expect(state.player.activeBombs).toBe(0);
+  });
 });
