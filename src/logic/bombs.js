@@ -69,6 +69,13 @@ export function detonateBomb(state, bombId) {
 }
 
 export function tickBombs(state, dt) {
+  for (let i = state.explosions.length - 1; i >= 0; i -= 1) {
+    const explosion = state.explosions[i];
+    explosion.durationMs -= dt;
+    if (explosion.durationMs <= 0) {
+      state.explosions.splice(i, 1);
+    }
+  }
   for (let i = 0; i < state.bombs.length; i += 1) {
     state.bombs[i].fuseMs -= dt;
   }
