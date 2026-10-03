@@ -1,7 +1,23 @@
 import { test, expect, afterEach } from 'vitest';
-import { renderEntities } from '../../src/render/renderEntities.js';
+import { renderEntities, createEntities } from '../../src/render/renderEntities.js';
+import { createPlayfieldDOM } from '../../src/render/renderGrid.js';
 afterEach(() => {
   document.body.innerHTML = '';
+});
+test('creates a player sprite in the playfield', () => {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  document.body.append(playfield);
+  const state = {
+    player: {
+      x: 0,
+      y: 0,
+    },
+  };
+  createEntities(state);
+  expect(playfield.querySelector('.sprite--player')).not.toBeNull();
 });
 test('positions the player using transform from state coordinates', () => {
   const state = {
