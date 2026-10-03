@@ -340,4 +340,23 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(1);
     expect(state.explosions[0].durationMs).toBe(EXPLOSION_DURATION_MS);
   });
+
+  it('detonates a bomb caught in another bomb’s blast within the same tick', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.maxBombs = 2;
+    state.player.row = 2;
+    state.player.col = 3;
+    const chained = placeBomb(state, 'player');
+    // Longer than the trigger's fuse, so only the chain can detonate it in this tick.
+    chained.fuseMs = BOMB_FUSE_MS + 1000;
+    state.player.row = 2;
+    state.player.col = 2;
+    placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toEqual([]);
+    expect(state.explosions).toHaveLength(2);
+  });
 });
