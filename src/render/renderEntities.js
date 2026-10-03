@@ -4,6 +4,12 @@ export function createEntities(state) {
   const player = document.createElement('div');
   player.classList.add('sprite', 'sprite--player');
   playfield.append(player);
+  for (const enemy of state.enemies) {
+    const enemies = document.createElement('div');
+    enemies.classList.add('sprite', 'sprite--enemy');
+    enemies.dataset.entityId = enemy.id;
+    playfield.append(enemies);
+  }
 }
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
