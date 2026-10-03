@@ -79,9 +79,31 @@ export function tickBombs(state, dt) {
   for (let i = 0; i < state.bombs.length; i += 1) {
     state.bombs[i].fuseMs -= dt;
   }
-  let fired = state.bombs.find((bomb) => bomb.fuseMs <= 0);
+  let fired = findFiringBomb(state);
   while (fired) {
     detonateBomb(state, fired.id);
-    fired = state.bombs.find((bomb) => bomb.fuseMs <= 0);
+    fired = findFiringBomb(state);
   }
+}
+
+function findFiringBomb(state) {
+  for (let i = 0; i < state.bombs.length; i += 1) {
+    const bomb = state.bombs[i];
+    if (bomb.fuseMs <= 0 || isInLiveBlast(state, bomb)) {
+      return bomb;
+    }
+  }
+  return null;
+}
+
+function isInLiveBlast(state, bomb) {
+  for (let i = 0; i < state.explosions.length; i += 1) {
+    const cells = state.explosions[i].cells;
+    for (let j = 0; j < cells.length; j += 1) {
+      if (cells[j].row === bomb.row && cells[j].col === bomb.col) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
