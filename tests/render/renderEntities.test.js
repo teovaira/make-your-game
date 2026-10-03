@@ -15,6 +15,7 @@ test('creates a player sprite in the playfield', () => {
       x: 0,
       y: 0,
     },
+    enemies: [],
   };
   createEntities(state);
   expect(playfield.querySelector('.sprite--player')).not.toBeNull();
