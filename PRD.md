@@ -4,7 +4,7 @@
 | ------------------ | -------------------------------------------------- |
 | **Document owner** | Theo (game logic) · Vasiliki (rendering & UI)      |
 | **Status**         | v1.1 — genre locked, verified against 2026 sources |
-| **Last updated**   | 2026-10-03                                         |
+| **Last updated**   | 2026-09-27                                         |
 | **Stakeholders**   | Project team, school reviewer/grader (zone01)      |
 | **Genre**          | **Bomberman** (from the pre-approved list)         |
 
