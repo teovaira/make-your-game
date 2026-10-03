@@ -278,4 +278,15 @@ describe('tickBombs', () => {
     expect(state.bombs).not.toContain(bomb);
     expect(state.explosions).toHaveLength(1);
   });
+
+  it('fires when a frame overshoots the remaining fuse', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+    tickBombs(state, BOMB_FUSE_MS - 1);
+
+    tickBombs(state, 100);
+
+    expect(state.bombs).not.toContain(bomb);
+    expect(state.explosions).toHaveLength(1);
+  });
 });
