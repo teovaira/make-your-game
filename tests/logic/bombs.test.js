@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { placeBomb, detonateBomb } from '../../src/logic/bombs.js';
+import { placeBomb, detonateBomb, tickBombs } from '../../src/logic/bombs.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS } from '../../src/constants.js';
 
 // '#' wall, 's' soft, '.' empty, 'e' exit — swapped into a real initGameState() so
@@ -254,5 +254,18 @@ describe('detonateBomb', () => {
     const secondExplosion = detonateBomb(state, secondBomb.id);
 
     expect(secondExplosion.id).not.toBe(firstExplosion.id);
+  });
+});
+
+describe('tickBombs', () => {
+  it('counts the fuse down by dt and does not fire before BOMB_FUSE_MS', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS - 1);
+
+    expect(bomb.fuseMs).toBe(1);
+    expect(state.bombs).toContain(bomb);
+    expect(state.explosions).toEqual([]);
   });
 });
