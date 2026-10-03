@@ -67,3 +67,9 @@ export function detonateBomb(state, bombId) {
   state.explosions.push(explosion);
   return explosion;
 }
+
+export function tickBombs(state, dt) {
+  for (let i = 0; i < state.bombs.length; i += 1) {
+    state.bombs[i].fuseMs -= dt;
+  }
+}
