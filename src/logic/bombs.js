@@ -72,4 +72,9 @@ export function tickBombs(state, dt) {
   for (let i = 0; i < state.bombs.length; i += 1) {
     state.bombs[i].fuseMs -= dt;
   }
+  let fired = state.bombs.find((bomb) => bomb.fuseMs <= 0);
+  while (fired) {
+    detonateBomb(state, fired.id);
+    fired = state.bombs.find((bomb) => bomb.fuseMs <= 0);
+  }
 }
