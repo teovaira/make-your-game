@@ -303,4 +303,19 @@ describe('tickBombs', () => {
 
     expect(smallStepsBomb.fuseMs).toBe(bigStepBomb.fuseMs);
   });
+
+  it('changes no fuse and no explosion duration on a zero-dt tick', () => {
+    const state = initGameState();
+    state.player.maxBombs = 2;
+    const bomb = placeBomb(state, 'player');
+    state.player.row = 4;
+    state.player.col = 4;
+    const otherBomb = placeBomb(state, 'player');
+    const explosion = detonateBomb(state, otherBomb.id);
+
+    tickBombs(state, 0);
+
+    expect(bomb.fuseMs).toBe(BOMB_FUSE_MS);
+    expect(explosion.durationMs).toBe(EXPLOSION_DURATION_MS);
+  });
 });
