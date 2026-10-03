@@ -268,4 +268,14 @@ describe('tickBombs', () => {
     expect(state.bombs).toContain(bomb);
     expect(state.explosions).toEqual([]);
   });
+
+  it('fires at exactly BOMB_FUSE_MS', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).not.toContain(bomb);
+    expect(state.explosions).toHaveLength(1);
+  });
 });
