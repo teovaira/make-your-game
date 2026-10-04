@@ -69,7 +69,10 @@ export function detonateBomb(state, bombId) {
 
 export function tickBombs(state, dt) {
   // Existing flames age before any fuse fires, so an explosion created later in this tick
-  // starts with its full duration instead of losing this frame's dt.
+  // starts with its full duration instead of losing this frame's dt. A fuse that ran out
+  // partway through the frame still gets that full duration, so a flame can outlast its
+  // exact end by less than one frame's dt (under 17 ms at 60 Hz); accepted, since carrying
+  // the overshoot through chains would cost real complexity for an unnoticeable error.
   for (let i = state.explosions.length - 1; i >= 0; i -= 1) {
     const explosion = state.explosions[i];
     explosion.durationMs -= dt;
