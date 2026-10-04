@@ -16,6 +16,7 @@ test('creates a player sprite in the playfield', () => {
       y: 0,
     },
     enemies: [],
+    bombs: [],
   };
   createEntities(state);
   expect(playfield.querySelector('.sprite--player')).not.toBeNull();
@@ -32,6 +33,7 @@ test('create a enemy sprite in the playfield', () => {
         id: 'enemy-1',
       },
     ],
+    bombs: [],
   };
   createEntities(state);
   expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).not.toBeNull();
