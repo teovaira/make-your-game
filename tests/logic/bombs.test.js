@@ -361,6 +361,20 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(1);
   });
 
+  it('fires two unrelated bombs whose fuses run out in the same tick', () => {
+    const state = initGameState();
+    // Opposite corners, outside each other's blast, so each must fire by its own fuse.
+    state.grid = gridFrom(OPEN_5);
+    state.player.maxBombs = 2;
+    placeAt(state, 1, 1);
+    placeAt(state, 3, 3);
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toEqual([]);
+    expect(state.explosions).toHaveLength(2);
+  });
+
   it('fires when a frame overshoots the remaining fuse', () => {
     const state = initGameState();
     const bomb = placeBomb(state, 'player');
