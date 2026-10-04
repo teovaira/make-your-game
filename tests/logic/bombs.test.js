@@ -261,14 +261,14 @@ describe('detonateBomb', () => {
     expect(explosion.cells).toHaveLength(7);
   });
 
-  it('includes a soft block and stops the arm there', () => {
+  it('includes a soft block and stops the arm there in all four directions', () => {
     const state = initGameState();
     state.grid = gridFrom([
       '#######',
       '#.....#',
-      '#.....#',
-      '#...s.#',
-      '#.....#',
+      '#..s..#',
+      '#.s.s.#',
+      '#..s..#',
       '#.....#',
       '#######',
     ]);
@@ -277,9 +277,16 @@ describe('detonateBomb', () => {
 
     const explosion = detonateBomb(state, bomb.id);
 
-    expect(explosion.cells).toContainEqual({ row: 3, col: 4 });
-    expect(explosion.cells).not.toContainEqual({ row: 3, col: 5 });
-    expect(explosion.cells).toHaveLength(8);
+    expect(explosion.cells).toEqual(
+      expect.arrayContaining([
+        { row: 3, col: 3 },
+        { row: 2, col: 3 },
+        { row: 4, col: 3 },
+        { row: 3, col: 2 },
+        { row: 3, col: 4 },
+      ])
+    );
+    expect(explosion.cells).toHaveLength(5);
   });
 
   it('includes an exit cell without stopping the arm', () => {
