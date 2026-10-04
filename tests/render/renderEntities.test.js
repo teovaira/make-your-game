@@ -72,6 +72,36 @@ test('removes a bomb sprite when the bomb no longer exists in the state', () => 
   createEntities(state);
   expect(playfield.querySelector(`.sprite--bomb[data-entity-id=bomb-1]`)).toBeNull();
 });
+test('creates explosion sprites in the playfield', () => {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  document.body.append(playfield);
+  const state = {
+    enemies: [],
+    bombs: [],
+    explosions: [
+      {
+        id: 'explosion-1',
+        cells: [
+          {
+            row: 2,
+            col: 3,
+          },
+          {
+            row: 2,
+            col: 4,
+          },
+        ],
+      },
+    ],
+  };
+  createEntities(state);
+  expect(playfield.querySelectorAll(`.sprite--explosion[data-entity-id=explosion-1]`).length).toBe(
+    2
+  );
+});
 test('positions the player using transform from state coordinates', () => {
   const state = {
     player: {
