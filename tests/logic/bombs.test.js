@@ -142,6 +142,22 @@ describe('detonateBomb', () => {
     expect(state.player.activeBombs).toBe(0);
   });
 
+  it("frees only the detonated bomb's slot when other bombs are still ticking", () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.maxBombs = 2;
+    state.player.row = 1;
+    state.player.col = 1;
+    const bomb = placeBomb(state, 'player');
+    state.player.row = 3;
+    state.player.col = 3;
+    placeBomb(state, 'player');
+
+    detonateBomb(state, bomb.id);
+
+    expect(state.player.activeBombs).toBe(1);
+  });
+
   it('throws for an id not in state.bombs', () => {
     const state = initGameState();
     state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
