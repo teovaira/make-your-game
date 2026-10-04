@@ -1,4 +1,3 @@
-// Owner: Theo. See ROADMAP.md §4.3 for placeBomb/detonateBomb/tickBombs.
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS } from '../constants.js';
 
 const ARM_STEPS = [
