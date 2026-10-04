@@ -197,6 +197,14 @@ describe('detonateBomb', () => {
 
     const explosion = detonateBomb(state, bomb.id);
 
+    expect(explosion.cells).toEqual(
+      expect.arrayContaining([
+        { row: 1, col: 3 },
+        { row: 5, col: 3 },
+        { row: 3, col: 1 },
+        { row: 3, col: 5 },
+      ])
+    );
     expect(explosion.cells).toHaveLength(9);
   });
 
