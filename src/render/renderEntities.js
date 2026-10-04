@@ -16,6 +16,14 @@ export function createEntities(state) {
     bombs.dataset.entityId = bomb.id;
     playfield.append(bombs);
   }
+  const bombs = document.querySelectorAll('.sprite--bomb');
+  for (const bomb of bombs) {
+    const bombId = bomb.dataset.entityId;
+    const bombExists = state.bombs.some((stateBomb) => stateBomb.id === bombId);
+    if (bombExists === false) {
+      bomb.remove();
+    }
+  }
 }
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
