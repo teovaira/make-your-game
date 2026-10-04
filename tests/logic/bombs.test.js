@@ -534,7 +534,7 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(3);
   });
 
-  it("terminates when two bombs are each inside the other's blast", () => {
+  it("detonates each bomb once when two bombs are each inside the other's blast", () => {
     const state = initGameState();
     state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
