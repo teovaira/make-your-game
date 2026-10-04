@@ -392,6 +392,17 @@ describe('tickBombs', () => {
     expect(state.explosions).not.toContain(explosion);
   });
 
+  it('removes an explosion when a frame overshoots its remaining duration', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+    const explosion = detonateBomb(state, bomb.id);
+    tickBombs(state, EXPLOSION_DURATION_MS - 1);
+
+    tickBombs(state, 100);
+
+    expect(state.explosions).not.toContain(explosion);
+  });
+
   it('gives an explosion created during a tick its full duration', () => {
     const state = initGameState();
     placeBomb(state, 'player');
