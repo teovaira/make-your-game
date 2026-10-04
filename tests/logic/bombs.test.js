@@ -56,7 +56,7 @@ describe('placeBomb', () => {
     expect(state.bombs).toEqual([]);
   });
 
-  it('returns null when a bomb already sits on the player’s tile', () => {
+  it("returns null when a bomb already sits on the player's tile", () => {
     const state = initGameState();
     // Raised above 1 so this is isolated from the maxBombs case above: activeBombs stays
     // below maxBombs, so only the same-tile check can be what returns null.
@@ -453,7 +453,7 @@ describe('tickBombs', () => {
     expect(state.explosions[0].durationMs).toBe(EXPLOSION_DURATION_MS);
   });
 
-  it('detonates a bomb caught in another bomb’s blast within the same tick', () => {
+  it("detonates a bomb caught in another bomb's blast within the same tick", () => {
     const state = initGameState();
     state.grid = gridFrom([
       '#######',
@@ -511,7 +511,7 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(1);
   });
 
-  it('chains transitively, detonating a bomb that only the second bomb’s blast reaches', () => {
+  it("chains transitively, detonating a bomb that only the second bomb's blast reaches", () => {
     const state = initGameState();
     state.grid = gridFrom([
       '#######',
@@ -542,7 +542,7 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(3);
   });
 
-  it('terminates when two bombs are each inside the other’s blast', () => {
+  it("terminates when two bombs are each inside the other's blast", () => {
     const state = initGameState();
     state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
     state.player.maxBombs = 2;
