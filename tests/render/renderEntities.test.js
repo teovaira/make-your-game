@@ -36,6 +36,23 @@ test('create a enemy sprite in the playfield', () => {
   createEntities(state);
   expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).not.toBeNull();
 });
+test('create a bomb sprite in the playfield', () => {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  document.body.append(playfield);
+  const state = {
+    bombs: [
+      {
+        id: 'bomb-1',
+      },
+    ],
+    enemies: [],
+  };
+  createEntities(state);
+  expect(playfield.querySelector(`.sprite--bomb[data-entity-id=bomb-1]`)).not.toBeNull();
+});
 test('positions the player using transform from state coordinates', () => {
   const state = {
     player: {
