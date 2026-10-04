@@ -24,6 +24,14 @@ export function createEntities(state) {
       bomb.remove();
     }
   }
+  for (const explosion of state.explosions) {
+    for (const cell of explosion.cells) {
+      const explosionElement = document.createElement('div');
+      explosionElement.classList.add('sprite', 'sprite--explosion');
+      explosionElement.dataset.entityId = explosion.id;
+      playfield.append(explosionElement);
+    }
+  }
 }
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
