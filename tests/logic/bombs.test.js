@@ -421,6 +421,24 @@ describe('tickBombs', () => {
     expect(state.explosions).toEqual([]);
   });
 
+  it('detonates a bomb sitting in a flame left from an earlier frame, even on a zero-dt tick', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.row = 2;
+    state.player.col = 2;
+    const trigger = placeBomb(state, 'player');
+    detonateBomb(state, trigger.id);
+    tickBombs(state, 100);
+    state.player.row = 2;
+    state.player.col = 3;
+    const inFlame = placeBomb(state, 'player');
+
+    tickBombs(state, 0);
+
+    expect(state.bombs).not.toContain(inFlame);
+    expect(state.explosions).toHaveLength(2);
+  });
+
   it('gives an explosion created during a tick its full duration', () => {
     const state = initGameState();
     placeBomb(state, 'player');
