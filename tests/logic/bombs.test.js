@@ -533,6 +533,23 @@ describe('tickBombs', () => {
     expect(state.explosions).toHaveLength(1);
   });
 
+  it('does not chain to bombs sharing only a row or only a column with a flame cell', () => {
+    const state = initGameState();
+    state.grid = gridFrom(OPEN_5);
+    state.player.maxBombs = 3;
+    // The trigger's flame covers (1,1), (2,1) and (1,2). These two share column 1 or row 2
+    // with a flame cell without sitting on one.
+    const sameCol = placeAt(state, 3, 1);
+    sameCol.fuseMs = OUTLASTS_TRIGGER_MS;
+    const sameRow = placeAt(state, 2, 3);
+    sameRow.fuseMs = OUTLASTS_TRIGGER_MS;
+    placeAt(state, 1, 1);
+
+    tickBombs(state, BOMB_FUSE_MS);
+
+    expect(state.bombs).toEqual([sameCol, sameRow]);
+  });
+
   it("chains transitively, detonating a bomb that only the second bomb's blast reaches", () => {
     const state = initGameState();
     state.grid = gridFrom(OPEN_7);
