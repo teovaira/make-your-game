@@ -7,6 +7,8 @@ const ARM_STEPS = [
   { dRow: 0, dCol: 1 },
 ];
 
+// Module-level rather than on state, so ids stay unique across restarts and a renderer that
+// keys DOM elements by id never mistakes a new bomb or flame for one from the last game.
 let nextBombId = 0;
 let nextExplosionId = 0;
 
@@ -85,7 +87,7 @@ export function tickBombs(state, dt) {
   }
   // Each detonation removes a bomb and nothing adds one mid-tick, so no chain needs more
   // passes than the bombs present now. The bound also keeps a bug that left a detonated
-  // bomb in place from spinning forever, which a synchronous test cannot time out.
+  // bomb in place from spinning forever, which would freeze the game and hang the test run.
   for (let remaining = state.bombs.length; remaining > 0; remaining -= 1) {
     const fired = findFiringBomb(state);
     if (!fired) {
