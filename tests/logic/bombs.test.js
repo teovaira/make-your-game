@@ -68,6 +68,7 @@ describe('placeBomb', () => {
     expect(first).not.toBeNull();
     expect(second).toBeNull();
     expect(state.bombs).toEqual([first]);
+    expect(state.player.activeBombs).toBe(1);
   });
 
   it('gives each bomb a distinct id', () => {
