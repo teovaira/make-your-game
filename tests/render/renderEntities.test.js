@@ -17,6 +17,7 @@ test('creates a player sprite in the playfield', () => {
     },
     enemies: [],
     bombs: [],
+    explosions: [],
   };
   createEntities(state);
   expect(playfield.querySelector('.sprite--player')).not.toBeNull();
@@ -34,6 +35,7 @@ test('create a enemy sprite in the playfield', () => {
       },
     ],
     bombs: [],
+    explosions: [],
   };
   createEntities(state);
   expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).not.toBeNull();
@@ -51,6 +53,7 @@ test('create a bomb sprite in the playfield', () => {
       },
     ],
     enemies: [],
+    explosions: [],
   };
   createEntities(state);
   expect(playfield.querySelector(`.sprite--bomb[data-entity-id=bomb-1]`)).not.toBeNull();
@@ -63,6 +66,7 @@ test('removes a bomb sprite when the bomb no longer exists in the state', () => 
   const state = {
     bombs: [],
     enemies: [],
+    explosions: [],
   };
   document.body.append(playfield);
   const bombsElement = document.createElement('div');
