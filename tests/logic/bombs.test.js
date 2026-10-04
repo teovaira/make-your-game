@@ -192,6 +192,28 @@ describe('detonateBomb', () => {
     expect(explosion.cells).toHaveLength(5);
   });
 
+  it("uses the radius the bomb was placed with, not the player's current radius", () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.row = 3;
+    state.player.col = 3;
+    const bomb = placeBomb(state, 'player');
+    // A fire-up picked up while the bomb is ticking must not grow a blast already placed.
+    state.player.blastRadius = 2;
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.cells).toHaveLength(5);
+  });
+
   it('stops an arm at a wall and excludes the wall cell', () => {
     const state = initGameState();
     state.grid = gridFrom([
