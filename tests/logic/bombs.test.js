@@ -348,13 +348,21 @@ describe('tickBombs', () => {
   // Tests without a gridFrom grid keep initGameState's random board. Their bomb sits on the
   // spawn tile, and a radius-1 blast there stays inside the always-empty spawn zone and the
   // border walls, so the random soft blocks never change the result.
-  it('counts the fuse down by dt and does not fire before BOMB_FUSE_MS', () => {
+  it('counts the fuse down by dt', () => {
+    const state = initGameState();
+    const bomb = placeBomb(state, 'player');
+
+    tickBombs(state, 1000);
+
+    expect(bomb.fuseMs).toBe(BOMB_FUSE_MS - 1000);
+  });
+
+  it('does not fire 1 ms before BOMB_FUSE_MS', () => {
     const state = initGameState();
     const bomb = placeBomb(state, 'player');
 
     tickBombs(state, BOMB_FUSE_MS - 1);
 
-    expect(bomb.fuseMs).toBe(1);
     expect(state.bombs).toContain(bomb);
     expect(state.explosions).toEqual([]);
   });
