@@ -106,6 +106,26 @@ test('creates explosion sprites in the playfield', () => {
     2
   );
 });
+test('removes explosion sprites when the explosion no longer exists in the state', () => {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  const state = {
+    enemies: [],
+    bombs: [],
+    explosions: [],
+  };
+  document.body.append(playfield);
+  const explosionElement = document.createElement('div');
+  explosionElement.classList.add('sprite', 'sprite--explosion');
+  explosionElement.dataset.entityId = 'explosion-1';
+  playfield.append(explosionElement);
+  createEntities(state);
+  expect(document.querySelectorAll(`.sprite--explosion[data-entity-id=explosion-1]`).length).toBe(
+    0
+  );
+});
 test('positions the player using transform from state coordinates', () => {
   const state = {
     player: {
