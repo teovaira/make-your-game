@@ -10,6 +10,19 @@ function gridFrom(rows) {
   return rows.map((row) => row.split('').map((ch) => ({ type: CELL_TYPES[ch] })));
 }
 
+const OPEN_5 = ['#####', '#...#', '#...#', '#...#', '#####'];
+const OPEN_7 = ['#######', '#.....#', '#.....#', '#.....#', '#.....#', '#.....#', '#######'];
+
+// Longer than a freshly placed bomb's fuse, so in a tick of BOMB_FUSE_MS only a chain can
+// detonate a bomb given this fuse.
+const OUTLASTS_TRIGGER_MS = BOMB_FUSE_MS + 1000;
+
+function placeAt(state, row, col) {
+  state.player.row = row;
+  state.player.col = col;
+  return placeBomb(state, 'player');
+}
+
 describe('placeBomb', () => {
   it("returns a bomb on the player's tile with a full fuse, the player's radius and the owner id", () => {
     const state = initGameState();
@@ -87,10 +100,8 @@ describe('placeBomb', () => {
 describe('detonateBomb', () => {
   it('returns an explosion with the centre and 4 neighbours at full duration for a radius-1 bomb in open ground', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
-    state.player.row = 2;
-    state.player.col = 2;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_5);
+    const bomb = placeAt(state, 2, 2);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -109,10 +120,8 @@ describe('detonateBomb', () => {
 
   it('adds the explosion to state.explosions', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
-    state.player.row = 2;
-    state.player.col = 2;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_5);
+    const bomb = placeAt(state, 2, 2);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -121,10 +130,8 @@ describe('detonateBomb', () => {
 
   it('removes the bomb from state.bombs', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
-    state.player.row = 2;
-    state.player.col = 2;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_5);
+    const bomb = placeAt(state, 2, 2);
 
     detonateBomb(state, bomb.id);
 
@@ -133,10 +140,8 @@ describe('detonateBomb', () => {
 
   it('decrements player.activeBombs', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
-    state.player.row = 2;
-    state.player.col = 2;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_5);
+    const bomb = placeAt(state, 2, 2);
 
     detonateBomb(state, bomb.id);
 
@@ -145,14 +150,10 @@ describe('detonateBomb', () => {
 
   it("frees only the detonated bomb's slot when other bombs are still ticking", () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
-    state.player.row = 1;
-    state.player.col = 1;
-    const bomb = placeBomb(state, 'player');
-    state.player.row = 3;
-    state.player.col = 3;
-    placeBomb(state, 'player');
+    const bomb = placeAt(state, 1, 1);
+    placeAt(state, 3, 3);
 
     detonateBomb(state, bomb.id);
 
@@ -161,26 +162,16 @@ describe('detonateBomb', () => {
 
   it('throws for an id not in state.bombs', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
 
     expect(() => detonateBomb(state, 'no-such-bomb')).toThrow('no-such-bomb');
   });
 
   it("matches the bomb's radius in arm length", () => {
     const state = initGameState();
-    state.grid = gridFrom([
-      '#######',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#######',
-    ]);
-    state.player.row = 3;
-    state.player.col = 3;
+    state.grid = gridFrom(OPEN_7);
     state.player.blastRadius = 2;
-    const bomb = placeBomb(state, 'player');
+    const bomb = placeAt(state, 3, 3);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -190,18 +181,8 @@ describe('detonateBomb', () => {
   it('ends an arm at the radius when open ground continues past it', () => {
     const state = initGameState();
     // Open for two tiles in every direction, so only the radius can end a radius-1 arm.
-    state.grid = gridFrom([
-      '#######',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#######',
-    ]);
-    state.player.row = 3;
-    state.player.col = 3;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_7);
+    const bomb = placeAt(state, 3, 3);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -211,18 +192,8 @@ describe('detonateBomb', () => {
 
   it("uses the radius the bomb was placed with, not the player's current radius", () => {
     const state = initGameState();
-    state.grid = gridFrom([
-      '#######',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#######',
-    ]);
-    state.player.row = 3;
-    state.player.col = 3;
-    const bomb = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_7);
+    const bomb = placeAt(state, 3, 3);
     // A fire-up picked up while the bomb is ticking must not grow a blast already placed.
     state.player.blastRadius = 2;
 
@@ -242,10 +213,8 @@ describe('detonateBomb', () => {
       '#.....#',
       '#######',
     ]);
-    state.player.row = 3;
-    state.player.col = 3;
     state.player.blastRadius = 2;
-    const bomb = placeBomb(state, 'player');
+    const bomb = placeAt(state, 3, 3);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -265,10 +234,8 @@ describe('detonateBomb', () => {
       '#.....#',
       '#######',
     ]);
-    state.player.row = 3;
-    state.player.col = 3;
     state.player.blastRadius = 2;
-    const bomb = placeBomb(state, 'player');
+    const bomb = placeAt(state, 3, 3);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -288,10 +255,8 @@ describe('detonateBomb', () => {
       '#.....#',
       '#######',
     ]);
-    state.player.row = 3;
-    state.player.col = 3;
     state.player.blastRadius = 2;
-    const bomb = placeBomb(state, 'player');
+    const bomb = placeAt(state, 3, 3);
 
     const explosion = detonateBomb(state, bomb.id);
 
@@ -302,14 +267,10 @@ describe('detonateBomb', () => {
 
   it('gives each explosion a distinct id', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
-    state.player.row = 1;
-    state.player.col = 1;
-    const firstBomb = placeBomb(state, 'player');
-    state.player.row = 3;
-    state.player.col = 3;
-    const secondBomb = placeBomb(state, 'player');
+    const firstBomb = placeAt(state, 1, 1);
+    const secondBomb = placeAt(state, 3, 3);
 
     const firstExplosion = detonateBomb(state, firstBomb.id);
     const secondExplosion = detonateBomb(state, secondBomb.id);
@@ -319,6 +280,9 @@ describe('detonateBomb', () => {
 });
 
 describe('tickBombs', () => {
+  // Tests without a gridFrom grid keep initGameState's random board. Their bomb sits on the
+  // spawn tile, and a radius-1 blast there stays inside the always-empty spawn zone and the
+  // border walls, so the random soft blocks never change the result.
   it('counts the fuse down by dt and does not fire before BOMB_FUSE_MS', () => {
     const state = initGameState();
     const bomb = placeBomb(state, 'player');
@@ -368,14 +332,10 @@ describe('tickBombs', () => {
   it('changes no fuse and no explosion duration on a zero-dt tick', () => {
     const state = initGameState();
     // Bombs at opposite corners, outside each other's blast, so the tick can't chain one off.
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
-    state.player.row = 1;
-    state.player.col = 1;
-    const bomb = placeBomb(state, 'player');
-    state.player.row = 3;
-    state.player.col = 3;
-    const otherBomb = placeBomb(state, 'player');
+    const bomb = placeAt(state, 1, 1);
+    const otherBomb = placeAt(state, 3, 3);
     const explosion = detonateBomb(state, otherBomb.id);
 
     tickBombs(state, 0);
@@ -409,14 +369,10 @@ describe('tickBombs', () => {
 
   it('removes every explosion that expires in the same tick', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
-    state.player.row = 1;
-    state.player.col = 1;
-    const first = placeBomb(state, 'player');
-    state.player.row = 3;
-    state.player.col = 3;
-    const second = placeBomb(state, 'player');
+    const first = placeAt(state, 1, 1);
+    const second = placeAt(state, 3, 3);
     detonateBomb(state, first.id);
     detonateBomb(state, second.id);
 
@@ -427,15 +383,12 @@ describe('tickBombs', () => {
 
   it('detonates a bomb sitting in a flame left from an earlier frame, even on a zero-dt tick', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
-    state.player.row = 2;
-    state.player.col = 2;
-    const trigger = placeBomb(state, 'player');
+    state.grid = gridFrom(OPEN_5);
+    const trigger = placeAt(state, 2, 2);
     detonateBomb(state, trigger.id);
+    // Ages the flame first, so it is left over from an earlier frame, not created this tick.
     tickBombs(state, 100);
-    state.player.row = 2;
-    state.player.col = 3;
-    const inFlame = placeBomb(state, 'player');
+    const inFlame = placeAt(state, 2, 3);
 
     tickBombs(state, 0);
 
@@ -455,27 +408,14 @@ describe('tickBombs', () => {
 
   it("detonates a bomb caught in another bomb's blast within the same tick", () => {
     const state = initGameState();
-    state.grid = gridFrom([
-      '#######',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#######',
-    ]);
+    state.grid = gridFrom(OPEN_7);
     state.player.maxBombs = 2;
-    state.player.row = 3;
-    state.player.col = 3;
-    const chained = placeBomb(state, 'player');
-    // Longer than the trigger's fuse, so only the chain can detonate it in this tick.
-    chained.fuseMs = BOMB_FUSE_MS + 1000;
+    const chained = placeAt(state, 3, 3);
+    chained.fuseMs = OUTLASTS_TRIGGER_MS;
     // Radius 2 from two tiles away: the trigger reaches the chained bomb, but the chained
     // bomb's radius-1 blast does not reach back, so this is a one-way chain.
     state.player.blastRadius = 2;
-    state.player.row = 3;
-    state.player.col = 1;
-    placeBomb(state, 'player');
+    placeAt(state, 3, 1);
 
     tickBombs(state, BOMB_FUSE_MS);
 
@@ -496,14 +436,9 @@ describe('tickBombs', () => {
     ]);
     state.player.maxBombs = 2;
     state.player.blastRadius = 2;
-    state.player.row = 3;
-    state.player.col = 5;
-    const behindWall = placeBomb(state, 'player');
-    // Longer than the trigger's fuse, so only a chain could detonate it in this tick.
-    behindWall.fuseMs = BOMB_FUSE_MS + 1000;
-    state.player.row = 3;
-    state.player.col = 3;
-    placeBomb(state, 'player');
+    const behindWall = placeAt(state, 3, 5);
+    behindWall.fuseMs = OUTLASTS_TRIGGER_MS;
+    placeAt(state, 3, 3);
 
     tickBombs(state, BOMB_FUSE_MS);
 
@@ -513,28 +448,14 @@ describe('tickBombs', () => {
 
   it("chains transitively, detonating a bomb that only the second bomb's blast reaches", () => {
     const state = initGameState();
-    state.grid = gridFrom([
-      '#######',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#.....#',
-      '#######',
-    ]);
+    state.grid = gridFrom(OPEN_7);
     state.player.maxBombs = 3;
     state.player.blastRadius = 1;
-    state.player.row = 3;
-    state.player.col = 3;
-    const third = placeBomb(state, 'player');
-    third.fuseMs = BOMB_FUSE_MS + 2000;
-    state.player.row = 3;
-    state.player.col = 2;
-    const second = placeBomb(state, 'player');
-    second.fuseMs = BOMB_FUSE_MS + 1000;
-    state.player.row = 3;
-    state.player.col = 1;
-    placeBomb(state, 'player');
+    const third = placeAt(state, 3, 3);
+    third.fuseMs = OUTLASTS_TRIGGER_MS;
+    const second = placeAt(state, 3, 2);
+    second.fuseMs = OUTLASTS_TRIGGER_MS;
+    placeAt(state, 3, 1);
 
     tickBombs(state, BOMB_FUSE_MS);
 
@@ -544,16 +465,12 @@ describe('tickBombs', () => {
 
   it("terminates when two bombs are each inside the other's blast", () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom(OPEN_5);
     state.player.maxBombs = 2;
     state.player.blastRadius = 1;
-    state.player.row = 2;
-    state.player.col = 3;
-    const right = placeBomb(state, 'player');
-    right.fuseMs = BOMB_FUSE_MS + 1000;
-    state.player.row = 2;
-    state.player.col = 2;
-    placeBomb(state, 'player');
+    const right = placeAt(state, 2, 3);
+    right.fuseMs = OUTLASTS_TRIGGER_MS;
+    placeAt(state, 2, 2);
 
     tickBombs(state, BOMB_FUSE_MS);
 
