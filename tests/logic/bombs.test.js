@@ -403,6 +403,24 @@ describe('tickBombs', () => {
     expect(state.explosions).not.toContain(explosion);
   });
 
+  it('removes every explosion that expires in the same tick', () => {
+    const state = initGameState();
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.player.maxBombs = 2;
+    state.player.row = 1;
+    state.player.col = 1;
+    const first = placeBomb(state, 'player');
+    state.player.row = 3;
+    state.player.col = 3;
+    const second = placeBomb(state, 'player');
+    detonateBomb(state, first.id);
+    detonateBomb(state, second.id);
+
+    tickBombs(state, EXPLOSION_DURATION_MS);
+
+    expect(state.explosions).toEqual([]);
+  });
+
   it('gives an explosion created during a tick its full duration', () => {
     const state = initGameState();
     placeBomb(state, 'player');
