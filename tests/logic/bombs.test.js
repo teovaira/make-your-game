@@ -404,15 +404,26 @@ describe('tickBombs', () => {
 
   it('detonates a bomb caught in another bomb’s blast within the same tick', () => {
     const state = initGameState();
-    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
     state.player.maxBombs = 2;
-    state.player.row = 2;
+    state.player.row = 3;
     state.player.col = 3;
     const chained = placeBomb(state, 'player');
     // Longer than the trigger's fuse, so only the chain can detonate it in this tick.
     chained.fuseMs = BOMB_FUSE_MS + 1000;
-    state.player.row = 2;
-    state.player.col = 2;
+    // Radius 2 from two tiles away: the trigger reaches the chained bomb, but the chained
+    // bomb's radius-1 blast does not reach back, so this is a one-way chain.
+    state.player.blastRadius = 2;
+    state.player.row = 3;
+    state.player.col = 1;
     placeBomb(state, 'player');
 
     tickBombs(state, BOMB_FUSE_MS);
