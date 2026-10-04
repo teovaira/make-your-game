@@ -212,6 +212,34 @@ describe('detonateBomb', () => {
     expect(explosion.cells).toHaveLength(5);
   });
 
+  it('stops every arm at a wall further out than the first step, in all four directions', () => {
+    const state = initGameState();
+    state.grid = gridFrom([
+      '#######',
+      '#..#..#',
+      '#.....#',
+      '##...##',
+      '#.....#',
+      '#..#..#',
+      '#######',
+    ]);
+    state.player.blastRadius = 3;
+    const bomb = placeAt(state, 3, 3);
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.cells).toEqual(
+      expect.arrayContaining([
+        { row: 3, col: 3 },
+        { row: 2, col: 3 },
+        { row: 4, col: 3 },
+        { row: 3, col: 2 },
+        { row: 3, col: 4 },
+      ])
+    );
+    expect(explosion.cells).toHaveLength(5);
+  });
+
   it('stops an arm at a wall and excludes the wall cell', () => {
     const state = initGameState();
     state.grid = gridFrom([
