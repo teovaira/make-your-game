@@ -10,6 +10,12 @@ export function createEntities(state) {
     enemies.dataset.entityId = enemy.id;
     playfield.append(enemies);
   }
+  for (const bomb of state.bombs) {
+    const bombs = document.createElement('div');
+    bombs.classList.add('sprite', 'sprite--bomb');
+    bombs.dataset.entityId = bomb.id;
+    playfield.append(bombs);
+  }
 }
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
