@@ -79,10 +79,15 @@ export function tickBombs(state, dt) {
   for (let i = 0; i < state.bombs.length; i += 1) {
     state.bombs[i].fuseMs -= dt;
   }
-  let fired = findFiringBomb(state);
-  while (fired) {
+  // Each detonation removes a bomb and nothing adds one mid-tick, so no chain needs more
+  // passes than the bombs present now. The bound also keeps a bug that left a detonated
+  // bomb in place from spinning forever, which a synchronous test cannot time out.
+  for (let remaining = state.bombs.length; remaining > 0; remaining -= 1) {
+    const fired = findFiringBomb(state);
+    if (!fired) {
+      break;
+    }
     detonateBomb(state, fired.id);
-    fired = findFiringBomb(state);
   }
 }
 
