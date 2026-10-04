@@ -170,6 +170,28 @@ describe('detonateBomb', () => {
     expect(explosion.cells).toHaveLength(9);
   });
 
+  it('ends an arm at the radius when open ground continues past it', () => {
+    const state = initGameState();
+    // Open for two tiles in every direction, so only the radius can end a radius-1 arm.
+    state.grid = gridFrom([
+      '#######',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#.....#',
+      '#######',
+    ]);
+    state.player.row = 3;
+    state.player.col = 3;
+    const bomb = placeBomb(state, 'player');
+
+    const explosion = detonateBomb(state, bomb.id);
+
+    expect(explosion.cells).not.toContainEqual({ row: 1, col: 3 });
+    expect(explosion.cells).toHaveLength(5);
+  });
+
   it('stops an arm at a wall and excludes the wall cell', () => {
     const state = initGameState();
     state.grid = gridFrom([
