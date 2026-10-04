@@ -177,6 +177,18 @@ describe('detonateBomb', () => {
     expect(() => detonateBomb(state, 'no-such-bomb')).toThrow('no-such-bomb');
   });
 
+  it('leaves bombs, slots and explosions untouched when it throws for an unknown id', () => {
+    const state = initGameState();
+    state.grid = gridFrom(OPEN_5);
+    const bomb = placeAt(state, 2, 2);
+
+    expect(() => detonateBomb(state, 'no-such-bomb')).toThrow();
+
+    expect(state.bombs).toEqual([bomb]);
+    expect(state.player.activeBombs).toBe(1);
+    expect(state.explosions).toEqual([]);
+  });
+
   it("matches the bomb's radius in arm length", () => {
     const state = initGameState();
     state.grid = gridFrom(OPEN_7);
