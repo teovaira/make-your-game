@@ -84,6 +84,16 @@ describe('placeBomb', () => {
     expect(state.player.activeBombs).toBe(1);
   });
 
+  it('places a bomb when the only other bomb shares the column but not the row', () => {
+    const state = initGameState();
+    state.player.maxBombs = 2;
+    placeAt(state, 1, 1);
+
+    const second = placeAt(state, 3, 1);
+
+    expect(second).not.toBeNull();
+  });
+
   it('gives each bomb a distinct id', () => {
     const state = initGameState();
     state.player.maxBombs = 2;
