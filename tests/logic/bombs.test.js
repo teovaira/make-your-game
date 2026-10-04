@@ -75,8 +75,8 @@ describe('placeBomb', () => {
     const state = initGameState();
     state.player.maxBombs = 2;
     const first = placeBomb(state, 'player');
-    state.player.row = 4;
-    state.player.col = 4;
+    state.player.row = 1;
+    state.player.col = 2;
 
     const second = placeBomb(state, 'player');
 
@@ -367,10 +367,14 @@ describe('tickBombs', () => {
 
   it('changes no fuse and no explosion duration on a zero-dt tick', () => {
     const state = initGameState();
+    // Bombs at opposite corners, outside each other's blast, so the tick can't chain one off.
+    state.grid = gridFrom(['#####', '#...#', '#...#', '#...#', '#####']);
     state.player.maxBombs = 2;
+    state.player.row = 1;
+    state.player.col = 1;
     const bomb = placeBomb(state, 'player');
-    state.player.row = 4;
-    state.player.col = 4;
+    state.player.row = 3;
+    state.player.col = 3;
     const otherBomb = placeBomb(state, 'player');
     const explosion = detonateBomb(state, otherBomb.id);
 
