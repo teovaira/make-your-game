@@ -11,6 +11,7 @@ Single-player Bomberman built with vanilla HTML/CSS/JS — no frameworks, no can
 - [x] Game state and random board generation (`src/state.js`)
 - [x] Game loop: delta-time frames, pause, resume, restart (`src/loop.js`)
 - [x] Keyboard input: held-key state by physical key, blur clearing, page-scroll prevention (`src/input/keyboard.js`)
+- [x] Bombs: placement limits, countdown fuses, "+" blast cells stopped by walls and soft blocks, chain reactions (`src/logic/bombs.js`); flames do not yet destroy soft blocks — that is the collision step
 
 ### In Progress
 
