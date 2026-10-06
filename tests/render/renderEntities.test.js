@@ -442,3 +442,40 @@ test('positions the entities without using top or left', () => {
   expect(explosionElement2.style.top).toBe('');
   expect(explosionElement2.style.left).toBe('');
 });
+test('renders explosion sprite created from state', () => {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  document.body.append(playfield);
+  const state = {
+    player: {
+      x: 0,
+      y: 0,
+    },
+    enemies: [],
+    bombs: [],
+    explosions: [
+      {
+        id: 'explosion-1',
+        cells: [
+          {
+            row: 2,
+            col: 3,
+          },
+          {
+            row: 2,
+            col: 4,
+          },
+        ],
+      },
+    ],
+  };
+  createEntities(state);
+  renderEntities(state);
+  const explosionElements = document.querySelectorAll(
+    '.sprite--explosion[data-entity-id=explosion-1]'
+  );
+  expect(explosionElements[0].style.transform).toBe('translate(120px, 80px)');
+  expect(explosionElements[1].style.transform).toBe('translate(160px, 80px)');
+});
