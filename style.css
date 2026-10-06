@@ -163,61 +163,100 @@ body {
 }
 
 .playfield__cell--wall {
-  background-color: var(--color-wall-mortar);
-  background-image:
-    linear-gradient(335deg, var(--color-wall-brick) 24px, transparent 24px),
-    linear-gradient(155deg, var(--color-wall-brick) 24px, transparent 24px),
-    linear-gradient(335deg, var(--color-wall-brick) 24px, transparent 24px),
-    linear-gradient(155deg, var(--color-wall-brick) 24px, transparent 24px);
-  background-position:
-    0 2px,
-    0 2px,
-    20px 22px,
-    20px 22px;
-  background-size: 40px 40px;
-  box-shadow: inset 0 0 0 2px var(--color-wall-mortar);
+    border: 2px solid #111111;
+    background-color: #F000FF;
+
+    background-image:
+        linear-gradient(
+            to right,
+            transparent 48%,
+            #651786 48%,
+            #651786 52%,
+            transparent 52%
+        ),
+        linear-gradient(
+            to right,
+            transparent 23%,
+            #651786 23%,
+            #651786 27%,
+            transparent 27%,
+            transparent 73%,
+            #651786 73%,
+            #651786 77%,
+            transparent 77%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 31%,
+            #651786 31%,
+            #651786 35%,
+            transparent 35%,
+            transparent 65%,
+            #651786 65%,
+            #651786 69%,
+            transparent 69%
+        );
+
+    background-size:
+        100% 33.33%,
+        100% 33.33%,
+        100% 100%;
+
+    background-position:
+        0 0,
+        0 100%,
+        0 0;
+
+    background-repeat: no-repeat;
 }
 
-.playfield__cell--wall::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    63deg,
-    var(--color-wall-noise-a) 0 5px,
-    var(--color-wall-noise-b) 5px 10px
-  );
-  mix-blend-mode: overlay;
-  pointer-events: none;
-}
 
 .playfield__cell--soft {
-  background-color: var(--color-soft-mortar);
-  background-image:
-    linear-gradient(335deg, var(--color-soft-brick) 24px, transparent 24px),
-    linear-gradient(155deg, var(--color-soft-brick) 24px, transparent 24px),
-    linear-gradient(335deg, var(--color-soft-brick) 24px, transparent 24px),
-    linear-gradient(155deg, var(--color-soft-brick) 24px, transparent 24px);
-  background-position:
-    0 2px,
-    0 2px,
-    20px 22px,
-    20px 22px;
-  background-size: 40px 40px;
-  box-shadow: inset 0 0 0 2px var(--color-soft-mortar);
-}
+    border: 2px solid #111111;
+    background-color: #ff8fa3;
 
-.playfield__cell--soft::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    63deg,
-    var(--color-soft-noise-a) 0 5px,
-    var(--color-soft-noise-b) 5px 10px
-  );
-  mix-blend-mode: overlay;
-  pointer-events: none;
+    background-image:
+        linear-gradient(
+            to right,
+            transparent 48%,
+            #ffb6c3 48%,
+            #ffb6c3 52%,
+            transparent 52%
+        ),
+        linear-gradient(
+            to right,
+            transparent 23%,
+            #ffb6c3 23%,
+            #ffb6c3 27%,
+            transparent 27%,
+            transparent 73%,
+            #ffb6c3 73%,
+            #ffb6c3 77%,
+            transparent 77%
+        ),
+        linear-gradient(
+            to bottom,
+            transparent 31%,
+            #ffb6c3 31%,
+            #ffb6c3 35%,
+            transparent 35%,
+            transparent 65%,
+            #ffb6c3 65%,
+            #ffb6c3 69%,
+            transparent 69%
+        );
+
+    background-size:
+        100% 33.33%,
+        100% 33.33%,
+        100% 100%;
+
+    background-position:
+        0 0,
+        0 100%,
+        0 0;
+
+    background-repeat: no-repeat;
 }
 
 .playfield__cell--exit {
