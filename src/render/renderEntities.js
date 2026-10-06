@@ -32,6 +32,16 @@ export function createEntities(state) {
       playfield.append(explosionElement);
     }
   }
+  const explosions = document.querySelectorAll('.sprite--explosion');
+  for (const explosion of explosions) {
+    const explosionId = explosion.dataset.entityId;
+    const explosionExists = state.explosions.some(
+      (stateExplosion) => stateExplosion.id === explosionId
+    );
+    if (explosionExists === false) {
+      explosion.remove();
+    }
+  }
 }
 export function renderEntities(state) {
   const player = document.querySelector('.sprite--player');
