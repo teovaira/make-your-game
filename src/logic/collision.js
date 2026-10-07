@@ -27,4 +27,8 @@ export function resolveExplosionCollisions(state, explosion) {
       enemy.alive = false;
     }
   }
+  for (let i = 0; i < explosion.cells.length; i += 1) {
+    const { row, col } = explosion.cells[i];
+    state.grid[row][col].type = 'empty';
+  }
 }
