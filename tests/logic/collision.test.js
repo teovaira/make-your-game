@@ -36,4 +36,18 @@ describe('isColliding', () => {
 
     expect(isColliding(a, b)).toBe(false);
   });
+
+  // Entities on neighbouring tiles sit edge to edge, so sharing a border must not count as
+  // contact or a player would die next to an enemy.
+  it.each([
+    ['right', { x: 40, y: 0 }],
+    ['left', { x: -40, y: 0 }],
+    ['bottom', { x: 0, y: 40 }],
+    ['top', { x: 0, y: -40 }],
+  ])('returns false when the second rect only touches the %s edge', (_side, { x, y }) => {
+    const a = { x: 0, y: 0, width: 40, height: 40 };
+    const b = { x, y, width: 40, height: 40 };
+
+    expect(isColliding(a, b)).toBe(false);
+  });
 });
