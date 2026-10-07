@@ -1,0 +1,11 @@
+import { describe, it, expect } from 'vitest';
+import { isColliding } from '../../src/logic/collision.js';
+
+describe('isColliding', () => {
+  it('returns true when two rects overlap', () => {
+    const a = { x: 0, y: 0, width: 40, height: 40 };
+    const b = { x: 20, y: 20, width: 40, height: 40 };
+
+    expect(isColliding(a, b)).toBe(true);
+  });
+});
