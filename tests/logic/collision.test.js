@@ -97,4 +97,24 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.player.alive).toBe(true);
   });
+
+  it('kills an enemy standing in an explosion cell', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    // Off the diagonal, so swapping row and col misses the enemy's cell.
+    enemy.row = 3;
+    enemy.col = 5;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(enemy.alive).toBe(false);
+  });
 });
