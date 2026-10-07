@@ -175,4 +175,23 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.grid[3][5].type).toBe('exit');
   });
+
+  it('reveals the exit when the destroyed soft block is the one concealing it', () => {
+    const state = initGameState();
+    // Off the diagonal, so swapping row and col misses the exit's tile.
+    state.exit = { row: 3, col: 5 };
+    state.grid[3][5].type = 'soft';
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.grid[3][5].type).toBe('exit');
+  });
 });
