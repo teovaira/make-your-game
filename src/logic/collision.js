@@ -4,6 +4,21 @@ export function isColliding(a, b) {
   return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height;
 }
 
-export function resolveExplosionCollisions(state) {
-  state.player.alive = false;
+// Plain loop instead of cells.some(): this runs every frame for every live flame, and a
+// callback closure would allocate each call.
+function isInExplosion(explosion, row, col) {
+  const { cells } = explosion;
+  for (let i = 0; i < cells.length; i += 1) {
+    if (cells[i].row === row && cells[i].col === col) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function resolveExplosionCollisions(state, explosion) {
+  const { player } = state;
+  if (isInExplosion(explosion, player.row, player.col)) {
+    player.alive = false;
+  }
 }
