@@ -21,4 +21,7 @@ export function resolveExplosionCollisions(state, explosion) {
   if (isInExplosion(explosion, player.row, player.col)) {
     player.alive = false;
   }
+  for (let i = 0; i < state.enemies.length; i += 1) {
+    state.enemies[i].alive = false;
+  }
 }
