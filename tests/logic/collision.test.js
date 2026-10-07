@@ -15,4 +15,11 @@ describe('isColliding', () => {
 
     expect(isColliding(a, b)).toBe(false);
   });
+
+  it('returns false when the second rect lies entirely to the left of the first', () => {
+    const a = { x: 100, y: 0, width: 40, height: 40 };
+    const b = { x: 0, y: 0, width: 40, height: 40 };
+
+    expect(isColliding(a, b)).toBe(false);
+  });
 });
