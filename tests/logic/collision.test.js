@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { isColliding } from '../../src/logic/collision.js';
+import { initGameState } from '../../src/state.js';
+import { isColliding, resolveExplosionCollisions } from '../../src/logic/collision.js';
+import { TILE_SIZE_PX } from '../../src/constants.js';
 
 describe('isColliding', () => {
   it('returns true when two rects overlap', () => {
@@ -49,5 +51,28 @@ describe('isColliding', () => {
     const b = { x, y, width: 40, height: 40 };
 
     expect(isColliding(a, b)).toBe(false);
+  });
+});
+
+describe('resolveExplosionCollisions', () => {
+  it('kills the player standing in an explosion cell', () => {
+    const state = initGameState();
+    // Away from spawn and off the diagonal, so swapping row and col misses the player's cell.
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.player.alive).toBe(false);
   });
 });
