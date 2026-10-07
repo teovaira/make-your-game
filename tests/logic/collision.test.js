@@ -117,4 +117,25 @@ describe('resolveExplosionCollisions', () => {
 
     expect(enemy.alive).toBe(false);
   });
+
+  it('leaves an enemy alive when no explosion cell is on its tile', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    enemy.row = 3;
+    enemy.col = 5;
+    // One cell shares the enemy's row and one shares its column, so matching on row alone
+    // or column alone would wrongly kill it.
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 6 },
+        { row: 4, col: 5 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(enemy.alive).toBe(true);
+  });
 });
