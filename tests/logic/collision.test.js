@@ -138,4 +138,23 @@ describe('resolveExplosionCollisions', () => {
 
     expect(enemy.alive).toBe(true);
   });
+
+  it('turns a soft block in an explosion cell into an empty cell', () => {
+    const state = initGameState();
+    // Park the exit elsewhere so the random layout can't make this soft block the exit.
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5].type = 'soft';
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.grid[3][5].type).toBe('empty');
+  });
 });
