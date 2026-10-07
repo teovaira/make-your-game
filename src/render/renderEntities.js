@@ -25,10 +25,11 @@ export function createEntities(state) {
     }
   }
   for (const explosion of state.explosions) {
-    for (const cell of explosion.cells) {
+    for (const [index, cell] of explosion.cells.entries()) {
       const explosionElement = document.createElement('div');
       explosionElement.classList.add('sprite', 'sprite--explosion');
       explosionElement.dataset.entityId = explosion.id;
+      explosionElement.dataset.cellIndex = index;
       playfield.append(explosionElement);
     }
   }
