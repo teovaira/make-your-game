@@ -8,4 +8,11 @@ describe('isColliding', () => {
 
     expect(isColliding(a, b)).toBe(true);
   });
+
+  it('returns false when two rects are apart', () => {
+    const a = { x: 0, y: 0, width: 40, height: 40 };
+    const b = { x: 100, y: 100, width: 40, height: 40 };
+
+    expect(isColliding(a, b)).toBe(false);
+  });
 });
