@@ -31,7 +31,8 @@ export function resolveExplosionCollisions(state, explosion) {
     const { row, col } = explosion.cells[i];
     const cell = state.grid[row][col];
     if (cell.type === 'soft') {
-      cell.type = 'empty';
+      const concealsExit = row === state.exit.row && col === state.exit.col;
+      cell.type = concealsExit ? 'exit' : 'empty';
     }
   }
 }
