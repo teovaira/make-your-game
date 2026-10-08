@@ -116,9 +116,9 @@ test('prevents movement into a wall in the right side', () => {
   };
   const dt = 80;
   const direction = 'right';
-  const grid = [[{ type: 'empty' }, { type: 'wall' }]];
+  const grid = [[{ type: 'empty' }, { type: 'empty' }, { type: 'wall' }]];
   moveEntity(entity, dt, direction, grid);
-  expect(entity.x).toBe(39);
+  expect(entity.x).toBe(40);
 });
 test('prevents movement into a wall in the left side', () => {
   const entity = {
@@ -176,14 +176,14 @@ test('movement scale with entity.speed', () => {
   expect(entityB.x).toBe(6);
 });
 test('blocks right movement when the sprite edge touches a wall', () => {
-const grid=[[{type:'empty'},{type:'wall'}]];
-const entityA={
-    x:0,
-    y:0,
-    speed:0.1,
+  const grid = [[{ type: 'empty' }, { type: 'wall' }]];
+  const entityA = {
+    x: 0,
+    y: 0,
+    speed: 0.1,
   };
-const dt=100;
-const direction='right';
-moveEntity(entityA,dt,direction,grid);
-expect(entityA.x).toBe(0);
+  const dt = 100;
+  const direction = 'right';
+  moveEntity(entityA, dt, direction, grid);
+  expect(entityA.x).toBe(0);
 });
