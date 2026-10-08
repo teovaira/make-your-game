@@ -141,3 +141,11 @@ test('decreases remaining time by dt', () => {
   tickTimer(state, dt);
   expect(state.timeRemainingMs).toBe(900);
 });
+test('increments elapsed time by dt', () => {
+  const state = {
+    elapsedMs: 1000,
+  };
+  const dt = 500;
+  tickTimer(state, dt);
+  expect(state.elapsedMs).toBe(1500);
+});
