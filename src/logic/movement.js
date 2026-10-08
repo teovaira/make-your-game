@@ -20,12 +20,14 @@ export function moveEntity(entity, dt, direction, grid) {
   const distance = entity.speed * dt;
   if (direction === 'right') {
     const attemptedX = entity.x + distance;
-    const col = Math.floor(attemptedX / TILE_SIZE_PX);
+    const attemptedRight = attemptedX + TILE_SIZE_PX;
+    const col = Math.floor(attemptedRight / TILE_SIZE_PX);
     const row = Math.floor(entity.y / TILE_SIZE_PX);
     if (isWalkable(grid, row, col)) {
       entity.x = attemptedX;
     } else {
-      entity.x = col * TILE_SIZE_PX - 1;
+      const pixel = col * TILE_SIZE_PX;
+      entity.x = pixel - TILE_SIZE_PX;
     }
   }
   if (direction === 'left') {
