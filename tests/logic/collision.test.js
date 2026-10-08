@@ -194,4 +194,23 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.grid[3][5].type).toBe('exit');
   });
+
+  it('adds a power-up on the tile of a destroyed soft block that concealed one', () => {
+    const state = initGameState();
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5].type = 'soft';
+    state.grid[3][5].powerUp = 'fireUp';
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.powerUps).toEqual([expect.objectContaining({ row: 3, col: 5, type: 'fireUp' })]);
+  });
 });
