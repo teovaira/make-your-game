@@ -175,3 +175,15 @@ test('movement scale with entity.speed', () => {
   expect(entityA.x).toBe(3);
   expect(entityB.x).toBe(6);
 });
+test('blocks right movement when the sprite edge touches a wall', () => {
+const grid=[[{type:'empty'},{type:'wall'}]];
+const entityA={
+    x:0,
+    y:0,
+    speed:0.1,
+  };
+const dt=100;
+const direction='right';
+moveEntity(entityA,dt,direction,grid);
+expect(entityA.x).toBe(0);
+});
