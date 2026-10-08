@@ -187,3 +187,18 @@ test('blocks right movement when the sprite edge touches a wall', () => {
   moveEntity(entityA, dt, direction, grid);
   expect(entityA.x).toBe(0);
 });
+test('blocks right movement when a wall blocks only the lower part of the sprite', () => {
+  const grid = [
+    [{ type: 'empty' }, { type: 'empty' }],
+    [{ type: 'empty' }, { type: 'wall' }],
+  ];
+  const entityA = {
+    x: 0,
+    y: 20,
+    speed: 0.1,
+  };
+  const dt = 100;
+  const direction = 'right';
+  moveEntity(entityA, dt, direction, grid);
+  expect(entityA.x).toBe(0);
+});
