@@ -23,4 +23,5 @@ export function checkLoseCondition(state) {
 }
 export function tickTimer(state, dt) {
   state.timeRemainingMs -= dt;
+  state.elapsedMs += dt;
 }
