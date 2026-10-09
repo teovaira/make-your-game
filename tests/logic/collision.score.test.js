@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { resolveExplosionCollisions } from '../../src/logic/collision.js';
 import { addScore } from '../../src/logic/score.js';
@@ -9,6 +9,11 @@ import { ENEMY_POINTS } from '../../src/constants.js';
 vi.mock('../../src/logic/score.js', () => ({ addScore: vi.fn() }));
 
 describe('resolveExplosionCollisions scoring', () => {
+  // The mock is shared by every test in the file, so calls from one would leak into the next.
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it('awards the points for the enemy type when a blast kills an enemy', () => {
     const state = initGameState();
     // The random layout may have put another enemy in the blast, which would add extra calls.
@@ -33,5 +38,30 @@ describe('resolveExplosionCollisions scoring', () => {
     resolveExplosionCollisions(state, explosion);
 
     expect(addScore).toHaveBeenCalledWith(state, ENEMY_POINTS.chaser);
+  });
+
+  it('awards nothing for an enemy that was already dead when the blast reached it', () => {
+    const state = initGameState();
+    for (const enemy of state.enemies) {
+      enemy.row = 9;
+      enemy.col = 11;
+    }
+    // A flame lingers for many frames, so the same corpse sits in it on every later frame.
+    const [deadEnemy] = state.enemies;
+    deadEnemy.alive = false;
+    deadEnemy.row = 3;
+    deadEnemy.col = 5;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(addScore).not.toHaveBeenCalled();
   });
 });
