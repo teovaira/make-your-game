@@ -29,7 +29,7 @@ export function resolveExplosionCollisions(state, explosion) {
   }
   for (let i = 0; i < state.enemies.length; i += 1) {
     const enemy = state.enemies[i];
-    if (isInExplosion(explosion, enemy.row, enemy.col)) {
+    if (enemy.alive && isInExplosion(explosion, enemy.row, enemy.col)) {
       enemy.alive = false;
       addScore(state, ENEMY_POINTS[enemy.aiType]);
     }
