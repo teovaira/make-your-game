@@ -43,3 +43,7 @@ export function resolveExplosionCollisions(state, explosion) {
     }
   }
 }
+
+export function resolveEnemyContact(state) {
+  state.player.alive = false;
+}
