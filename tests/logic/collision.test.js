@@ -248,4 +248,23 @@ describe('resolveEnemyContact', () => {
 
     expect(state.player.alive).toBe(true);
   });
+
+  it('leaves the player alive when the only enemy on their spot is dead', () => {
+    const state = initGameState();
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    // Dead enemies stay in state.enemies, so the random layout must not leave a live one near.
+    for (const enemy of state.enemies) {
+      enemy.x = 11 * TILE_SIZE_PX;
+      enemy.y = 9 * TILE_SIZE_PX;
+    }
+    const [deadEnemy] = state.enemies;
+    deadEnemy.x = 5 * TILE_SIZE_PX;
+    deadEnemy.y = 3 * TILE_SIZE_PX;
+    deadEnemy.alive = false;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(true);
+  });
 });
