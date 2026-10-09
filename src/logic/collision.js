@@ -58,7 +58,7 @@ export function resolveEnemyContact(state) {
     const enemy = state.enemies[i];
     enemyBox.x = enemy.x;
     enemyBox.y = enemy.y;
-    if (isColliding(playerBox, enemyBox)) {
+    if (enemy.alive && isColliding(playerBox, enemyBox)) {
       player.alive = false;
     }
   }
