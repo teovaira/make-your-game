@@ -1,4 +1,3 @@
-// Owner: Theo. See ROADMAP.md §4.3 for isColliding/resolveExplosionCollisions.
 import { TILE_SIZE_PX, ENTITY_HITBOX_RATIO, ENEMY_POINTS } from '../constants.js';
 import { addScore } from './score.js';
 
