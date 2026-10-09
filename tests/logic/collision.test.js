@@ -267,4 +267,23 @@ describe('resolveEnemyContact', () => {
 
     expect(state.player.alive).toBe(true);
   });
+
+  it('leaves the player alive when an enemy overlaps their tile box but not their smaller hitbox', () => {
+    const state = initGameState();
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    for (const enemy of state.enemies) {
+      enemy.x = 11 * TILE_SIZE_PX;
+      enemy.y = 9 * TILE_SIZE_PX;
+    }
+    // 34px apart on x: the 40px tile boxes overlap by 6px, but 28px hitboxes (70% of a tile,
+    // centred) leave a 6px gap between them.
+    const [enemy] = state.enemies;
+    enemy.x = state.player.x + 34;
+    enemy.y = state.player.y;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(true);
+  });
 });
