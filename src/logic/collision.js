@@ -1,5 +1,6 @@
 // Owner: Theo. See ROADMAP.md §4.3 for isColliding/resolveExplosionCollisions.
-import { TILE_SIZE_PX, ENTITY_HITBOX_RATIO } from '../constants.js';
+import { TILE_SIZE_PX, ENTITY_HITBOX_RATIO, ENEMY_POINTS } from '../constants.js';
+import { addScore } from './score.js';
 
 export function isColliding(a, b) {
   return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height;
@@ -30,6 +31,7 @@ export function resolveExplosionCollisions(state, explosion) {
     const enemy = state.enemies[i];
     if (isInExplosion(explosion, enemy.row, enemy.col)) {
       enemy.alive = false;
+      addScore(state, ENEMY_POINTS[enemy.aiType]);
     }
   }
   for (let i = 0; i < explosion.cells.length; i += 1) {
