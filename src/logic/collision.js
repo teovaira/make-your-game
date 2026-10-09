@@ -1,4 +1,5 @@
 // Owner: Theo. See ROADMAP.md §4.3 for isColliding/resolveExplosionCollisions.
+import { TILE_SIZE_PX } from '../constants.js';
 
 export function isColliding(a, b) {
   return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height;
@@ -44,6 +45,21 @@ export function resolveExplosionCollisions(state, explosion) {
   }
 }
 
+// Reused every call: resolveEnemyContact runs each frame, and building a fresh Rect per
+// entity would allocate in the hot loop.
+const playerBox = { x: 0, y: 0, width: TILE_SIZE_PX, height: TILE_SIZE_PX };
+const enemyBox = { x: 0, y: 0, width: TILE_SIZE_PX, height: TILE_SIZE_PX };
+
 export function resolveEnemyContact(state) {
-  state.player.alive = false;
+  const { player } = state;
+  playerBox.x = player.x;
+  playerBox.y = player.y;
+  for (let i = 0; i < state.enemies.length; i += 1) {
+    const enemy = state.enemies[i];
+    enemyBox.x = enemy.x;
+    enemyBox.y = enemy.y;
+    if (isColliding(playerBox, enemyBox)) {
+      player.alive = false;
+    }
+  }
 }
