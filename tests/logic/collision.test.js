@@ -233,4 +233,19 @@ describe('resolveEnemyContact', () => {
 
     expect(state.player.alive).toBe(false);
   });
+
+  it('leaves the player alive when every enemy is far away', () => {
+    const state = initGameState();
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    // The random layout may have put any enemy next to the player, so move all of them.
+    for (const enemy of state.enemies) {
+      enemy.x = 11 * TILE_SIZE_PX;
+      enemy.y = 9 * TILE_SIZE_PX;
+    }
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(true);
+  });
 });
