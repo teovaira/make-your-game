@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { isColliding, resolveExplosionCollisions } from '../../src/logic/collision.js';
+import {
+  isColliding,
+  resolveEnemyContact,
+  resolveExplosionCollisions,
+} from '../../src/logic/collision.js';
 import { TILE_SIZE_PX } from '../../src/constants.js';
 
 describe('isColliding', () => {
@@ -212,5 +216,21 @@ describe('resolveExplosionCollisions', () => {
     resolveExplosionCollisions(state, explosion);
 
     expect(state.powerUps).toEqual([expect.objectContaining({ row: 3, col: 5, type: 'fireUp' })]);
+  });
+});
+
+describe('resolveEnemyContact', () => {
+  it('kills the player when an alive enemy is on the same spot', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    // Off the diagonal, so swapping x and y misses the overlap.
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    enemy.x = 5 * TILE_SIZE_PX;
+    enemy.y = 3 * TILE_SIZE_PX;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(false);
   });
 });
