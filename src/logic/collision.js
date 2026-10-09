@@ -1,5 +1,5 @@
 // Owner: Theo. See ROADMAP.md §4.3 for isColliding/resolveExplosionCollisions.
-import { TILE_SIZE_PX } from '../constants.js';
+import { TILE_SIZE_PX, ENTITY_HITBOX_RATIO } from '../constants.js';
 
 export function isColliding(a, b) {
   return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height;
@@ -47,17 +47,19 @@ export function resolveExplosionCollisions(state, explosion) {
 
 // Reused every call: resolveEnemyContact runs each frame, and building a fresh Rect per
 // entity would allocate in the hot loop.
-const playerBox = { x: 0, y: 0, width: TILE_SIZE_PX, height: TILE_SIZE_PX };
-const enemyBox = { x: 0, y: 0, width: TILE_SIZE_PX, height: TILE_SIZE_PX };
+const HITBOX_PX = TILE_SIZE_PX * ENTITY_HITBOX_RATIO;
+const HITBOX_INSET_PX = (TILE_SIZE_PX - HITBOX_PX) / 2;
+const playerBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
+const enemyBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
 
 export function resolveEnemyContact(state) {
   const { player } = state;
-  playerBox.x = player.x;
-  playerBox.y = player.y;
+  playerBox.x = player.x + HITBOX_INSET_PX;
+  playerBox.y = player.y + HITBOX_INSET_PX;
   for (let i = 0; i < state.enemies.length; i += 1) {
     const enemy = state.enemies[i];
-    enemyBox.x = enemy.x;
-    enemyBox.y = enemy.y;
+    enemyBox.x = enemy.x + HITBOX_INSET_PX;
+    enemyBox.y = enemy.y + HITBOX_INSET_PX;
     if (enemy.alive && isColliding(playerBox, enemyBox)) {
       player.alive = false;
     }

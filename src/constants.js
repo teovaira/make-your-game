@@ -1,6 +1,10 @@
 export const GRID_COLS = 13; // Super Bomberman is 13x11
 export const GRID_ROWS = 11;
 export const TILE_SIZE_PX = 40;
+// Share of a tile that player/enemy contact uses, centred in the sprite's tile box. The drawn
+// art fills about this much of the tile, so contact starts when the art touches rather than
+// when the invisible tile edges do. Keep it in step with the sprite art size in style.css.
+export const ENTITY_HITBOX_RATIO = 0.7;
 // dt clamp so a stalled tab doesn't cause a physics jump. It also sets a speed ceiling:
 // a clamped frame moves an entity speed * MAX_DELTA_MS in one step, and a step longer
 // than a tile can skip past a wall that is only checked once per step. So speed has to
