@@ -221,6 +221,22 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.powerUps).toEqual([expect.objectContaining({ row: 3, col: 5, type: 'fireUp' })]);
   });
+
+  // Matching the exit on one coordinate alone would turn every soft block on its row or
+  // column into an exit.
+  it.each([
+    ['row', { row: 3, col: 7 }],
+    ['column', { row: 5, col: 5 }],
+  ])('turns a soft block sharing only the exit %s into an empty cell', (_shared, { row, col }) => {
+    const state = initGameState();
+    state.exit = { row: 3, col: 5 };
+    state.grid[row][col].type = 'soft';
+    const explosion = { id: 'explosion-test', cells: [{ row, col }], durationMs: 500 };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.grid[row][col].type).toBe('empty');
+  });
 });
 
 describe('resolveEnemyContact', () => {
