@@ -47,7 +47,9 @@ export function moveEntity(entity, dt, direction, grid) {
     const attemptedBottom = attemptedY + TILE_SIZE_PX;
     const row = Math.floor(attemptedBottom / TILE_SIZE_PX);
     const col = Math.floor(entity.x / TILE_SIZE_PX);
-    if (isWalkable(grid, row, col)) {
+    const right = entity.x + TILE_SIZE_PX;
+    const rightCol = Math.ceil(right / TILE_SIZE_PX) - 1;
+    if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
       const pixel = row * TILE_SIZE_PX;
