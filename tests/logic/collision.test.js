@@ -356,4 +356,33 @@ describe('resolveEnemyContact', () => {
 
     expect(state.player.alive).toBe(false);
   });
+
+  // Hitboxes are 28px (70% of a 40px tile), so they start to overlap when the sprites are
+  // less than 28px apart. Checking each side catches a box that is sized right but not
+  // centred, on either entity.
+  it.each([
+    ['right', 27, 0, false],
+    ['right', 28, 0, true],
+    ['left', -27, 0, false],
+    ['left', -28, 0, true],
+    ['below', 0, 27, false],
+    ['below', 0, 28, true],
+    ['above', 0, -27, false],
+    ['above', 0, -28, true],
+  ])('enemy %s at %ipx/%ipx leaves the player alive: %s', (_side, dx, dy, playerSurvives) => {
+    const state = initGameState();
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    for (const enemy of state.enemies) {
+      enemy.x = 11 * TILE_SIZE_PX;
+      enemy.y = 9 * TILE_SIZE_PX;
+    }
+    const [enemy] = state.enemies;
+    enemy.x = state.player.x + dx;
+    enemy.y = state.player.y + dy;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(playerSurvives);
+  });
 });
