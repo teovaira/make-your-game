@@ -69,7 +69,7 @@ test('increase y possition when the entity goes down', () => {
   };
   const dt = 20;
   const direction = 'down';
-  const grid = [[{ type: 'empty' }, { type: 'empty' }]];
+  const grid = [[{ type: 'empty' }], [{ type: 'empty' }]];
   moveEntity(entity, dt, direction, grid);
   expect(entity.y).toBe(13);
   expect(entity.x).toBe(0);
@@ -140,9 +140,9 @@ test('prevents movement into a wall below', () => {
   };
   const dt = 80;
   const direction = 'down';
-  const grid = [[{ type: 'empty' }], [{ type: 'wall' }]];
+  const grid = [[{ type: 'empty' }], [{ type: 'empty' }], [{ type: 'wall' }]];
   moveEntity(entity, dt, direction, grid);
-  expect(entity.y).toBe(39);
+  expect(entity.y).toBe(40);
 });
 test('prevents movement into an upward wall', () => {
   const entity = {
@@ -201,4 +201,16 @@ test('blocks right movement when a wall blocks only the lower part of the sprite
   const direction = 'right';
   moveEntity(entityA, dt, direction, grid);
   expect(entityA.x).toBe(0);
+});
+test('blocks downward movement when the sprite bottom touches a wall', () => {
+  const grid = [[{ type: 'empty' }], [{ type: 'wall' }]];
+  const entityA = {
+    x: 0,
+    y: 0,
+    speed: 0.1,
+  };
+  const dt = 100;
+  const direction = 'down';
+  moveEntity(entityA, dt, direction, grid);
+  expect(entityA.y).toBe(0);
 });
