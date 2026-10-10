@@ -259,3 +259,17 @@ test('blocks upward movement when a wall blocks only the right part of the sprit
   moveEntity(entityA, dt, direction, grid);
   expect(entityA.y).toBe(40);
 });
+test('updates entity.col when moving right into the next tile', () => {
+  const grid = [[{ type: 'empty' }, { type: 'empty' }, { type: 'empty' }]];
+  const entity = {
+    x: 10,
+    y: 0,
+    speed: 0.1,
+    row: 0,
+    col: 0,
+  };
+  const dt = 100;
+  const direction = 'right';
+  moveEntity(entity, dt, direction, grid);
+  expect(entity.col).toBe(1);
+});
