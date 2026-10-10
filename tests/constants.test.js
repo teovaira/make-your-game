@@ -12,4 +12,10 @@ describe('constants', () => {
   ])('freezes $name so it cannot be mutated at runtime', ({ value }) => {
     expect(Object.isFrozen(value)).toBe(true);
   });
+
+  // Every kill adds ENEMY_POINTS[aiType] to the score, so a type with no entry would turn the
+  // score into NaN for the rest of the game.
+  it.for(ENEMY_AI_TYPES)('scores the %s AI type with a positive number of points', (aiType) => {
+    expect(ENEMY_POINTS[aiType]).toBeGreaterThan(0);
+  });
 });
