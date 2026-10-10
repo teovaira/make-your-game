@@ -44,12 +44,14 @@ export function moveEntity(entity, dt, direction, grid) {
   }
   if (direction === 'down') {
     const attemptedY = entity.y + distance;
-    const row = Math.floor(attemptedY / TILE_SIZE_PX);
+    const attemptedBottom = attemptedY + TILE_SIZE_PX;
+    const row = Math.floor(attemptedBottom / TILE_SIZE_PX);
     const col = Math.floor(entity.x / TILE_SIZE_PX);
     if (isWalkable(grid, row, col)) {
       entity.y = attemptedY;
     } else {
-      entity.y = row * TILE_SIZE_PX - 1;
+      const pixel = row * TILE_SIZE_PX;
+      entity.y = pixel - TILE_SIZE_PX;
     }
   }
   if (direction === 'up') {
