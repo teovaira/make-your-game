@@ -255,6 +255,17 @@ describe('resolveExplosionCollisions', () => {
     expect(state.powerUps).toHaveLength(1);
   });
 
+  it('adds no power-up when the destroyed soft block concealed none', () => {
+    const state = initGameState();
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5] = { type: 'soft' };
+    const explosion = { id: 'explosion-test', cells: [{ row: 3, col: 5 }], durationMs: 500 };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.powerUps).toEqual([]);
+  });
+
   // The renderer keys power-up elements by id, so a shared id would draw two as one.
   it('gives each revealed power-up its own id', () => {
     const state = initGameState();
