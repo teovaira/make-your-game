@@ -208,6 +208,9 @@ describe('resolveExplosionCollisions', () => {
     state.exit = { row: 9, col: 11 };
     state.grid[3][5].type = 'soft';
     state.grid[3][5].powerUp = 'fireUp';
+    // The other blast cell is generated at random; clear it so a power-up placed there by grid
+    // generation can't add a second entry.
+    state.grid[3][6] = { type: 'empty' };
     const explosion = {
       id: 'explosion-test',
       cells: [
