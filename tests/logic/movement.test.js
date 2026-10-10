@@ -214,15 +214,30 @@ test('blocks downward movement when the sprite bottom touches a wall', () => {
   moveEntity(entityA, dt, direction, grid);
   expect(entityA.y).toBe(0);
 });
-test('blocks downward movement when a wall blocks only the right part of the sprite',()=>{
-  const grid =[[{type:'empty'},{type:'empty'}],[{type:'empty'},{type:'wall'}]];
-  const entityA={
-    x:20,
-    y:0,
-    speed:0.1,
+test('blocks downward movement when a wall blocks only the right part of the sprite', () => {
+  const grid = [
+    [{ type: 'empty' }, { type: 'empty' }],
+    [{ type: 'empty' }, { type: 'wall' }],
+  ];
+  const entityA = {
+    x: 20,
+    y: 0,
+    speed: 0.1,
   };
-  const dt=100;
-  const direction='down';
-  moveEntity(entityA,dt,direction,grid);
+  const dt = 100;
+  const direction = 'down';
+  moveEntity(entityA, dt, direction, grid);
   expect(entityA.y).toBe(0);
+});
+test('blocks left movement when a wall blocks only the lower part of the sprite',()=>{
+  const grid = [[{type:'empty'},{type:'empty'}],[{type:'wall'},{type:'empty'}]];
+  const entityA = {
+    x: 40,
+    y: 20,
+    speed: 0.1,
+  };
+  const dt = 100;
+  const direction = 'left';
+  moveEntity(entityA, dt, direction, grid);
+expect(entityA.x).toBe(40);
 });
