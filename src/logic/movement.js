@@ -60,9 +60,11 @@ export function moveEntity(entity, dt, direction, grid) {
   }
   if (direction === 'up') {
     const attemptedY = entity.y - distance;
+    const right = entity.x + TILE_SIZE_PX;
+    const rightCol = Math.ceil(right / TILE_SIZE_PX) - 1;
     const row = Math.floor(attemptedY / TILE_SIZE_PX);
     const col = Math.floor(entity.x / TILE_SIZE_PX);
-    if (isWalkable(grid, row, col)) {
+    if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
       entity.y = (row + 1) * TILE_SIZE_PX;
