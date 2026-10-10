@@ -237,6 +237,20 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.grid[row][col].type).toBe('empty');
   });
+
+  it('reveals a power-up once even though the same flame is resolved on later frames', () => {
+    const state = initGameState();
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5].type = 'soft';
+    state.grid[3][5].powerUp = 'bombUp';
+    const explosion = { id: 'explosion-test', cells: [{ row: 3, col: 5 }], durationMs: 500 };
+
+    // A flame lives for many frames and is resolved on each one.
+    resolveExplosionCollisions(state, explosion);
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.powerUps).toHaveLength(1);
+  });
 });
 
 describe('resolveEnemyContact', () => {
