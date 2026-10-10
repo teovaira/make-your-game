@@ -251,6 +251,25 @@ describe('resolveExplosionCollisions', () => {
 
     expect(state.powerUps).toHaveLength(1);
   });
+
+  it('destroys a soft block at the end of an arm, not only at the centre', () => {
+    const state = initGameState();
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5].type = 'empty';
+    state.grid[3][6].type = 'soft';
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.grid[3][6].type).toBe('empty');
+  });
 });
 
 describe('resolveEnemyContact', () => {
