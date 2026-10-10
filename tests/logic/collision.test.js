@@ -208,8 +208,8 @@ describe('resolveExplosionCollisions', () => {
     state.exit = { row: 9, col: 11 };
     state.grid[3][5].type = 'soft';
     state.grid[3][5].powerUp = 'fireUp';
-    // The other blast cell is generated at random; clear it so a power-up placed there by grid
-    // generation can't add a second entry.
+    // The other blast cell comes from the random layout. Grid generation doesn't place
+    // power-ups yet; clearing the cell keeps this test exact once it does.
     state.grid[3][6] = { type: 'empty' };
     const explosion = {
       id: 'explosion-test',
@@ -395,8 +395,8 @@ describe('resolveEnemyContact', () => {
   });
 
   // Hitboxes are 28px (70% of a 40px tile), so they start to overlap when the sprites are
-  // less than 28px apart. Checking each side catches a box that is sized right but not
-  // centred, on either entity.
+  // less than 28px apart. Checking each side catches a box that is the wrong size, or one
+  // entity's box sitting off-centre while the other's is centred.
   it.each([
     ['right', 27, 0, false],
     ['right', 28, 0, true],
@@ -406,7 +406,7 @@ describe('resolveEnemyContact', () => {
     ['below', 0, 28, true],
     ['above', 0, -27, false],
     ['above', 0, -28, true],
-  ])('enemy %s at %ipx/%ipx leaves the player alive: %s', (_side, dx, dy, playerSurvives) => {
+  ])('enemy %s, offset %ipx/%ipx: player survives = %s', (_side, dx, dy, playerSurvives) => {
     const state = initGameState();
     state.player.x = 5 * TILE_SIZE_PX;
     state.player.y = 3 * TILE_SIZE_PX;
