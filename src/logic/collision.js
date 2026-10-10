@@ -10,7 +10,8 @@ export function isColliding(a, b) {
 let nextPowerUpId = 0;
 
 // Plain loop instead of cells.some(): this runs every frame for every live flame, and a
-// callback closure would allocate each call.
+// callback that captures row and col can allocate a closure on each call unless the engine
+// optimises it away. The loop allocates nothing either way.
 function isInExplosion(explosion, row, col) {
   const { cells } = explosion;
   for (let i = 0; i < cells.length; i += 1) {
@@ -46,10 +47,10 @@ export function resolveExplosionCollisions(state, explosion) {
   }
 }
 
-// Reused every call: resolveEnemyContact runs each frame, and building a fresh Rect per
-// entity would allocate in the hot loop.
 const HITBOX_PX = TILE_SIZE_PX * ENTITY_HITBOX_RATIO;
 const HITBOX_INSET_PX = (TILE_SIZE_PX - HITBOX_PX) / 2;
+// Reused every call: resolveEnemyContact runs each frame, and building a fresh Rect per
+// entity would allocate in the hot loop.
 const playerBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
 const enemyBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
 
