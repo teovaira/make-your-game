@@ -339,4 +339,21 @@ describe('resolveEnemyContact', () => {
 
     expect(state.player.alive).toBe(true);
   });
+
+  it('kills the player when the touching enemy is not the first in the list', () => {
+    const state = initGameState();
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    for (const enemy of state.enemies) {
+      enemy.x = 11 * TILE_SIZE_PX;
+      enemy.y = 9 * TILE_SIZE_PX;
+    }
+    const lastEnemy = state.enemies[state.enemies.length - 1];
+    lastEnemy.x = state.player.x;
+    lastEnemy.y = state.player.y;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(false);
+  });
 });
