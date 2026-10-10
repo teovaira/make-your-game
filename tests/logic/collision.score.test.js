@@ -64,4 +64,37 @@ describe('resolveExplosionCollisions scoring', () => {
 
     expect(addScore).not.toHaveBeenCalled();
   });
+
+  it('kills and scores every live enemy in the blast, not only the first', () => {
+    const state = initGameState();
+    for (const enemy of state.enemies) {
+      enemy.row = 9;
+      enemy.col = 11;
+    }
+    // Neither victim is the first enemy nor on the first cell, so a loop that stops after one
+    // enemy or one cell misses both.
+    const [, walker, chaser] = state.enemies;
+    walker.aiType = 'walker';
+    walker.row = 3;
+    walker.col = 6;
+    chaser.aiType = 'chaser';
+    chaser.row = 3;
+    chaser.col = 7;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [
+        { row: 3, col: 5 },
+        { row: 3, col: 6 },
+        { row: 3, col: 7 },
+      ],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect([walker.alive, chaser.alive]).toEqual([false, false]);
+    expect(addScore).toHaveBeenCalledTimes(2);
+    expect(addScore).toHaveBeenCalledWith(state, ENEMY_POINTS.walker);
+    expect(addScore).toHaveBeenCalledWith(state, ENEMY_POINTS.chaser);
+  });
 });
