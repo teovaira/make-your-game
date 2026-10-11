@@ -39,4 +39,13 @@ describe('applyPowerUp', () => {
 
     expect(state.player.maxBombs).toBe(before + 1);
   });
+
+  it('raises blastRadius by one for a fireUp', () => {
+    const state = initGameState();
+    const before = state.player.blastRadius;
+
+    applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'fireUp' });
+
+    expect(state.player.blastRadius).toBe(before + 1);
+  });
 });
