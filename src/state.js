@@ -9,6 +9,8 @@ import {
   SOFT_BLOCK_DENSITY,
   ENEMY_COUNT,
   ENEMY_AI_TYPES,
+  POWER_UP_COUNT,
+  POWER_UP_TYPES,
   PLAYER_SPAWN,
   PLAYER_SPEED,
   ENEMY_SPEED,
@@ -121,9 +123,32 @@ function buildEnemies(emptyCells, random) {
   return enemies;
 }
 
+// RNG contract (continued): after buildEnemies' calls, random() is called once per power-up
+// placed — POWER_UP_COUNT times, or once per candidate when fewer soft blocks are left. It runs
+// last so every earlier roll keeps its position in the sequence. Candidates are scanned from
+// the finished grid, so a soft block reclaimed for enemy space is never offered, and the exit's
+// block is skipped: the exit is revealed by the same blast that would otherwise drop a power-up.
+function placePowerUps(grid, exit, random) {
+  const candidates = [];
+  for (let row = 0; row < GRID_ROWS; row += 1) {
+    for (let col = 0; col < GRID_COLS; col += 1) {
+      const isExit = row === exit.row && col === exit.col;
+      if (grid[row][col].type === 'soft' && !isExit) candidates.push({ row, col });
+    }
+  }
+
+  const count = Math.min(POWER_UP_COUNT, candidates.length);
+  for (let i = 0; i < count; i += 1) {
+    const index = Math.min(Math.floor(random() * candidates.length), candidates.length - 1);
+    const { row, col } = candidates.splice(index, 1)[0];
+    grid[row][col].powerUp = POWER_UP_TYPES[i % POWER_UP_TYPES.length];
+  }
+}
+
 export function initGameState({ random = Math.random } = {}) {
   const { grid, exit, emptyCells } = buildGrid(random);
   const enemies = buildEnemies(emptyCells, random);
+  placePowerUps(grid, exit, random);
 
   return {
     status: 'idle',
