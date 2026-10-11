@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { collectPowerUpAt } from '../../src/logic/powerups.js';
+import { applyPowerUp, collectPowerUpAt } from '../../src/logic/powerups.js';
 
 describe('collectPowerUpAt', () => {
   it('returns the power-up that sits on the given tile', () => {
@@ -27,5 +27,16 @@ describe('collectPowerUpAt', () => {
     collectPowerUpAt(state, 3, 5);
 
     expect(state.powerUps).toEqual([other]);
+  });
+});
+
+describe('applyPowerUp', () => {
+  it('raises maxBombs by one for a bombUp', () => {
+    const state = initGameState();
+    const before = state.player.maxBombs;
+
+    applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'bombUp' });
+
+    expect(state.player.maxBombs).toBe(before + 1);
   });
 });
