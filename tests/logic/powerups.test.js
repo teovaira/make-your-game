@@ -10,4 +10,11 @@ describe('collectPowerUpAt', () => {
 
     expect(collectPowerUpAt(state, 3, 5)).toBe(powerUp);
   });
+
+  it('returns null when no power-up sits on the given tile', () => {
+    const state = initGameState();
+    state.powerUps.push({ id: 'p1', row: 3, col: 5, type: 'bombUp' });
+
+    expect(collectPowerUpAt(state, 3, 6)).toBeNull();
+  });
 });
