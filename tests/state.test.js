@@ -402,6 +402,30 @@ describe('initGameState', () => {
     expect(state.grid[1][3].powerUp).toBeDefined();
   });
 
+  it('conceals power-ups on the soft blocks random() picks, including a roll of exactly 1', () => {
+    // Every grid, exit and enemy roll is 0: all eligible tiles turn soft and the enemy-space
+    // guarantee reclaims the last three, (9, 9) to (9, 11). Every placement roll is 1, so each
+    // pick takes the last remaining candidate, which only works if the index is clamped.
+    let call = 0;
+    const random = () => {
+      call += 1;
+      return call <= ELIGIBLE_TILES.length + 1 + ENEMY_COUNT ? 0 : 1;
+    };
+    const state = initGameState({ random });
+
+    const concealedTiles = [];
+    state.grid.forEach((cells, row) =>
+      cells.forEach((cell, col) => {
+        if (cell.powerUp !== undefined) concealedTiles.push({ row, col });
+      })
+    );
+    expect(concealedTiles).toEqual([
+      { row: 9, col: 6 },
+      { row: 9, col: 7 },
+      { row: 9, col: 8 },
+    ]);
+  });
+
   it('returns an independent GameState on every call', () => {
     // Restart calls initGameState() again and expects a clean board — if any array or
     // object were shared across calls (e.g. hoisted to module scope), mutating one
