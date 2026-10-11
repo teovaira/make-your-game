@@ -87,6 +87,14 @@ describe('applyPowerUp', () => {
     expect(state.player.speed).toBeCloseTo(before + SPEED_UP_INCREMENT);
   });
 
+  // collectPowerUpAt has already removed the entry by the time it gets here, so an ignored
+  // unknown type would make the pickup vanish with no signal.
+  it('throws for a power-up type it does not know', () => {
+    const state = initGameState();
+
+    expect(() => applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'nope' })).toThrow('nope');
+  });
+
   it('never raises player speed above PLAYER_MAX_SPEED', () => {
     const state = initGameState();
     const pickupsPastCeiling = Math.ceil(PLAYER_MAX_SPEED / SPEED_UP_INCREMENT) + 2;
