@@ -10,6 +10,7 @@ import {
   GRID_COLS,
   ENEMY_COUNT,
   ENEMY_AI_TYPES,
+  POWER_UP_COUNT,
   SOFT_BLOCK_DENSITY,
   PLAYER_SPEED,
   ENEMY_SPEED,
@@ -352,6 +353,15 @@ describe('initGameState', () => {
     state.enemies.forEach((enemy) => {
       expect(adjacentTiles).not.toContainEqual([enemy.row, enemy.col]);
     });
+  });
+
+  it('conceals exactly POWER_UP_COUNT power-ups in the grid', () => {
+    // random: () => 0 turns every eligible tile soft, so there are far more soft blocks than
+    // POWER_UP_COUNT and the count can't be limited by a shortage of candidates.
+    const state = initGameState({ random: () => 0 });
+
+    const concealed = state.grid.flat().filter((cell) => cell.powerUp !== undefined);
+    expect(concealed).toHaveLength(POWER_UP_COUNT);
   });
 
   it('returns an independent GameState on every call', () => {
