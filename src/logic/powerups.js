@@ -1,3 +1,13 @@
 export function collectPowerUpAt(state, row, col) {
-  return state.powerUps.find((powerUp) => powerUp.row === row && powerUp.col === col) ?? null;
+  const { powerUps } = state;
+  for (let i = 0; i < powerUps.length; i += 1) {
+    const powerUp = powerUps[i];
+    if (powerUp.row === row && powerUp.col === col) {
+      // In place so state.powerUps keeps its identity. A plain loop avoids a per-call closure;
+      // only an actual pickup allocates (splice's one-element result).
+      powerUps.splice(i, 1);
+      return powerUp;
+    }
+  }
+  return null;
 }
