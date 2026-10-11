@@ -17,4 +17,15 @@ describe('collectPowerUpAt', () => {
 
     expect(collectPowerUpAt(state, 3, 6)).toBeNull();
   });
+
+  it('removes the collected power-up from state.powerUps', () => {
+    const state = initGameState();
+    const collected = { id: 'p1', row: 3, col: 5, type: 'bombUp' };
+    const other = { id: 'p2', row: 7, col: 9, type: 'fireUp' };
+    state.powerUps.push(collected, other);
+
+    collectPowerUpAt(state, 3, 5);
+
+    expect(state.powerUps).toEqual([other]);
+  });
 });
