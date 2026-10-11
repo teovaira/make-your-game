@@ -22,5 +22,7 @@ export function applyPowerUp(state, powerUp) {
   } else if (powerUp.type === 'speedUp') {
     const { player } = state;
     player.speed = Math.min(player.speed + SPEED_UP_INCREMENT, PLAYER_MAX_SPEED);
+  } else {
+    throw new Error(`applyPowerUp: unknown power-up type "${powerUp.type}"`);
   }
 }
