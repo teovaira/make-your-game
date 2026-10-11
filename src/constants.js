@@ -20,6 +20,14 @@ export const EXPLOSION_DURATION_MS = 500;
 export const PLAYER_SPEED = 0.15; // px/ms — crosses one 40px tile in ~267ms
 export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player by design
 
+// A speed power-up adds this to player.speed (px/ms, +20% of the starting speed). It is not
+// "+1": speed is in px/ms, so +1 would be nearly seven times the starting speed.
+export const SPEED_UP_INCREMENT = 0.03;
+// Ceiling for player.speed. A clamped frame moves speed * MAX_DELTA_MS in one step, which has
+// to stay under TILE_SIZE_PX (0.3 * 100 = 30 < 40), or a long stall could carry the player
+// through a wall. Reached after five pickups, so it also bounds how fast the game can get.
+export const PLAYER_MAX_SPEED = 0.3;
+
 // Probability an eligible interior tile becomes soft during grid generation. The realized
 // count can differ slightly from the roll in either direction: buildGrid forces one soft
 // block if none were rolled (so an exit can be concealed) and reclaims soft blocks if too

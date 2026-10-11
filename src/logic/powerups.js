@@ -15,5 +15,7 @@ export function collectPowerUpAt(state, row, col) {
 export function applyPowerUp(state, powerUp) {
   if (powerUp.type === 'bombUp') {
     state.player.maxBombs += 1;
+  } else if (powerUp.type === 'fireUp') {
+    state.player.blastRadius += 1;
   }
 }
