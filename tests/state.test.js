@@ -11,6 +11,7 @@ import {
   ENEMY_COUNT,
   ENEMY_AI_TYPES,
   POWER_UP_COUNT,
+  POWER_UP_TYPES,
   SOFT_BLOCK_DENSITY,
   PLAYER_SPEED,
   ENEMY_SPEED,
@@ -371,6 +372,16 @@ describe('initGameState', () => {
     const state = initGameState({ random: () => 0 });
 
     expect(state.grid[state.exit.row][state.exit.col].powerUp).toBeUndefined();
+  });
+
+  it('conceals one power-up of every type', () => {
+    const state = initGameState({ random: () => 0 });
+
+    const types = state.grid
+      .flat()
+      .map((cell) => cell.powerUp)
+      .filter((type) => type !== undefined);
+    expect(types.sort()).toEqual([...POWER_UP_TYPES].sort());
   });
 
   it('returns an independent GameState on every call', () => {
