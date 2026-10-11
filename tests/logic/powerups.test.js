@@ -19,6 +19,21 @@ describe('collectPowerUpAt', () => {
     expect(collectPowerUpAt(state, 3, 6)).toBeNull();
   });
 
+  // The decoys come first and each shares exactly one coordinate with the target, so matching
+  // on row or column alone, or removing the first entry, picks the wrong power-up.
+  it('collects only the power-up on both the given row and column', () => {
+    const state = initGameState();
+    const sameColumn = { id: 'p1', row: 3, col: 9, type: 'bombUp' };
+    const sameRow = { id: 'p2', row: 7, col: 5, type: 'fireUp' };
+    const target = { id: 'p3', row: 7, col: 9, type: 'speedUp' };
+    state.powerUps.push(sameColumn, sameRow, target);
+
+    const collected = collectPowerUpAt(state, 7, 9);
+
+    expect(collected).toBe(target);
+    expect(state.powerUps).toEqual([sameColumn, sameRow]);
+  });
+
   it('removes the collected power-up from state.powerUps', () => {
     const state = initGameState();
     const collected = { id: 'p1', row: 3, col: 5, type: 'bombUp' };
