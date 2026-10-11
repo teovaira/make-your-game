@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { PLAYER_MAX_SPEED, SPEED_UP_INCREMENT } from '../../src/constants.js';
+import { PLAYER_MAX_SPEED, POWER_UP_TYPES, SPEED_UP_INCREMENT } from '../../src/constants.js';
 import { applyPowerUp, collectPowerUpAt } from '../../src/logic/powerups.js';
 
 describe('collectPowerUpAt', () => {
@@ -93,6 +93,33 @@ describe('applyPowerUp', () => {
     const state = initGameState();
 
     expect(() => applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'nope' })).toThrow('nope');
+  });
+
+  // Keyed by type and compared with POWER_UP_TYPES below, so a type added to the registry
+  // without an applyPowerUp branch (or without a row here) fails instead of only throwing in
+  // play, on the first pickup.
+  const EXPECTED_STAT_DELTAS = {
+    bombUp: { maxBombs: 1, blastRadius: 0, speed: 0 },
+    fireUp: { maxBombs: 0, blastRadius: 1, speed: 0 },
+    speedUp: { maxBombs: 0, blastRadius: 0, speed: SPEED_UP_INCREMENT },
+  };
+
+  it('has an expected stat change for exactly the registered power-up types', () => {
+    expect(Object.keys(EXPECTED_STAT_DELTAS).sort()).toEqual([...POWER_UP_TYPES].sort());
+  });
+
+  it.each(POWER_UP_TYPES)('changes only the stat that a %s names', (type) => {
+    const state = initGameState();
+    const { maxBombs, blastRadius, speed } = state.player;
+
+    applyPowerUp(state, { id: 'p1', row: 3, col: 5, type });
+
+    const expected = EXPECTED_STAT_DELTAS[type];
+    expect(state.player.maxBombs).toBe(maxBombs + expected.maxBombs);
+    expect(state.player.blastRadius).toBe(blastRadius + expected.blastRadius);
+    // Exact on purpose: toBeCloseTo's default tolerance would let a small stray speed change
+    // through, and speed + SPEED_UP_INCREMENT is the same sum applyPowerUp computes.
+    expect(state.player.speed).toBe(speed + expected.speed);
   });
 
   it('never raises player speed above PLAYER_MAX_SPEED', () => {
