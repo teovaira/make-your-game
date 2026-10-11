@@ -426,6 +426,19 @@ describe('initGameState', () => {
     ]);
   });
 
+  it('hands out power-up types in POWER_UP_TYPES order', () => {
+    // With every roll 0 the exit takes (1, 3) and each pick takes the first remaining
+    // candidate, so the picks land on (1, 4), (1, 5), (1, 6) in that order and reading the
+    // grid row by row gives the types in the order they were handed out.
+    const state = initGameState({ random: () => 0 });
+
+    const types = state.grid
+      .flat()
+      .map((cell) => cell.powerUp)
+      .filter((type) => type !== undefined);
+    expect(types).toEqual([...POWER_UP_TYPES]);
+  });
+
   it('returns an independent GameState on every call', () => {
     // Restart calls initGameState() again and expects a clean board — if any array or
     // object were shared across calls (e.g. hoisted to module scope), mutating one
