@@ -364,6 +364,15 @@ describe('initGameState', () => {
     expect(concealed).toHaveLength(POWER_UP_COUNT);
   });
 
+  it('never conceals a power-up under the exit block', () => {
+    // With every roll 0 the exit takes the first soft block, (1, 3), and the first power-up
+    // pick takes index 0 of the candidates — so the exit block is the one it would choose
+    // if it were not excluded.
+    const state = initGameState({ random: () => 0 });
+
+    expect(state.grid[state.exit.row][state.exit.col].powerUp).toBeUndefined();
+  });
+
   it('returns an independent GameState on every call', () => {
     // Restart calls initGameState() again and expects a clean board — if any array or
     // object were shared across calls (e.g. hoisted to module scope), mutating one
