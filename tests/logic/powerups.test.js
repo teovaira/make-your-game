@@ -34,6 +34,19 @@ describe('collectPowerUpAt', () => {
     expect(state.powerUps).toEqual([sameColumn, sameRow]);
   });
 
+  // Whoever holds state.powerUps (a renderer's list, a loop's cached reference) must still see
+  // the same array after a pickup, so removal has to happen in place.
+  it('removes the power-up without replacing the state.powerUps array', () => {
+    const state = initGameState();
+    state.powerUps.push({ id: 'p1', row: 3, col: 5, type: 'bombUp' });
+    const heldReference = state.powerUps;
+
+    collectPowerUpAt(state, 3, 5);
+
+    expect(state.powerUps).toBe(heldReference);
+    expect(heldReference).toEqual([]);
+  });
+
   it('removes the collected power-up from state.powerUps', () => {
     const state = initGameState();
     const collected = { id: 'p1', row: 3, col: 5, type: 'bombUp' };
