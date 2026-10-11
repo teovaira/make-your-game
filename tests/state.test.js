@@ -384,6 +384,24 @@ describe('initGameState', () => {
     expect(types.sort()).toEqual([...POWER_UP_TYPES].sort());
   });
 
+  it('conceals only as many power-ups as there are soft blocks besides the exit', () => {
+    // The first two eligible tiles roll soft and every other roll is 1, so the board has two
+    // soft blocks: the exit pick (1) takes the second, leaving (1, 3) as the only candidate.
+    const random = (() => {
+      let call = 0;
+      return () => {
+        call += 1;
+        return call <= 2 ? 0 : 1;
+      };
+    })();
+    const state = initGameState({ random });
+
+    const concealed = state.grid.flat().filter((cell) => cell.powerUp !== undefined);
+    expect(state.exit).toEqual({ row: 1, col: 4 });
+    expect(concealed).toHaveLength(1);
+    expect(state.grid[1][3].powerUp).toBeDefined();
+  });
+
   it('returns an independent GameState on every call', () => {
     // Restart calls initGameState() again and expects a clean board — if any array or
     // object were shared across calls (e.g. hoisted to module scope), mutating one
