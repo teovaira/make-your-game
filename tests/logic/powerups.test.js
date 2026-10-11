@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
+import { SPEED_UP_INCREMENT } from '../../src/constants.js';
 import { applyPowerUp, collectPowerUpAt } from '../../src/logic/powerups.js';
 
 describe('collectPowerUpAt', () => {
@@ -47,5 +48,14 @@ describe('applyPowerUp', () => {
     applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'fireUp' });
 
     expect(state.player.blastRadius).toBe(before + 1);
+  });
+
+  it('raises player speed by SPEED_UP_INCREMENT for a speedUp', () => {
+    const state = initGameState();
+    const before = state.player.speed;
+
+    applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'speedUp' });
+
+    expect(state.player.speed).toBeCloseTo(before + SPEED_UP_INCREMENT);
   });
 });
