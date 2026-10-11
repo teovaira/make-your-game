@@ -36,6 +36,14 @@ export const SOFT_BLOCK_DENSITY = 0.6;
 
 export const ENEMY_COUNT = 3; // one fixed level, so a single value instead of a 2-4 range
 
+// Power-up types a soft block can conceal, in the order placement hands them out. Listing each
+// type once and keeping POWER_UP_COUNT at the list length gives one of every kind per level.
+export const POWER_UP_TYPES = Object.freeze(['bombUp', 'fireUp', 'speedUp']);
+
+// Soft blocks that conceal a power-up. A feel decision, not researched. The realized count can
+// be lower on a board with fewer soft blocks than this, since the exit's block never carries one.
+export const POWER_UP_COUNT = 3;
+
 // Player's starting tile. Also anchors the 3-tile spawn safe zone (this tile, one right,
 // one down) that's excluded from soft-block placement and enemy spawns. That shape assumes
 // a top-left spawn — moving this toward another corner puts the zone on border walls, so
