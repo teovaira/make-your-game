@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { SPEED_UP_INCREMENT } from '../../src/constants.js';
+import { PLAYER_MAX_SPEED, SPEED_UP_INCREMENT } from '../../src/constants.js';
 import { applyPowerUp, collectPowerUpAt } from '../../src/logic/powerups.js';
 
 describe('collectPowerUpAt', () => {
@@ -57,5 +57,16 @@ describe('applyPowerUp', () => {
     applyPowerUp(state, { id: 'p1', row: 3, col: 5, type: 'speedUp' });
 
     expect(state.player.speed).toBeCloseTo(before + SPEED_UP_INCREMENT);
+  });
+
+  it('never raises player speed above PLAYER_MAX_SPEED', () => {
+    const state = initGameState();
+    const pickupsPastCeiling = Math.ceil(PLAYER_MAX_SPEED / SPEED_UP_INCREMENT) + 2;
+
+    for (let i = 0; i < pickupsPastCeiling; i += 1) {
+      applyPowerUp(state, { id: `p${i}`, row: 3, col: 5, type: 'speedUp' });
+    }
+
+    expect(state.player.speed).toBe(PLAYER_MAX_SPEED);
   });
 });
