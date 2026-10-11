@@ -11,3 +11,9 @@ export function collectPowerUpAt(state, row, col) {
   }
   return null;
 }
+
+export function applyPowerUp(state, powerUp) {
+  if (powerUp.type === 'bombUp') {
+    state.player.maxBombs += 1;
+  }
+}
