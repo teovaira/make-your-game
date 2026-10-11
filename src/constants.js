@@ -23,10 +23,10 @@ export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player
 // A speed power-up adds this to player.speed (px/ms, +20% of the starting speed). It is not
 // "+1": speed is in px/ms, so +1 would be nearly seven times the starting speed.
 export const SPEED_UP_INCREMENT = 0.03;
-// Ceiling for player.speed. A clamped frame moves speed * MAX_DELTA_MS in one step, which has
-// to stay under TILE_SIZE_PX (0.3 * 100 = 30 < 40), or a long stall could carry the player
-// through a wall. A guard, not a gameplay limit: a level conceals one speedUp, so speed only
-// reaches 0.18 today and this matters once the increment or POWER_UP_COUNT is retuned.
+// Ceiling for player.speed, kept under TILE_SIZE_PX / MAX_DELTA_MS (0.4) so a clamped frame
+// can't carry the player through a wall. A guard rather than a gameplay limit: with one
+// speedUp per level it is never reached, and it starts to matter if the increment or
+// POWER_UP_COUNT is retuned.
 export const PLAYER_MAX_SPEED = 0.3;
 
 // Probability an eligible interior tile becomes soft during grid generation. The realized
