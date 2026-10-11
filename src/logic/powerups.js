@@ -1,3 +1,5 @@
+import { SPEED_UP_INCREMENT } from '../constants.js';
+
 export function collectPowerUpAt(state, row, col) {
   const { powerUps } = state;
   for (let i = 0; i < powerUps.length; i += 1) {
@@ -17,5 +19,7 @@ export function applyPowerUp(state, powerUp) {
     state.player.maxBombs += 1;
   } else if (powerUp.type === 'fireUp') {
     state.player.blastRadius += 1;
+  } else if (powerUp.type === 'speedUp') {
+    state.player.speed += SPEED_UP_INCREMENT;
   }
 }
