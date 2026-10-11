@@ -25,7 +25,8 @@ export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player
 export const SPEED_UP_INCREMENT = 0.03;
 // Ceiling for player.speed. A clamped frame moves speed * MAX_DELTA_MS in one step, which has
 // to stay under TILE_SIZE_PX (0.3 * 100 = 30 < 40), or a long stall could carry the player
-// through a wall. Reached after five pickups, so it also bounds how fast the game can get.
+// through a wall. A guard, not a gameplay limit: a level conceals one speedUp, so speed only
+// reaches 0.18 today and this matters once the increment or POWER_UP_COUNT is retuned.
 export const PLAYER_MAX_SPEED = 0.3;
 
 // Probability an eligible interior tile becomes soft during grid generation. The realized
