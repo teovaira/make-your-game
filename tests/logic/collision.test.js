@@ -208,8 +208,8 @@ describe('resolveExplosionCollisions', () => {
     state.exit = { row: 9, col: 11 };
     state.grid[3][5].type = 'soft';
     state.grid[3][5].powerUp = 'fireUp';
-    // The other blast cell comes from the random layout. Grid generation doesn't place
-    // power-ups yet; clearing the cell keeps this test exact once it does.
+    // The other blast cell comes from the random layout, which can conceal a power-up of its
+    // own; replacing it keeps the expected list to the one power-up set up above.
     state.grid[3][6] = { type: 'empty' };
     const explosion = {
       id: 'explosion-test',
