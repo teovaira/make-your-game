@@ -10,6 +10,8 @@ import {
   GRID_COLS,
   ENEMY_COUNT,
   ENEMY_AI_TYPES,
+  POWER_UP_COUNT,
+  POWER_UP_TYPES,
   SOFT_BLOCK_DENSITY,
   PLAYER_SPEED,
   ENEMY_SPEED,
@@ -352,6 +354,89 @@ describe('initGameState', () => {
     state.enemies.forEach((enemy) => {
       expect(adjacentTiles).not.toContainEqual([enemy.row, enemy.col]);
     });
+  });
+
+  it('conceals exactly POWER_UP_COUNT power-ups in the grid', () => {
+    // random: () => 0 turns every eligible tile soft, so there are far more soft blocks than
+    // POWER_UP_COUNT and the count can't be limited by a shortage of candidates.
+    const state = initGameState({ random: () => 0 });
+
+    const concealed = state.grid.flat().filter((cell) => cell.powerUp !== undefined);
+    expect(concealed).toHaveLength(POWER_UP_COUNT);
+  });
+
+  it('never conceals a power-up under the exit block', () => {
+    // With every roll 0 the exit takes the first soft block, (1, 3), and the first power-up
+    // pick takes index 0 of the candidates — so the exit block is the one it would choose
+    // if it were not excluded.
+    const state = initGameState({ random: () => 0 });
+
+    expect(state.grid[state.exit.row][state.exit.col].powerUp).toBeUndefined();
+  });
+
+  it('conceals one power-up of every type', () => {
+    const state = initGameState({ random: () => 0 });
+
+    const types = state.grid
+      .flat()
+      .map((cell) => cell.powerUp)
+      .filter((type) => type !== undefined);
+    expect(types.sort()).toEqual([...POWER_UP_TYPES].sort());
+  });
+
+  it('conceals only as many power-ups as there are soft blocks besides the exit', () => {
+    // The first two eligible tiles roll soft and every other roll is 1, so the board has two
+    // soft blocks: the exit pick (1) takes the second, leaving (1, 3) as the only candidate.
+    const random = (() => {
+      let call = 0;
+      return () => {
+        call += 1;
+        return call <= 2 ? 0 : 1;
+      };
+    })();
+    const state = initGameState({ random });
+
+    const concealed = state.grid.flat().filter((cell) => cell.powerUp !== undefined);
+    expect(state.exit).toEqual({ row: 1, col: 4 });
+    expect(concealed).toHaveLength(1);
+    expect(state.grid[1][3].powerUp).toBeDefined();
+  });
+
+  it('conceals power-ups on the soft blocks random() picks, including a roll of exactly 1', () => {
+    // Every grid, exit and enemy roll is 0: all eligible tiles turn soft and the enemy-space
+    // guarantee reclaims the last three, (9, 9) to (9, 11). Every placement roll is 1, so each
+    // pick takes the last remaining candidate, which only works if the index is clamped.
+    let call = 0;
+    const random = () => {
+      call += 1;
+      return call <= ELIGIBLE_TILES.length + 1 + ENEMY_COUNT ? 0 : 1;
+    };
+    const state = initGameState({ random });
+
+    const concealedTiles = [];
+    state.grid.forEach((cells, row) =>
+      cells.forEach((cell, col) => {
+        if (cell.powerUp !== undefined) concealedTiles.push({ row, col });
+      })
+    );
+    expect(concealedTiles).toEqual([
+      { row: 9, col: 6 },
+      { row: 9, col: 7 },
+      { row: 9, col: 8 },
+    ]);
+  });
+
+  it('hands out power-up types in POWER_UP_TYPES order', () => {
+    // With every roll 0 the exit takes (1, 3) and each pick takes the first remaining
+    // candidate, so the picks land on (1, 4), (1, 5), (1, 6) in that order and reading the
+    // grid row by row gives the types in the order they were handed out.
+    const state = initGameState({ random: () => 0 });
+
+    const types = state.grid
+      .flat()
+      .map((cell) => cell.powerUp)
+      .filter((type) => type !== undefined);
+    expect(types).toEqual([...POWER_UP_TYPES]);
   });
 
   it('returns an independent GameState on every call', () => {

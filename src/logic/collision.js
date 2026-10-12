@@ -42,6 +42,7 @@ export function resolveExplosionCollisions(state, explosion) {
       cell.type = concealsExit ? 'exit' : 'empty';
       if (cell.powerUp) {
         state.powerUps.push({ id: `powerUp-${nextPowerUpId++}`, row, col, type: cell.powerUp });
+        cell.powerUp = undefined;
       }
     }
   }

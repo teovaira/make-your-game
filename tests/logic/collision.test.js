@@ -208,8 +208,8 @@ describe('resolveExplosionCollisions', () => {
     state.exit = { row: 9, col: 11 };
     state.grid[3][5].type = 'soft';
     state.grid[3][5].powerUp = 'fireUp';
-    // The other blast cell comes from the random layout. Grid generation doesn't place
-    // power-ups yet; clearing the cell keeps this test exact once it does.
+    // The other blast cell comes from the random layout, which can conceal a power-up of its
+    // own; replacing it keeps the expected list to the one power-up set up above.
     state.grid[3][6] = { type: 'empty' };
     const explosion = {
       id: 'explosion-test',
@@ -253,6 +253,20 @@ describe('resolveExplosionCollisions', () => {
     resolveExplosionCollisions(state, explosion);
 
     expect(state.powerUps).toHaveLength(1);
+  });
+
+  // state.powerUps is the single record of a revealed power-up; a leftover field on the cell
+  // would read as a second, still-concealed one.
+  it('clears the concealed power-up from the cell once it is revealed', () => {
+    const state = initGameState();
+    state.exit = { row: 9, col: 11 };
+    state.grid[3][5].type = 'soft';
+    state.grid[3][5].powerUp = 'bombUp';
+    const explosion = { id: 'explosion-test', cells: [{ row: 3, col: 5 }], durationMs: 500 };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.grid[3][5].powerUp).toBeUndefined();
   });
 
   it('adds no power-up when the destroyed soft block concealed none', () => {

@@ -93,11 +93,11 @@ Chosen for its excellent DOM fit: a deterministic tile grid with no physics simu
 
 **Power-ups (minimum viable set)**
 
-| Power-up                             | Effect                            |
-| ------------------------------------ | --------------------------------- |
-| Extra Bomb (`bombUp`)                | +1 concurrent bomb                |
-| Fire / Explosion Expander (`fireUp`) | +1 blast radius in all directions |
-| Speed / Accelerator (`speedUp`)      | +1 movement speed                 |
+| Power-up                             | Effect                                                    |
+| ------------------------------------ | --------------------------------------------------------- |
+| Extra Bomb (`bombUp`)                | +1 concurrent bomb                                        |
+| Fire / Explosion Expander (`fireUp`) | +1 blast radius in all directions                         |
+| Speed / Accelerator (`speedUp`)      | +20% of starting speed (+0.03 px/ms), capped at 0.3 px/ms |
 
 _Optional stretch (not required):_ Remote detonator, Kick, Bomb-pass, Block-pass, temporary invincibility.
 

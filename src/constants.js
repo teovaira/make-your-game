@@ -20,6 +20,15 @@ export const EXPLOSION_DURATION_MS = 500;
 export const PLAYER_SPEED = 0.15; // px/ms — crosses one 40px tile in ~267ms
 export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player by design
 
+// A speed power-up adds this to player.speed (px/ms, +20% of the starting speed). It is not
+// "+1": speed is in px/ms, so +1 would be nearly seven times the starting speed.
+export const SPEED_UP_INCREMENT = 0.03;
+// Ceiling for player.speed, kept under TILE_SIZE_PX / MAX_DELTA_MS (0.4) so a clamped frame
+// can't carry the player through a wall. A guard rather than a gameplay limit: with one
+// speedUp per level it is never reached, and it starts to matter if the increment or
+// POWER_UP_COUNT is retuned.
+export const PLAYER_MAX_SPEED = 0.3;
+
 // Probability an eligible interior tile becomes soft during grid generation. The realized
 // count can differ slightly from the roll in either direction: buildGrid forces one soft
 // block if none were rolled (so an exit can be concealed) and reclaims soft blocks if too
@@ -27,6 +36,14 @@ export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player
 export const SOFT_BLOCK_DENSITY = 0.6;
 
 export const ENEMY_COUNT = 3; // one fixed level, so a single value instead of a 2-4 range
+
+// Power-up types a soft block can conceal, in the order placement hands them out. Listing each
+// type once and keeping POWER_UP_COUNT at the list length gives one of every kind per level.
+export const POWER_UP_TYPES = Object.freeze(['bombUp', 'fireUp', 'speedUp']);
+
+// Soft blocks that conceal a power-up. A feel decision, not researched. The realized count can
+// be lower on a board with fewer soft blocks than this, since the exit's block never carries one.
+export const POWER_UP_COUNT = 3;
 
 // Player's starting tile. Also anchors the 3-tile spawn safe zone (this tile, one right,
 // one down) that's excluded from soft-block placement and enemy spawns. That shape assumes
