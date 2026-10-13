@@ -1,17 +1,24 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { updateEnemies } from '../../src/logic/enemies.js';
-import { moveEntity } from '../../src/logic/movement.js';
+import { isWalkable, moveEntity } from '../../src/logic/movement.js';
 import { TILE_SIZE_PX } from '../../src/constants.js';
 
 // enemies.js drives movement through moveEntity/isWalkable, which are not on this branch yet.
 // Stubbed so these tests are about what the AI decides, not about how movement resolves walls.
 vi.mock('../../src/logic/movement.js', () => ({
   moveEntity: vi.fn(),
-  isWalkable: vi.fn(() => true),
+  isWalkable: vi.fn(),
 }));
 
 describe('updateEnemies', () => {
+  // Mock call history and implementations would otherwise leak from one test into the next.
+  beforeEach(() => {
+    vi.mocked(moveEntity).mockReset();
+    vi.mocked(isWalkable).mockReset();
+    vi.mocked(isWalkable).mockReturnValue(true);
+  });
+
   // Dead enemies stay in state.enemies so a lingering flame can't score them twice; moving
   // them would drag a corpse around the board.
   it('leaves dead enemies where they are', () => {
@@ -42,5 +49,19 @@ describe('updateEnemies', () => {
 
     expect(enemy.col).toBe(4);
     expect(enemy.row).toBe(5);
+  });
+
+  // A tile-aligned enemy with no direction has to pick one; with a single open neighbour the
+  // pick is forced, so the test needs no random source.
+  it('moves an aligned enemy toward its only open neighbour', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, row, col) => row === enemy.row && col === enemy.col + 1
+    );
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
   });
 });
