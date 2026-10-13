@@ -315,3 +315,22 @@ test('updates entity.row when moving up into the previous tile', () => {
   moveEntity(entity, dt, direction, grid);
   expect(entity.row).toBe(0);
 });
+test('uses the sprite centre to update entity.row and entity.col', () => {
+  const grid = [
+    [{ type: 'empty' }, { type: 'empty' }, { type: 'empty' }],
+    [{ type: 'empty' }, { type: 'empty' }, { type: 'empty' }],
+    [{ type: 'empty' }, { type: 'empty' }, { type: 'empty' }],
+  ];
+  const entity = {
+    x: 30,
+    y: 30,
+    speed: 0.1,
+    row: 0,
+    col: 0,
+  };
+  const dt = 0;
+  const direction = 'right';
+  moveEntity(entity, dt, direction, grid);
+  expect(entity.col).toBe(1);
+  expect(entity.row).toBe(1);
+});
