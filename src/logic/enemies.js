@@ -23,14 +23,24 @@ function isAligned(enemy) {
   return enemy.x % TILE_SIZE_PX === 0 && enemy.y % TILE_SIZE_PX === 0;
 }
 
+// Reused across calls so a decision allocates nothing; only the first openCount slots are
+// meaningful after a call.
+const openNames = [null, null, null, null];
+
 // Returns a name instead of a direction object so the result can go straight to moveEntity;
 // null means boxed in, which must not reach moveEntity.
-function pickOpenDirection(enemy, grid) {
+function pickOpenDirection(enemy, grid, random) {
+  let openCount = 0;
   for (let i = 0; i < DIRECTIONS.length; i += 1) {
     const { name, dRow, dCol } = DIRECTIONS[i];
-    if (isWalkable(grid, enemy.row + dRow, enemy.col + dCol)) return name;
+    if (isWalkable(grid, enemy.row + dRow, enemy.col + dCol)) {
+      openNames[openCount] = name;
+      openCount += 1;
+    }
   }
-  return null;
+  if (openCount === 0) return null;
+  // Math.min covers a random source that returns exactly 1.
+  return openNames[Math.min(Math.floor(random() * openCount), openCount - 1)];
 }
 
 // An enemy standing on a boundary is a whole tile from the next one in either direction.
@@ -47,7 +57,7 @@ function pixelsToNextBoundary(enemy) {
 // rest of the frame's time is spent in the new direction rather than dropped, which keeps
 // speed independent of frame rate. speed * MAX_DELTA_MS stays under a tile, so a frame
 // never crosses two boundaries.
-function advance(enemy, dt, grid) {
+function advance(enemy, dt, grid, random) {
   if (enemy.direction === null) return;
   const msToBoundary = pixelsToNextBoundary(enemy) / enemy.speed;
   if (dt < msToBoundary) {
@@ -58,17 +68,17 @@ function advance(enemy, dt, grid) {
   enemy.x = Math.round(enemy.x / TILE_SIZE_PX) * TILE_SIZE_PX;
   enemy.y = Math.round(enemy.y / TILE_SIZE_PX) * TILE_SIZE_PX;
   syncTile(enemy);
-  enemy.direction = pickOpenDirection(enemy, grid);
+  enemy.direction = pickOpenDirection(enemy, grid, random);
   if (enemy.direction !== null) moveEntity(enemy, dt - msToBoundary, enemy.direction, grid);
 }
 
-export function updateEnemies(state, dt) {
+export function updateEnemies(state, dt, random = Math.random) {
   const { enemies, grid } = state;
   for (let i = 0; i < enemies.length; i += 1) {
     const enemy = enemies[i];
     if (!enemy.alive) continue;
-    if (isAligned(enemy)) enemy.direction = pickOpenDirection(enemy, grid);
-    advance(enemy, dt, grid);
+    if (isAligned(enemy)) enemy.direction = pickOpenDirection(enemy, grid, random);
+    advance(enemy, dt, grid, random);
     syncTile(enemy);
   }
 }
