@@ -48,6 +48,28 @@ function pickOpenDirection(enemy, grid, random) {
   return openNames[Math.min(Math.floor(random() * openCount), openCount - 1)];
 }
 
+// Greedy chase: one step along whichever axis the player is farther away on. null means
+// there's nothing to chase (same tile) or the preferred neighbour is blocked.
+function pickChaseDirection(enemy, player, grid) {
+  const rowOffset = player.row - enemy.row;
+  const colOffset = player.col - enemy.col;
+  if (rowOffset === 0 && colOffset === 0) return null;
+  const horizontal = Math.abs(colOffset) >= Math.abs(rowOffset);
+  const stepRow = horizontal ? 0 : Math.sign(rowOffset);
+  const stepCol = horizontal ? Math.sign(colOffset) : 0;
+  if (!isWalkable(grid, enemy.row + stepRow, enemy.col + stepCol)) return null;
+  if (horizontal) return stepCol > 0 ? 'right' : 'left';
+  return stepRow > 0 ? 'down' : 'up';
+}
+
+function chooseDirection(enemy, state, random) {
+  if (enemy.aiType === 'chaser') {
+    const chase = pickChaseDirection(enemy, state.player, state.grid);
+    if (chase !== null) return chase;
+  }
+  return pickOpenDirection(enemy, state.grid, random);
+}
+
 // An enemy standing on a boundary is a whole tile from the next one in either direction.
 function pixelsToNextBoundary(enemy) {
   const { direction } = enemy;
@@ -62,7 +84,8 @@ function pixelsToNextBoundary(enemy) {
 // rest of the frame's time is spent in the new direction rather than dropped, which keeps
 // speed independent of frame rate. speed * MAX_DELTA_MS stays under a tile, so a frame
 // never crosses two boundaries.
-function advance(enemy, dt, grid, random) {
+function advance(enemy, dt, state, random) {
+  const { grid } = state;
   if (enemy.direction === null) return;
   const msToBoundary = pixelsToNextBoundary(enemy) / enemy.speed;
   if (dt < msToBoundary) {
@@ -73,17 +96,17 @@ function advance(enemy, dt, grid, random) {
   enemy.x = Math.round(enemy.x / TILE_SIZE_PX) * TILE_SIZE_PX;
   enemy.y = Math.round(enemy.y / TILE_SIZE_PX) * TILE_SIZE_PX;
   syncTile(enemy);
-  enemy.direction = pickOpenDirection(enemy, grid, random);
+  enemy.direction = chooseDirection(enemy, state, random);
   if (enemy.direction !== null) moveEntity(enemy, dt - msToBoundary, enemy.direction, grid);
 }
 
 export function updateEnemies(state, dt, random = Math.random) {
-  const { enemies, grid } = state;
+  const { enemies } = state;
   for (let i = 0; i < enemies.length; i += 1) {
     const enemy = enemies[i];
     if (!enemy.alive) continue;
-    if (isAligned(enemy)) enemy.direction = pickOpenDirection(enemy, grid, random);
-    advance(enemy, dt, grid, random);
+    if (isAligned(enemy)) enemy.direction = chooseDirection(enemy, state, random);
+    advance(enemy, dt, state, random);
     syncTile(enemy);
   }
 }
