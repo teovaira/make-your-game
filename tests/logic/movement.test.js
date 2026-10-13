@@ -334,3 +334,18 @@ test('uses the sprite centre to update entity.row and entity.col', () => {
   expect(entity.col).toBe(1);
   expect(entity.row).toBe(1);
 });
+test('updates entity.row and entity.col from the final position when a wall blocks movement', () => {
+  const grid = [[{ type: 'empty' }, { type: 'empty' }, { type: 'wall' }]];
+  const entity = {
+    x: 30,
+    y: 0,
+    speed: 0.3,
+    row: 0,
+    col: 1,
+  };
+  const dt = 100;
+  const direction = 'right';
+  moveEntity(entity, dt, direction, grid);
+  expect(entity.col).toBe(1);
+  expect(entity.row).toBe(0);
+});
