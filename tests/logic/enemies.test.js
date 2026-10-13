@@ -76,6 +76,19 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('right');
   });
 
+  // A uniform pick among every open neighbour turns a walker around a quarter of the time,
+  // which reads as jitter rather than walking.
+  it('does not turn back on itself when another way is open', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    enemy.direction = 'right';
+
+    // 0.5 over [up, down, left, right] lands on 'left', the reverse of 'right'.
+    updateEnemies(state, 16, () => 0.5);
+
+    expect(enemy.direction).not.toBe('left');
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
