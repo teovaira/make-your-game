@@ -70,6 +70,8 @@ export function moveEntity(entity, dt, direction, grid) {
       entity.y = (row + 1) * TILE_SIZE_PX;
     }
   }
-  const centerX=entity.x+(TILE_SIZE_PX/2);
-  entity.col=Math.floor(centerX/TILE_SIZE_PX);
+  const centerX = entity.x + TILE_SIZE_PX / 2;
+  entity.col = Math.floor(centerX / TILE_SIZE_PX);
+  const centerY = entity.y + TILE_SIZE_PX / 2;
+  entity.row = Math.floor(centerY / TILE_SIZE_PX);
 }
