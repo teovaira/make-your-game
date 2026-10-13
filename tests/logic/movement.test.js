@@ -273,3 +273,17 @@ test('updates entity.col when moving right into the next tile', () => {
   moveEntity(entity, dt, direction, grid);
   expect(entity.col).toBe(1);
 });
+test('updates entity.row when moving down into the next tile', () => {
+  const grid = [[{ type: 'empty' }], [{ type: 'empty' }], [{ type: 'empty' }]];
+  const entity = {
+    x: 0,
+    y: 10,
+    speed: 0.1,
+    row: 0,
+    col: 0,
+  };
+  const dt = 100;
+  const direction = 'down';
+  moveEntity(entity, dt, direction, grid);
+  expect(entity.row).toBe(1);
+});
