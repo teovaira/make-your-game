@@ -78,4 +78,33 @@ describe('updateEnemies', () => {
 
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
   });
+
+  // Dropping the distance past a boundary would make a tile cost a different amount of time
+  // depending on where frames happen to fall, so speed would differ between 60 and 144 Hz.
+  it('stops on the tile boundary it reaches and spends the rest of the frame in its new direction', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    vi.mocked(moveEntity).mockImplementation((entity, dt, direction) => {
+      const distance = entity.speed * dt;
+      if (direction === 'right') entity.x += distance;
+      if (direction === 'down') entity.y += distance;
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row + 1 && tileCol === col + 1
+    );
+
+    // 40 ms at 0.1 px/ms is 4 px: 2 px to the boundary, then 2 px of the new direction.
+    updateEnemies(state, 40);
+
+    expect(enemy.x).toBeCloseTo((col + 1) * TILE_SIZE_PX);
+    expect(enemy.y).toBeCloseTo(row * TILE_SIZE_PX + 2);
+    expect(enemy.direction).toBe('down');
+  });
 });
