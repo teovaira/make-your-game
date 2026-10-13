@@ -76,6 +76,20 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('right');
   });
 
+  // random is rigged to return 0, which would send a walker 'up'; only a chaser reading the
+  // player's tile can end up heading 'right'.
+  it('steers a chaser along the axis where the player is farthest away', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    enemy.aiType = 'chaser';
+    state.player.row = enemy.row;
+    state.player.col = enemy.col + 5;
+
+    updateEnemies(state, 16, () => 0);
+
+    expect(enemy.direction).toBe('right');
+  });
+
   // A uniform pick among every open neighbour turns a walker around a quarter of the time,
   // which reads as jitter rather than walking.
   it('does not turn back on itself when another way is open', () => {
