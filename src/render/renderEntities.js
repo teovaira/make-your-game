@@ -45,8 +45,13 @@ export function createEntities(state) {
   }
 }
 export function renderEntities(state) {
+  const rootStyle = getComputedStyle(document.documentElement);
+  const tileSizeText = rootStyle.getPropertyValue('--tile-size');
+  const tileSizeNumber = parseFloat(tileSizeText);
+  const result = tileSizeNumber || TILE_SIZE_PX;
+  const scale = result / TILE_SIZE_PX;
   const player = document.querySelector('.sprite--player');
-  player.style.transform = `translate(${state.player.x}px, ${state.player.y}px)`;
+  player.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
   for (const enemy of state.enemies) {
     const enemyElement = document.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`);
     enemyElement.style.transform = `translate(${enemy.x}px, ${enemy.y}px)`;
