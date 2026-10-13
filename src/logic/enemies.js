@@ -4,10 +4,10 @@ import { TILE_SIZE_PX } from '../constants.js';
 import { isWalkable, moveEntity } from './movement.js';
 
 const DIRECTIONS = Object.freeze([
-  Object.freeze({ name: 'up', dRow: -1, dCol: 0 }),
-  Object.freeze({ name: 'down', dRow: 1, dCol: 0 }),
-  Object.freeze({ name: 'left', dRow: 0, dCol: -1 }),
-  Object.freeze({ name: 'right', dRow: 0, dCol: 1 }),
+  Object.freeze({ name: 'up', opposite: 'down', dRow: -1, dCol: 0 }),
+  Object.freeze({ name: 'down', opposite: 'up', dRow: 1, dCol: 0 }),
+  Object.freeze({ name: 'left', opposite: 'right', dRow: 0, dCol: -1 }),
+  Object.freeze({ name: 'right', opposite: 'left', dRow: 0, dCol: 1 }),
 ]);
 
 // Blast kills read row/col but movement only writes x/y, so the tile is re-derived from the
@@ -28,17 +28,22 @@ function isAligned(enemy) {
 const openNames = [null, null, null, null];
 
 // Returns a name instead of a direction object so the result can go straight to moveEntity;
-// null means boxed in, which must not reach moveEntity.
+// null means boxed in, which must not reach moveEntity. Turning back is only chosen when it is
+// the sole way out, because a uniform pick over every open side reads as jitter.
 function pickOpenDirection(enemy, grid, random) {
   let openCount = 0;
+  let reverseName = null;
   for (let i = 0; i < DIRECTIONS.length; i += 1) {
-    const { name, dRow, dCol } = DIRECTIONS[i];
-    if (isWalkable(grid, enemy.row + dRow, enemy.col + dCol)) {
+    const { name, opposite, dRow, dCol } = DIRECTIONS[i];
+    if (!isWalkable(grid, enemy.row + dRow, enemy.col + dCol)) continue;
+    if (opposite === enemy.direction) {
+      reverseName = name;
+    } else {
       openNames[openCount] = name;
       openCount += 1;
     }
   }
-  if (openCount === 0) return null;
+  if (openCount === 0) return reverseName;
   // Math.min covers a random source that returns exactly 1.
   return openNames[Math.min(Math.floor(random() * openCount), openCount - 1)];
 }
