@@ -65,6 +65,17 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
   });
 
+  // Choosing the first open neighbour would send every walker the same way; the injected
+  // random is what lets a test steer the pick without depending on Math.random.
+  it('lets the random source choose among several open neighbours', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+
+    updateEnemies(state, 16, () => 0.99);
+
+    expect(enemy.direction).toBe('right');
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
