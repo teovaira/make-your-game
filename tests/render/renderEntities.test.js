@@ -3,6 +3,7 @@ import { renderEntities, createEntities } from '../../src/render/renderEntities.
 import { createPlayfieldDOM } from '../../src/render/renderGrid.js';
 afterEach(() => {
   document.body.innerHTML = '';
+  document.documentElement.style.removeProperty('--tile-size')
 });
 test('creates a player sprite in the playfield', () => {
   const playfield = createPlayfieldDOM({
@@ -478,4 +479,18 @@ test('renders explosion sprite created from state', () => {
   );
   expect(explosionElements[0].style.transform).toBe('translate(120px, 80px)');
   expect(explosionElements[1].style.transform).toBe('translate(160px, 80px)');
+});
+test('scales player position to match the current CSS tile size',()=>{
+const state={
+player:{x:40,y:80},
+enemies:[],
+bombs:[],
+explosions:[]
+};
+const playerElement=document.createElement('div');
+playerElement.classList.add('sprite--player');
+document.body.append(playerElement);
+document.documentElement.style.setProperty('--tile-size','32px');
+renderEntities(state)
+expect(playerElement.style.transform).toBe('translate(32px, 64px)')
 });
