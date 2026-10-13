@@ -301,3 +301,17 @@ test('updates entity.col when moving left into the previous tile', () => {
   moveEntity(entity, dt, direction, grid);
   expect(entity.col).toBe(0);
 });
+test('updates entity.row when moving up into the previous tile', () => {
+  const grid = [[{ type: 'empty' }], [{ type: 'empty' }], [{ type: 'empty' }]];
+  const entity = {
+    x: 0,
+    y: 20,
+    speed: 0.1,
+    row: 1,
+    col: 0,
+  };
+  const dt = 100;
+  const direction = 'up';
+  moveEntity(entity, dt, direction, grid);
+  expect(entity.row).toBe(0);
+});
