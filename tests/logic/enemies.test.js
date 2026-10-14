@@ -239,6 +239,19 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // The dead enemy sits in the middle so a loop that stops at the first corpse, or never reaches
+  // the last slot, leaves a live enemy standing still.
+  it('moves every live enemy and none of the dead ones', () => {
+    const state = initGameState();
+    const [first, middle, last] = state.enemies;
+    middle.alive = false;
+
+    updateEnemies(state, 16);
+
+    const movedIds = vi.mocked(moveEntity).mock.calls.map(([entity]) => entity.id);
+    expect(movedIds).toEqual([first.id, last.id]);
+  });
+
   // A move may land a hair either side of the boundary; rounding to the nearest tile is what
   // makes both read as that boundary, where floor or ceil would send one of them a tile away.
   it.each(
