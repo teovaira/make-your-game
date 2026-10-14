@@ -196,6 +196,16 @@ describe('updateEnemies', () => {
     expect(enemy.y).toBe((row + 1) * TILE_SIZE_PX);
   });
 
+  // A random source that returns exactly 1 would index one past the last open neighbour.
+  it('picks the last open neighbour when the random source returns exactly 1', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+
+    updateEnemies(state, 16, () => 1);
+
+    expect(enemy.direction).toBe('right');
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
