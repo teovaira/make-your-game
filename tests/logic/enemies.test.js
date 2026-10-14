@@ -90,6 +90,25 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('right');
   });
 
+  // Stopping at the first wall would leave a chaser pressed against it with the player one row
+  // away; the other axis still brings it closer.
+  it('steers a chaser along the other axis when the larger one is blocked', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row + 1;
+    state.player.col = col + 5;
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => !(tileRow === row && tileCol === col + 1)
+    );
+
+    // random 0 would pick 'up' for a walker, so only the second axis explains 'down'.
+    updateEnemies(state, 16, () => 0);
+
+    expect(enemy.direction).toBe('down');
+  });
+
   // A uniform pick among every open neighbour turns a walker around a quarter of the time,
   // which reads as jitter rather than walking.
   it('does not turn back on itself when another way is open', () => {
