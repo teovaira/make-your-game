@@ -239,6 +239,48 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // Speed 0.5 keeps every figure exact in binary: 2 px to the boundary is 4 ms, and a 6 ms
+  // frame leaves 2 ms, which is 1 px in the new direction. The first call must stop at the
+  // boundary (4 ms), not spend the whole frame on the old heading.
+  it.each([
+    ['right', 'down', 38, 0, 0, 1, 1, 0, 40, 1],
+    ['left', 'down', 2, 0, 0, 0, 1, 0, 0, 1],
+    ['down', 'right', 0, 38, 1, 0, 0, 1, 1, 40],
+    ['up', 'right', 0, 2, 0, 0, 0, 1, 1, 0],
+  ])(
+    'stops a %s mover on the boundary, then spends the rest of the frame going %s',
+    (heading, next, startDx, startDy, arrRow, arrCol, nextDRow, nextDCol, endDx, endDy) => {
+      const state = initGameState();
+      state.enemies.slice(1).forEach((other) => {
+        other.alive = false;
+      });
+      const enemy = state.enemies[0];
+      const { row, col } = enemy;
+      enemy.speed = 0.5;
+      enemy.direction = heading;
+      enemy.x += startDx;
+      enemy.y += startDy;
+      vi.mocked(moveEntity).mockImplementation((entity, dt, direction) => {
+        const distance = entity.speed * dt;
+        if (direction === 'right') entity.x += distance;
+        if (direction === 'left') entity.x -= distance;
+        if (direction === 'down') entity.y += distance;
+        if (direction === 'up') entity.y -= distance;
+      });
+      vi.mocked(isWalkable).mockImplementation(
+        (_grid, tileRow, tileCol) =>
+          tileRow === row + arrRow + nextDRow && tileCol === col + arrCol + nextDCol
+      );
+
+      updateEnemies(state, 6);
+
+      expect(moveEntity).toHaveBeenNthCalledWith(1, enemy, 4, heading, state.grid);
+      expect(moveEntity).toHaveBeenNthCalledWith(2, enemy, 2, next, state.grid);
+      expect(enemy.x).toBe(col * TILE_SIZE_PX + endDx);
+      expect(enemy.y).toBe(row * TILE_SIZE_PX + endDy);
+    }
+  );
+
   // 0.25 sits above the wander chance, so the roll always means "chase"; with every tile open
   // only the chase rule can explain the heading. The last case blocks the preferred vertical
   // step to show the check looks at the tile that step would enter, not at the enemy's own.
