@@ -48,18 +48,26 @@ function pickOpenDirection(enemy, grid, random) {
   return openNames[Math.min(Math.floor(random() * openCount), openCount - 1)];
 }
 
-// Greedy chase: one step along whichever axis the player is farther away on. null means
-// there's nothing to chase (same tile) or the preferred neighbour is blocked.
+// Greedy chase: one step along the axis the player is farther away on, or along the other
+// axis when that neighbour is blocked. null means nothing to chase (same tile) or both
+// approaches are blocked.
 function pickChaseDirection(enemy, player, grid) {
   const rowOffset = player.row - enemy.row;
   const colOffset = player.col - enemy.col;
-  if (rowOffset === 0 && colOffset === 0) return null;
-  const horizontal = Math.abs(colOffset) >= Math.abs(rowOffset);
-  const stepRow = horizontal ? 0 : Math.sign(rowOffset);
-  const stepCol = horizontal ? Math.sign(colOffset) : 0;
-  if (!isWalkable(grid, enemy.row + stepRow, enemy.col + stepCol)) return null;
-  if (horizontal) return stepCol > 0 ? 'right' : 'left';
-  return stepRow > 0 ? 'down' : 'up';
+  const horizontalFirst = Math.abs(colOffset) >= Math.abs(rowOffset);
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const horizontal = attempt === 0 ? horizontalFirst : !horizontalFirst;
+    const offset = horizontal ? colOffset : rowOffset;
+    // A zero offset means the player is already level on this axis; stepping would overshoot.
+    if (offset === 0) continue;
+    const step = Math.sign(offset);
+    const stepRow = horizontal ? 0 : step;
+    const stepCol = horizontal ? step : 0;
+    if (!isWalkable(grid, enemy.row + stepRow, enemy.col + stepCol)) continue;
+    if (horizontal) return step > 0 ? 'right' : 'left';
+    return step > 0 ? 'down' : 'up';
+  }
+  return null;
 }
 
 function chooseDirection(enemy, state, random) {
