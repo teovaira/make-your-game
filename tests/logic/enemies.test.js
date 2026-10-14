@@ -570,6 +570,24 @@ describe('updateEnemies', () => {
     expect(enemy.y).toBe((row + 1) * TILE_SIZE_PX);
   });
 
+  // main.js will call updateEnemies(state, dt) without a random source, so omitting it has to
+  // mean Math.random. A default that always returned 0 would send every enemy 'up'.
+  it('uses Math.random when no random source is passed', () => {
+    const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    try {
+      const state = initGameState();
+      const enemy = state.enemies[0];
+      spy.mockClear();
+
+      updateEnemies(state, 16);
+
+      expect(spy).toHaveBeenCalled();
+      expect(enemy.direction).toBe('right');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // A random source that returns exactly 1 would index one past the last open neighbour.
   it('picks the last open neighbour when the random source returns exactly 1', () => {
     const state = initGameState();
