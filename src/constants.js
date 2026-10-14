@@ -68,9 +68,11 @@ export const ENEMY_POINTS = Object.freeze({
 // NaN. ENEMY_POINTS may still hold entries for types not listed here.
 export const ENEMY_AI_TYPES = Object.freeze(['walker', 'chaser']);
 
-// Share of a chaser's tile decisions spent walking at random instead of chasing. A pure greedy
+// Chance, per tile decision, that a chaser walks at random instead of chasing. A pure greedy
 // chase can circle forever inside a wide pocket whose exit points away from the player; some
-// randomness breaks that. Kept low so a chaser still reads as one. A feel decision, not researched.
+// randomness breaks that. Decisions where no chase step is open or allowed also walk at random,
+// so a chaser's real share of random walking is at least this. Kept low so a chaser still reads
+// as one. A feel decision, not researched.
 export const CHASER_WANDER_CHANCE = 0.2;
 
 // Arrows + WASD both bound; Space for bomb; Escape for pause, so the pause menu is always
