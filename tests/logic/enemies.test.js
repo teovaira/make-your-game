@@ -239,6 +239,40 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // The delta-time rule: the same total time must end in the same place however it is cut into
+  // frames. 80 ms at 0.125 px/ms is 10 px: 5 to the boundary, then 5 in the new direction.
+  // 0.125 is exact in binary, and two of the cuts end a frame exactly on the boundary.
+  it.each([
+    ['one 80 ms frame', [80]],
+    ['two 40 ms frames', [40, 40]],
+    ['four 20 ms frames', [20, 20, 20, 20]],
+    ['eighty 1 ms frames', Array(80).fill(1)],
+  ])('ends in the same place when the time is cut into %s', (_label, frames) => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.speed = 0.125;
+    enemy.direction = 'right';
+    enemy.x += 35;
+    vi.mocked(moveEntity).mockImplementation((entity, dt, direction) => {
+      const distance = entity.speed * dt;
+      if (direction === 'right') entity.x += distance;
+      if (direction === 'down') entity.y += distance;
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row + 1 && tileCol === col + 1
+    );
+
+    frames.forEach((dt) => updateEnemies(state, dt, () => 0));
+
+    expect(enemy.x).toBe((col + 1) * TILE_SIZE_PX);
+    expect(enemy.y).toBe(row * TILE_SIZE_PX + 5);
+    expect(enemy.direction).toBe('down');
+  });
+
   // The dead enemy sits in the middle so a loop that stops at the first corpse, or never reaches
   // the last slot, leaves a live enemy standing still.
   it('moves every live enemy and none of the dead ones', () => {
