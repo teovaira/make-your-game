@@ -1,6 +1,6 @@
 import { createPlayfieldDOM, renderGrid } from './render/renderGrid.js';
 import { GRID_COLS, GRID_ROWS } from './constants.js';
-import { renderEntities } from './render/renderEntities.js';
+import { renderEntities, createEntities } from './render/renderEntities.js';
 import { initGameState } from './state.js';
 import { updateScoreboard } from './render/scoreboard.js';
 function main() {
@@ -13,6 +13,7 @@ function main() {
   element.append(playfield);
   const state = initGameState();
   renderGrid(state.grid);
+  createEntities(state);
   renderEntities(state);
   updateScoreboard(state);
 }
