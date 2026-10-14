@@ -146,6 +146,20 @@ describe('updateEnemies', () => {
     expect(moveEntity).not.toHaveBeenCalled();
   });
 
+  it('does not spend the leftover time when nothing is open past the boundary', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    vi.mocked(isWalkable).mockReturnValue(false);
+
+    updateEnemies(state, 40);
+
+    expect(moveEntity).toHaveBeenCalledTimes(1);
+    expect(enemy.direction).toBeNull();
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
