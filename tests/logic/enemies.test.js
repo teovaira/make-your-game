@@ -122,6 +122,20 @@ describe('updateEnemies', () => {
     expect(enemy.direction).not.toBe('left');
   });
 
+  it('turns back when the way it came is the only way out', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.direction = 'right';
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col - 1
+    );
+
+    updateEnemies(state, 16, () => 0);
+
+    expect(enemy.direction).toBe('left');
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
