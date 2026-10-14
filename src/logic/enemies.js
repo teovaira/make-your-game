@@ -1,6 +1,6 @@
 // Owner: Theo. See ROADMAP.md §4.3 for updateEnemies — calls Vasiliki's moveEntity/isWalkable.
 
-import { TILE_SIZE_PX } from '../constants.js';
+import { CHASER_WANDER_CHANCE, TILE_SIZE_PX } from '../constants.js';
 import { isWalkable, moveEntity } from './movement.js';
 
 const DIRECTIONS = Object.freeze([
@@ -83,7 +83,9 @@ function pickChaseDirection(enemy, player, grid) {
 }
 
 function chooseDirection(enemy, state, random) {
-  if (enemy.aiType === 'chaser') {
+  // The roll comes first and is always consumed for a chaser, so the sequence of random() calls
+  // doesn't depend on whether the chase finds a step.
+  if (enemy.aiType === 'chaser' && random() >= CHASER_WANDER_CHANCE) {
     const chase = pickChaseDirection(enemy, state.player, state.grid);
     if (chase !== null) return chase;
   }
