@@ -113,7 +113,11 @@ export function updateEnemies(state, dt, random = Math.random) {
   for (let i = 0; i < enemies.length; i += 1) {
     const enemy = enemies[i];
     if (!enemy.alive) continue;
-    if (isAligned(enemy)) enemy.direction = chooseDirection(enemy, state, random);
+    // Only an undecided enemy chooses here. One that has a direction chose on arrival inside
+    // advance(); choosing again on the same tile would re-roll and could turn it around.
+    if (enemy.direction === null && isAligned(enemy)) {
+      enemy.direction = chooseDirection(enemy, state, random);
+    }
     advance(enemy, dt, state, random);
     syncTile(enemy);
   }
