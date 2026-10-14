@@ -84,8 +84,9 @@ function pickChaseDirection(enemy, player, grid) {
 }
 
 function chooseDirection(enemy, state, random) {
-  // The roll comes first and is always consumed for a chaser, so the sequence of random() calls
-  // doesn't depend on whether the chase finds a step.
+  // The wander roll is drawn before the chase is attempted, so how often a chaser wanders
+  // doesn't depend on whether a chase step exists. When the chase finds none, the walker pick
+  // draws a second value.
   if (enemy.aiType === 'chaser' && random() >= CHASER_WANDER_CHANCE) {
     const chase = pickChaseDirection(enemy, state.player, state.grid);
     if (chase !== null) return chase;
