@@ -168,6 +168,26 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('up');
   });
 
+  // The wander roll is drawn before the chase is attempted, so a chaser that finds nothing to
+  // chase still spends it and the walker pick gets the next value: [0.5, 0] over
+  // [up, down, left, right] is 'up'. If the roll were drawn only after a successful chase, the
+  // walker pick would take 0.5 and land on 'left'.
+  it('draws the wander roll before the chase, even when there is nothing to chase', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    enemy.aiType = 'chaser';
+    state.player.row = enemy.row;
+    state.player.col = enemy.col;
+    const rolls = [0.5, 0];
+
+    updateEnemies(state, 16, () => rolls.shift());
+
+    expect(enemy.direction).toBe('up');
+  });
+
   // A chaser pulled straight back by the player behind it would oscillate between two tiles in
   // any pocket; it carries on and lets the walker rules find a way round.
   it('does not turn a chaser back on itself at a boundary arrival', () => {
