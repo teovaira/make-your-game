@@ -220,6 +220,43 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('left');
   });
 
+  // Only the heading and its reverse are open on arrival, so the exclusion is the one thing
+  // deciding between them. The roll is chosen per case to land on the reverse if it were
+  // allowed: the last candidate when the reverse follows the heading in [up, down, left, right],
+  // the first when it precedes it.
+  it.each([
+    ['up', 'down', 0.99, 0, 2, 0, 0],
+    ['down', 'up', 0, 0, 38, 1, 0],
+    ['left', 'right', 0.99, 2, 0, 0, 0],
+    ['right', 'left', 0, 38, 0, 0, 1],
+  ])(
+    'keeps heading %s rather than reversing to %s on arrival',
+    (heading, reverse, roll, dx, dy, arrivalRow, arrivalCol) => {
+      const offsets = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+      const state = initGameState();
+      state.enemies.slice(1).forEach((other) => {
+        other.alive = false;
+      });
+      const enemy = state.enemies[0];
+      const { row, col } = enemy;
+      enemy.speed = 0.1;
+      enemy.direction = heading;
+      enemy.x += dx;
+      enemy.y += dy;
+      const isOpen = (tileRow, tileCol, direction) =>
+        tileRow === row + arrivalRow + offsets[direction][0] &&
+        tileCol === col + arrivalCol + offsets[direction][1];
+      vi.mocked(isWalkable).mockImplementation(
+        (_grid, tileRow, tileCol) =>
+          isOpen(tileRow, tileCol, heading) || isOpen(tileRow, tileCol, reverse)
+      );
+
+      updateEnemies(state, 40, () => roll);
+
+      expect(enemy.direction).toBe(heading);
+    }
+  );
+
   // moveEntity has no "stay" direction; a null reaching it would be read as a direction name.
   it('does not call moveEntity for an enemy with no open neighbour', () => {
     const state = initGameState();
