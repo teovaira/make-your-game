@@ -239,6 +239,38 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // A move may land a hair either side of the boundary; rounding to the nearest tile is what
+  // makes both read as that boundary, where floor or ceil would send one of them a tile away.
+  it.each(
+    [
+      { heading: 'right', axis: 'x', sign: 1, startOffset: 38, tileShift: 1 },
+      { heading: 'down', axis: 'y', sign: 1, startOffset: 38, tileShift: 1 },
+      { heading: 'left', axis: 'x', sign: -1, startOffset: 2, tileShift: 0 },
+      { heading: 'up', axis: 'y', sign: -1, startOffset: 2, tileShift: 0 },
+    ].flatMap((mover) => [-1e-9, 1e-9].map((drift) => ({ ...mover, drift })))
+  )(
+    'lands a $heading mover exactly on the boundary when its move drifts by $drift',
+    ({ heading, axis, sign, startOffset, tileShift, drift }) => {
+      const state = initGameState();
+      state.enemies.slice(1).forEach((other) => {
+        other.alive = false;
+      });
+      const enemy = state.enemies[0];
+      const base = axis === 'x' ? enemy.col : enemy.row;
+      enemy.speed = 0.1;
+      enemy.direction = heading;
+      enemy[axis] += startOffset;
+      vi.mocked(moveEntity).mockImplementation((entity, dt) => {
+        entity[axis] += sign * (entity.speed * dt + drift);
+      });
+      vi.mocked(isWalkable).mockReturnValue(false);
+
+      updateEnemies(state, 40);
+
+      expect(enemy[axis]).toBe((base + tileShift) * TILE_SIZE_PX);
+    }
+  );
+
   // The tile flips exactly when the sprite centre crosses the tile edge: x = 180 puts the centre
   // at 200, the edge between columns 4 and 5.
   it.each([
