@@ -1,14 +1,18 @@
 import { TILE_SIZE_PX } from '../constants.js';
 export function createEntities(state) {
   const playfield = document.querySelector('.playfield');
-  const player = document.createElement('div');
-  player.classList.add('sprite', 'sprite--player');
-  playfield.append(player);
+  if (!playfield.querySelector('.sprite--player')) {
+    const player = document.createElement('div');
+    player.classList.add('sprite', 'sprite--player');
+    playfield.append(player);
+  }
   for (const enemy of state.enemies) {
-    const enemies = document.createElement('div');
-    enemies.classList.add('sprite', 'sprite--enemy');
-    enemies.dataset.entityId = enemy.id;
-    playfield.append(enemies);
+    if (!playfield.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`)) {
+      const enemyElement = document.createElement('div');
+      enemyElement.classList.add('sprite', 'sprite--enemy');
+      enemyElement.dataset.entityId = enemy.id;
+      playfield.append(enemyElement);
+    }
   }
   for (const bomb of state.bombs) {
     const bombs = document.createElement('div');
