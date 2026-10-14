@@ -58,7 +58,7 @@ export function renderEntities(state) {
   }
   for (const bomb of state.bombs) {
     const bombElement = document.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`);
-    bombElement.style.transform = `translate(${bomb.col * TILE_SIZE_PX}px, ${bomb.row * TILE_SIZE_PX}px)`;
+    bombElement.style.transform = `translate(${bomb.col * result}px, ${bomb.row * result}px)`;
   }
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
