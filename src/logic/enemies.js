@@ -1,4 +1,4 @@
-// Owner: Theo. See ROADMAP.md §4.3 for updateEnemies — calls Vasiliki's moveEntity/isWalkable.
+// Owner: Theo. Calls Vasiliki's moveEntity/isWalkable from movement.js.
 
 import { CHASER_WANDER_CHANCE, TILE_SIZE_PX } from '../constants.js';
 import { isWalkable, moveEntity } from './movement.js';
@@ -11,7 +11,8 @@ const DIRECTIONS = Object.freeze([
 ]);
 
 // Blast kills read row/col but movement only writes x/y, so the tile is re-derived from the
-// sprite centre; the corner would still name the tile the enemy is leaving.
+// sprite centre: between two tiles, the one holding most of the sprite is the one a flame
+// should hit.
 function syncTile(enemy) {
   enemy.row = Math.floor((enemy.y + TILE_SIZE_PX / 2) / TILE_SIZE_PX);
   enemy.col = Math.floor((enemy.x + TILE_SIZE_PX / 2) / TILE_SIZE_PX);
