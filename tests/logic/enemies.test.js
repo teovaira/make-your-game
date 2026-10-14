@@ -109,6 +109,25 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('down');
   });
 
+  // With the player level on the row there is no vertical approach; "stepping" there would be a
+  // step away from it, so the chaser has to fall back to the random walk instead.
+  it('falls back to the random walk when the player is level and the way is blocked', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row;
+    state.player.col = col + 5;
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => !(tileRow === row && tileCol === col + 1)
+    );
+
+    // 0.99 over the open [up, down, left] lands on 'left'.
+    updateEnemies(state, 16, () => 0.99);
+
+    expect(enemy.direction).toBe('left');
+  });
+
   // A uniform pick among every open neighbour turns a walker around a quarter of the time,
   // which reads as jitter rather than walking.
   it('does not turn back on itself when another way is open', () => {
