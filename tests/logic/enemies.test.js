@@ -239,6 +239,25 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // The tile flips exactly when the sprite centre crosses the tile edge: x = 180 puts the centre
+  // at 200, the edge between columns 4 and 5.
+  it.each([
+    [179, 4],
+    [180, 5],
+  ])('puts an enemy at %i px on tile %i', (pixel, tile) => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    enemy.row = 0;
+    enemy.col = 0;
+    enemy.x = pixel;
+    enemy.y = pixel;
+
+    updateEnemies(state, 16);
+
+    expect(enemy.col).toBe(tile);
+    expect(enemy.row).toBe(tile);
+  });
+
   // Speed 0.5 keeps every figure exact in binary: 2 px to the boundary is 4 ms, and a 6 ms
   // frame leaves 2 ms, which is 1 px in the new direction. The first call must stop at the
   // boundary (4 ms), not spend the whole frame on the old heading.
