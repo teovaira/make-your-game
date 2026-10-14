@@ -26,7 +26,7 @@
   --color-panel-bg: #101623;
   --color-panel-border: #263047;
 
-  --tile-size: 40px;
+  --tile-size: 58px;
   --grid-cols: 13;
   --grid-rows: 11;
   --board-width: calc(var(--tile-size) * var(--grid-cols));
@@ -163,100 +163,87 @@ body {
 }
 
 .playfield__cell--wall {
-    border: 2px solid #111111;
-    background-color: #F000FF;
+  border: 2px solid #111111;
+  background-color: #f000ff;
 
-    background-image:
-        linear-gradient(
-            to right,
-            transparent 48%,
-            #651786 48%,
-            #651786 52%,
-            transparent 52%
-        ),
-        linear-gradient(
-            to right,
-            transparent 23%,
-            #651786 23%,
-            #651786 27%,
-            transparent 27%,
-            transparent 73%,
-            #651786 73%,
-            #651786 77%,
-            transparent 77%
-        ),
-        linear-gradient(
-            to bottom,
-            transparent 31%,
-            #651786 31%,
-            #651786 35%,
-            transparent 35%,
-            transparent 65%,
-            #651786 65%,
-            #651786 69%,
-            transparent 69%
-        );
+  background-image:
+    linear-gradient(to right, transparent 48%, #651786 48%, #651786 52%, transparent 52%),
+    linear-gradient(
+      to right,
+      transparent 23%,
+      #651786 23%,
+      #651786 27%,
+      transparent 27%,
+      transparent 73%,
+      #651786 73%,
+      #651786 77%,
+      transparent 77%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 31%,
+      #651786 31%,
+      #651786 35%,
+      transparent 35%,
+      transparent 65%,
+      #651786 65%,
+      #651786 69%,
+      transparent 69%
+    );
 
-    background-size:
-        100% 33.33%,
-        100% 33.33%,
-        100% 100%;
+  background-size:
+    100% 33.33%,
+    100% 33.33%,
+    100% 100%;
 
-    background-position:
-        0 0,
-        0 100%,
-        0 0;
+  background-position:
+    0 0,
+    0 100%,
+    0 0;
 
-    background-repeat: no-repeat;
+  background-repeat: no-repeat;
 }
 
-
 .playfield__cell--soft {
-    border: 2px solid #111111;
-    background-color: #ff8fa3;
+  border: 2px solid #111111;
+  background-color: #ff8fa3;
 
-    background-image:
-        linear-gradient(
-            to right,
-            transparent 48%,
-            #ffb6c3 48%,
-            #ffb6c3 52%,
-            transparent 52%
-        ),
-        linear-gradient(
-            to right,
-            transparent 23%,
-            #ffb6c3 23%,
-            #ffb6c3 27%,
-            transparent 27%,
-            transparent 73%,
-            #ffb6c3 73%,
-            #ffb6c3 77%,
-            transparent 77%
-        ),
-        linear-gradient(
-            to bottom,
-            transparent 31%,
-            #ffb6c3 31%,
-            #ffb6c3 35%,
-            transparent 35%,
-            transparent 65%,
-            #ffb6c3 65%,
-            #ffb6c3 69%,
-            transparent 69%
-        );
+  background-image:
+    linear-gradient(to right, transparent 48%, #ffb6c3 48%, #ffb6c3 52%, transparent 52%),
+    linear-gradient(
+      to right,
+      transparent 23%,
+      #ffb6c3 23%,
+      #ffb6c3 27%,
+      transparent 27%,
+      transparent 73%,
+      #ffb6c3 73%,
+      #ffb6c3 77%,
+      transparent 77%
+    ),
+    linear-gradient(
+      to bottom,
+      transparent 31%,
+      #ffb6c3 31%,
+      #ffb6c3 35%,
+      transparent 35%,
+      transparent 65%,
+      #ffb6c3 65%,
+      #ffb6c3 69%,
+      transparent 69%
+    );
 
-    background-size:
-        100% 33.33%,
-        100% 33.33%,
-        100% 100%;
+  background-size:
+    100% 33.33%,
+    100% 33.33%,
+    100% 100%;
 
-    background-position:
-        0 0,
-        0 100%,
-        0 0;
+  background-position:
+    0 0,
+    0 100%,
+    0 0;
 
-    background-repeat: no-repeat;
+  background-repeat: no-repeat;
 }
 
 .playfield__cell--exit {
@@ -283,13 +270,14 @@ body {
 
 .sprite--player::after {
   content: '';
-  width: 70%;
-  height: 70%;
-  border-radius: 6px;
-  background: var(--color-player);
-  box-shadow: 0 0 10px rgba(63, 141, 255, 0.75);
+  width: 100%;
+  height: 100%;
+  background-image: url('./assets/characters/mage_down_01.png');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
-
 .sprite--enemy {
   will-change: transform;
   z-index: 2;
@@ -297,11 +285,13 @@ body {
 
 .sprite--enemy::after {
   content: '';
-  width: 68%;
-  height: 68%;
-  border-radius: 50% 50% 20% 20%;
-  background: var(--color-enemy);
-  box-shadow: 0 0 8px rgba(123, 255, 63, 0.65);
+  width: 100%;
+  height: 100%;
+  background-image: url('./assets/characters/slime_green_walk_1.png');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 .sprite--bomb {
@@ -310,13 +300,15 @@ body {
 
 .sprite--bomb::after {
   content: '';
-  width: 62%;
-  height: 62%;
-  border-radius: 50%;
-  background: var(--color-bomb);
-  box-shadow:
-    inset 0 -3px 0 rgba(0, 0, 0, 0.4),
-    0 0 0 2px var(--color-bomb-fuse);
+  display: block;
+  width: 85%;
+  height: 85%;
+  flex-shrink: 0;
+  background-image: url('./assets/bomb/bomb64.png');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: sepia(1) saturate(5) hue-rotate(310deg) brightness(1.2);
 }
 
 .sprite--bomb--armed::after {
@@ -330,15 +322,13 @@ body {
 
 .sprite--explosion::after {
   content: '';
-  width: 90%;
-  height: 90%;
-  border-radius: 8px;
-  background: radial-gradient(
-    circle,
-    var(--color-explosion-core) 0%,
-    var(--color-explosion-mid) 55%,
-    var(--color-explosion-edge) 100%
-  );
+  width: 100%;
+  height: 100%;
+  background-image: url('./assets/explosion/Preview.gif');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
 }
 
 @keyframes bomb-pulse {
