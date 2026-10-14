@@ -48,24 +48,36 @@ function pickOpenDirection(enemy, grid, random) {
   return openNames[Math.min(Math.floor(random() * openCount), openCount - 1)];
 }
 
+function reverseOf(direction) {
+  for (let i = 0; i < DIRECTIONS.length; i += 1) {
+    if (DIRECTIONS[i].name === direction) return DIRECTIONS[i].opposite;
+  }
+  return null;
+}
+
 // Greedy chase: one step along the axis the player is farther away on, or along the other
-// axis when that neighbour is blocked. null means nothing to chase (same tile) or both
+// axis when that neighbour is blocked. A step that would reverse the current heading is never
+// taken: a pocket's exit leads away from the player, so reversing into it each tile traps the
+// chaser. null means nothing to chase (same tile), only a reversal on offer, or both
 // approaches are blocked.
 function pickChaseDirection(enemy, player, grid) {
   const rowOffset = player.row - enemy.row;
   const colOffset = player.col - enemy.col;
   const horizontalFirst = Math.abs(colOffset) >= Math.abs(rowOffset);
+  const reverse = reverseOf(enemy.direction);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const horizontal = attempt === 0 ? horizontalFirst : !horizontalFirst;
     const offset = horizontal ? colOffset : rowOffset;
     // A zero offset means the player is already level on this axis; stepping would overshoot.
     if (offset === 0) continue;
     const step = Math.sign(offset);
+    let name;
+    if (horizontal) name = step > 0 ? 'right' : 'left';
+    else name = step > 0 ? 'down' : 'up';
+    if (name === reverse) continue;
     const stepRow = horizontal ? 0 : step;
     const stepCol = horizontal ? step : 0;
-    if (!isWalkable(grid, enemy.row + stepRow, enemy.col + stepCol)) continue;
-    if (horizontal) return step > 0 ? 'right' : 'left';
-    return step > 0 ? 'down' : 'up';
+    if (isWalkable(grid, enemy.row + stepRow, enemy.col + stepCol)) return name;
   }
   return null;
 }
