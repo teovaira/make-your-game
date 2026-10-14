@@ -220,6 +220,25 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('left');
   });
 
+  // With 'up' blocked the buffer holds [down, left, right], so each roll names one slot; a pick
+  // scaled by the wrong count or rounded up would land on a different one.
+  it.each([
+    [0.3, 'down'],
+    [0.5, 'left'],
+    [0.9, 'right'],
+  ])('maps a random roll of %s onto the open neighbours as %s', (roll, expected) => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => !(tileRow === row - 1 && tileCol === col)
+    );
+
+    updateEnemies(state, 16, () => roll);
+
+    expect(enemy.direction).toBe(expected);
+  });
+
   // Only the heading and its reverse are open on arrival, so the exclusion is the one thing
   // deciding between them. The roll is chosen per case to land on the reverse if it were
   // allowed: the last candidate when the reverse follows the heading in [up, down, left, right],
