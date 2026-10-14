@@ -129,6 +129,26 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('left');
   });
 
+  // Greedy chasing never leaves a wide pocket whose exit points away from the player; an
+  // occasional random decision is what lets a chaser eventually find the way round.
+  it('lets a chaser wander instead of chasing when its wander roll is low', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    enemy.aiType = 'chaser';
+    state.player.row = enemy.row;
+    state.player.col = enemy.col + 5;
+    const rolls = [0, 0];
+
+    // First roll decides chase or wander; the second is the walker pick, and 0 over
+    // [up, down, left, right] is 'up'. Chasing would head 'right'.
+    updateEnemies(state, 16, () => rolls.shift());
+
+    expect(enemy.direction).toBe('up');
+  });
+
   // A chaser pulled straight back by the player behind it would oscillate between two tiles in
   // any pocket; it carries on and lets the walker rules find a way round.
   it('does not turn a chaser back on itself at a boundary arrival', () => {
