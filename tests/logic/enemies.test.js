@@ -128,6 +128,27 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('left');
   });
 
+  // A chaser pulled straight back by the player behind it would oscillate between two tiles in
+  // any pocket; it carries on and lets the walker rules find a way round.
+  it('does not turn a chaser back on itself at a boundary arrival', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    state.player.row = row;
+    state.player.col = col - 4;
+
+    updateEnemies(state, 40, () => 0.99);
+
+    expect(enemy.direction).not.toBe('left');
+  });
+
   // A uniform pick among every open neighbour turns a walker around a quarter of the time,
   // which reads as jitter rather than walking.
   it('does not turn back on itself when another way is open', () => {
