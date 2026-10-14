@@ -184,6 +184,28 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBeNull();
   });
 
+  // A frame that ends exactly on a boundary has already chosen there; deciding again next frame
+  // would exclude only the new heading's reverse and could send the enemy back the way it came.
+  it('keeps the direction chosen on arrival when a frame ends exactly on a boundary', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    const rolls = [0, 0.5];
+
+    // 20 ms at 0.1 px/ms is exactly the 2 px left to the boundary. The arrival roll 0 over
+    // [up, down, right] picks 'up'; a second decision rolling 0.5 over [up, left, right] would
+    // pick 'left', the reverse of the original 'right'.
+    updateEnemies(state, 20, () => rolls.shift());
+    updateEnemies(state, 16, () => rolls.shift());
+
+    expect(enemy.direction).toBe('up');
+  });
+
   // Summed speed * dt steps rarely land on 240 exactly; an enemy left at 239.9999 never reads
   // as aligned, so it would walk past the tile without ever choosing a direction there.
   it('writes an exact tile position when a move lands a hair short of the boundary', () => {
