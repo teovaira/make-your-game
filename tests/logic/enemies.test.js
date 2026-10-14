@@ -188,6 +188,28 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('up');
   });
 
+  // The player is mostly behind the chaser but also one row down. Refusing the reversing step
+  // must still leave the vertical step available; ending the chase there would hand the pick to
+  // the walker, which with this roll lands on 'right', not 'down'.
+  it('chases along the other axis when the larger one would reverse the heading', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    state.player.row = row + 1;
+    state.player.col = col - 2;
+
+    updateEnemies(state, 40, () => 0.99);
+
+    expect(enemy.direction).toBe('down');
+  });
+
   // A chaser pulled straight back by the player behind it would oscillate between two tiles in
   // any pocket; it carries on and lets the walker rules find a way round.
   it('does not turn a chaser back on itself at a boundary arrival', () => {
