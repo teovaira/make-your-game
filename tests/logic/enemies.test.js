@@ -76,8 +76,8 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('right');
   });
 
-  // random is rigged to return 0, which would send a walker 'up'; only a chaser reading the
-  // player's tile can end up heading 'right'.
+  // random is rigged to return 0.25, which would send a walker 'down'; only a chaser reading
+  // the player's tile can end up heading 'right'.
   it('steers a chaser along the axis where the player is farthest away', () => {
     const state = initGameState();
     const enemy = state.enemies[0];
@@ -85,7 +85,7 @@ describe('updateEnemies', () => {
     state.player.row = enemy.row;
     state.player.col = enemy.col + 5;
 
-    updateEnemies(state, 16, () => 0);
+    updateEnemies(state, 16, () => 0.25);
 
     expect(enemy.direction).toBe('right');
   });
@@ -103,8 +103,9 @@ describe('updateEnemies', () => {
       (_grid, tileRow, tileCol) => !(tileRow === row && tileCol === col + 1)
     );
 
-    // random 0 would pick 'up' for a walker, so only the second axis explains 'down'.
-    updateEnemies(state, 16, () => 0);
+    // 0.25 over the open [up, down, left] would pick 'up' for a walker, so only the second
+    // axis explains 'down'.
+    updateEnemies(state, 16, () => 0.25);
 
     expect(enemy.direction).toBe('down');
   });
