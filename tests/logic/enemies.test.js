@@ -239,6 +239,35 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe(expected);
   });
 
+  // 0.25 sits above the wander chance, so the roll always means "chase"; with every tile open
+  // only the chase rule can explain the heading. The last case blocks the preferred vertical
+  // step to show the check looks at the tile that step would enter, not at the enemy's own.
+  it.each([
+    [2, 5, null, 'right'],
+    [5, 2, null, 'down'],
+    [-5, -2, null, 'up'],
+    [-2, -5, null, 'left'],
+    [5, 2, [1, 0], 'right'],
+  ])('chases a player at offset (%i rows, %i cols) heading %s', (dRow, dCol, blocked, expected) => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row + dRow;
+    state.player.col = col + dCol;
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) =>
+        blocked === null || !(tileRow === row + blocked[0] && tileCol === col + blocked[1])
+    );
+
+    updateEnemies(state, 16, () => 0.25);
+
+    expect(enemy.direction).toBe(expected);
+  });
+
   // Only the heading and its reverse are open on arrival, so the exclusion is the one thing
   // deciding between them. The roll is chosen per case to land on the reverse if it were
   // allowed: the last candidate when the reverse follows the heading in [up, down, left, right],
