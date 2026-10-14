@@ -216,7 +216,9 @@ describe('updateEnemies', () => {
 
     updateEnemies(state, 40, () => 0.99);
 
-    expect(enemy.direction).not.toBe('left');
+    // The player is level on the row, so the chase has no step that isn't a reversal and
+    // returns nothing; the walker pick then takes 0.99 over [up, down, right].
+    expect(enemy.direction).toBe('right');
   });
 
   // A uniform pick among every open neighbour turns a walker around a quarter of the time,
@@ -272,7 +274,7 @@ describe('updateEnemies', () => {
 
   // The delta-time rule: the same total time must end in the same place however it is cut into
   // frames. 80 ms at 0.125 px/ms is 10 px: 5 to the boundary, then 5 in the new direction.
-  // 0.125 is exact in binary, and two of the cuts end a frame exactly on the boundary.
+  // 0.125 is exact in binary, and three of the cuts end a frame exactly on the boundary.
   it.each([
     ['one 80 ms frame', [80]],
     ['two 40 ms frames', [40, 40]],
@@ -371,14 +373,44 @@ describe('updateEnemies', () => {
   // Speed 0.5 keeps every figure exact in binary: 2 px to the boundary is 4 ms, and a 6 ms
   // frame leaves 2 ms, which is 1 px in the new direction. The first call must stop at the
   // boundary (4 ms), not spend the whole frame on the old heading.
+  // start* is the offset from the spawn tile's top-left, arrival* the tile reached, next* the
+  // open neighbour of that tile, end* the final offset from the spawn tile's top-left.
   it.each([
-    ['right', 'down', 38, 0, 0, 1, 1, 0, 40, 1],
-    ['left', 'down', 2, 0, 0, 0, 1, 0, 0, 1],
-    ['down', 'right', 0, 38, 1, 0, 0, 1, 1, 40],
-    ['up', 'right', 0, 2, 0, 0, 0, 1, 1, 0],
+    {
+      heading: 'right',
+      next: 'down',
+      start: { dx: 38, dy: 0 },
+      arrival: { row: 0, col: 1 },
+      nextStep: { dRow: 1, dCol: 0 },
+      end: { dx: 40, dy: 1 },
+    },
+    {
+      heading: 'left',
+      next: 'down',
+      start: { dx: 2, dy: 0 },
+      arrival: { row: 0, col: 0 },
+      nextStep: { dRow: 1, dCol: 0 },
+      end: { dx: 0, dy: 1 },
+    },
+    {
+      heading: 'down',
+      next: 'right',
+      start: { dx: 0, dy: 38 },
+      arrival: { row: 1, col: 0 },
+      nextStep: { dRow: 0, dCol: 1 },
+      end: { dx: 1, dy: 40 },
+    },
+    {
+      heading: 'up',
+      next: 'right',
+      start: { dx: 0, dy: 2 },
+      arrival: { row: 0, col: 0 },
+      nextStep: { dRow: 0, dCol: 1 },
+      end: { dx: 1, dy: 0 },
+    },
   ])(
-    'stops a %s mover on the boundary, then spends the rest of the frame going %s',
-    (heading, next, startDx, startDy, arrRow, arrCol, nextDRow, nextDCol, endDx, endDy) => {
+    'stops a $heading mover on the boundary, then spends the rest of the frame going $next',
+    ({ heading, next, start, arrival, nextStep, end }) => {
       const state = initGameState();
       state.enemies.slice(1).forEach((other) => {
         other.alive = false;
@@ -387,8 +419,8 @@ describe('updateEnemies', () => {
       const { row, col } = enemy;
       enemy.speed = 0.5;
       enemy.direction = heading;
-      enemy.x += startDx;
-      enemy.y += startDy;
+      enemy.x += start.dx;
+      enemy.y += start.dy;
       vi.mocked(moveEntity).mockImplementation((entity, dt, direction) => {
         const distance = entity.speed * dt;
         if (direction === 'right') entity.x += distance;
@@ -398,15 +430,16 @@ describe('updateEnemies', () => {
       });
       vi.mocked(isWalkable).mockImplementation(
         (_grid, tileRow, tileCol) =>
-          tileRow === row + arrRow + nextDRow && tileCol === col + arrCol + nextDCol
+          tileRow === row + arrival.row + nextStep.dRow &&
+          tileCol === col + arrival.col + nextStep.dCol
       );
 
       updateEnemies(state, 6);
 
       expect(moveEntity).toHaveBeenNthCalledWith(1, enemy, 4, heading, state.grid);
       expect(moveEntity).toHaveBeenNthCalledWith(2, enemy, 2, next, state.grid);
-      expect(enemy.x).toBe(col * TILE_SIZE_PX + endDx);
-      expect(enemy.y).toBe(row * TILE_SIZE_PX + endDy);
+      expect(enemy.x).toBe(col * TILE_SIZE_PX + end.dx);
+      expect(enemy.y).toBe(row * TILE_SIZE_PX + end.dy);
     }
   );
 
