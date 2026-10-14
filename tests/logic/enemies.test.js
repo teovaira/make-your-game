@@ -136,6 +136,16 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('left');
   });
 
+  // moveEntity has no "stay" direction; a null reaching it would be read as a direction name.
+  it('does not call moveEntity for an enemy with no open neighbour', () => {
+    const state = initGameState();
+    vi.mocked(isWalkable).mockReturnValue(false);
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).not.toHaveBeenCalled();
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
