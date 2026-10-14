@@ -51,6 +51,24 @@ describe('updateEnemies', () => {
     expect(enemy.row).toBe(5);
   });
 
+  it.each([
+    ['up', -1, 0],
+    ['down', 1, 0],
+    ['left', 0, -1],
+    ['right', 0, 1],
+  ])('heads %s when that is the only open neighbour', (name, dRow, dCol) => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row + dRow && tileCol === col + dCol
+    );
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, name, state.grid);
+  });
+
   // A tile-aligned enemy with no direction has to pick one; with a single open neighbour the
   // pick is forced, so the test needs no random source.
   it('moves an aligned enemy toward its only open neighbour', () => {
