@@ -179,6 +179,23 @@ describe('updateEnemies', () => {
     expect(enemy.x).toBe((col + 1) * TILE_SIZE_PX);
   });
 
+  it('writes an exact tile position when a vertical move lands a hair short of the boundary', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row } = enemy;
+    enemy.speed = 0.1;
+    enemy.direction = 'down';
+    enemy.y += 38;
+    vi.mocked(moveEntity).mockImplementation((entity, dt) => {
+      entity.y += entity.speed * dt - 1e-9;
+    });
+    vi.mocked(isWalkable).mockReturnValue(false);
+
+    updateEnemies(state, 40);
+
+    expect(enemy.y).toBe((row + 1) * TILE_SIZE_PX);
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
