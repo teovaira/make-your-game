@@ -17,7 +17,11 @@ export function renderGrid(grid) {
   for (let row = 0; row < grid.length; row++) {
     for (let col = 0; col < grid[row].length; col++) {
       const cell = cells[row * grid[row].length + col];
-      cell.classList.remove('playfield__cell--soft');
+      cell.classList.remove(
+        'playfield__cell--wall',
+        'playfield__cell--soft',
+        'playfield__cell--exit'
+      );
       if (grid[row][col].type === 'wall') {
         cell.classList.add('playfield__cell--wall');
       } else if (grid[row][col].type === 'soft') {
