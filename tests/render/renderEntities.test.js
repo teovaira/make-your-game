@@ -512,3 +512,21 @@ test('scales enemy position to match the current CSS tile size', () => {
   renderEntities(state);
   expect(enemyElement.style.transform).toBe('translate(32px, 64px)');
 });
+test('positions bombs using the current CSS tile size', () => {
+  const state = {
+    player: { x: 0, y: 0 },
+    enemies: [],
+    bombs: [{ id: 'bomb-1', col: 1, row: 2 }],
+    explosions: [],
+  };
+  const playerElement = document.createElement('div');
+  playerElement.classList.add('sprite--player');
+  document.body.append(playerElement);
+  const bombElement = document.createElement('div');
+  bombElement.classList.add('sprite--bomb');
+  bombElement.dataset.entityId = 'bomb-1';
+  document.body.append(bombElement);
+  document.documentElement.style.setProperty('--tile-size', '32px');
+  renderEntities(state);
+  expect(bombElement.style.transform).toBe('translate(32px, 64px)');
+});
