@@ -54,7 +54,7 @@ export function renderEntities(state) {
   player.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
   for (const enemy of state.enemies) {
     const enemyElement = document.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`);
-    enemyElement.style.transform = `translate(${enemy.x}px, ${enemy.y}px)`;
+    enemyElement.style.transform = `translate(${enemy.x * scale}px, ${enemy.y * scale}px)`;
   }
   for (const bomb of state.bombs) {
     const bombElement = document.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`);
