@@ -160,6 +160,25 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBeNull();
   });
 
+  // Summed speed * dt steps rarely land on 240 exactly; an enemy left at 239.9999 never reads
+  // as aligned, so it would walk past the tile without ever choosing a direction there.
+  it('writes an exact tile position when a move lands a hair short of the boundary', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { col } = enemy;
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    vi.mocked(moveEntity).mockImplementation((entity, dt) => {
+      entity.x += entity.speed * dt - 1e-9;
+    });
+    vi.mocked(isWalkable).mockReturnValue(false);
+
+    updateEnemies(state, 40);
+
+    expect(enemy.x).toBe((col + 1) * TILE_SIZE_PX);
+  });
+
   // Between tile boundaries the enemy is committed to the tile it is crossing into. Deciding
   // again from the stale row/col would send it back and forth inside one tile.
   it('keeps moving in its stored direction between tile boundaries', () => {
