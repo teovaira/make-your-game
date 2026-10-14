@@ -65,7 +65,7 @@ export function renderEntities(state) {
       const explosionElement = document.querySelector(
         `.sprite--explosion[data-entity-id='${explosion.id}'][data-cell-index='${index}']`
       );
-      explosionElement.style.transform = `translate(${cell.col * TILE_SIZE_PX}px, ${cell.row * TILE_SIZE_PX}px)`;
+      explosionElement.style.transform = `translate(${cell.col * result}px, ${cell.row * result}px)`;
     }
   }
 }
