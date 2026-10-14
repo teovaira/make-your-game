@@ -530,3 +530,36 @@ test('positions bombs using the current CSS tile size', () => {
   renderEntities(state);
   expect(bombElement.style.transform).toBe('translate(32px, 64px)');
 });
+test('positions explosion cells using the current CSS tile size', () => {
+  const state = {
+    player: { x: 0, y: 0 },
+    enemies: [],
+    bombs: [],
+    explosions: [
+      {
+        id: 'explosion-1',
+        cells: [
+          { row: 1, col: 2 },
+          { row: 1, col: 3 },
+        ],
+      },
+    ],
+  };
+  const playerElement = document.createElement('div');
+  playerElement.classList.add('sprite--player');
+  document.body.append(playerElement);
+  const explosionElement1 = document.createElement('div');
+  explosionElement1.classList.add('sprite--explosion');
+  explosionElement1.dataset.entityId = 'explosion-1';
+  explosionElement1.dataset.cellIndex = '0';
+  const explosionElement2 = document.createElement('div');
+  explosionElement2.classList.add('sprite--explosion');
+  explosionElement2.dataset.entityId = 'explosion-1';
+  explosionElement2.dataset.cellIndex = '1';
+  document.body.append(explosionElement1);
+  document.body.append(explosionElement2);
+  document.documentElement.style.setProperty('--tile-size', '32px');
+  renderEntities(state);
+  expect(explosionElement1.style.transform).toBe('translate(64px, 32px)');
+  expect(explosionElement2.style.transform).toBe('translate(96px, 32px)');
+});
