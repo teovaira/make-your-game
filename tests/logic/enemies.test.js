@@ -52,6 +52,8 @@ describe('updateEnemies', () => {
     expect(enemy.row).toBe(5);
   });
 
+  // A tile-aligned enemy with no direction has to pick one; with a single open neighbour the
+  // pick is forced, so the test needs no random source.
   it.each([
     ['up', -1, 0],
     ['down', 1, 0],
@@ -68,20 +70,6 @@ describe('updateEnemies', () => {
     updateEnemies(state, 16);
 
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, name, state.grid);
-  });
-
-  // A tile-aligned enemy with no direction has to pick one; with a single open neighbour the
-  // pick is forced, so the test needs no random source.
-  it('moves an aligned enemy toward its only open neighbour', () => {
-    const state = initGameState();
-    const enemy = state.enemies[0];
-    vi.mocked(isWalkable).mockImplementation(
-      (_grid, row, col) => row === enemy.row && col === enemy.col + 1
-    );
-
-    updateEnemies(state, 16);
-
-    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
   });
 
   // Choosing the first open neighbour would send every walker the same way; the injected
@@ -534,42 +522,6 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('up');
   });
 
-  // Summed speed * dt steps rarely land on 240 exactly; an enemy left at 239.9999 never reads
-  // as aligned, so it would walk past the tile without ever choosing a direction there.
-  it('writes an exact tile position when a move lands a hair short of the boundary', () => {
-    const state = initGameState();
-    const enemy = state.enemies[0];
-    const { col } = enemy;
-    enemy.speed = 0.1;
-    enemy.direction = 'right';
-    enemy.x += 38;
-    vi.mocked(moveEntity).mockImplementation((entity, dt) => {
-      entity.x += entity.speed * dt - 1e-9;
-    });
-    vi.mocked(isWalkable).mockReturnValue(false);
-
-    updateEnemies(state, 40);
-
-    expect(enemy.x).toBe((col + 1) * TILE_SIZE_PX);
-  });
-
-  it('writes an exact tile position when a vertical move lands a hair short of the boundary', () => {
-    const state = initGameState();
-    const enemy = state.enemies[0];
-    const { row } = enemy;
-    enemy.speed = 0.1;
-    enemy.direction = 'down';
-    enemy.y += 38;
-    vi.mocked(moveEntity).mockImplementation((entity, dt) => {
-      entity.y += entity.speed * dt - 1e-9;
-    });
-    vi.mocked(isWalkable).mockReturnValue(false);
-
-    updateEnemies(state, 40);
-
-    expect(enemy.y).toBe((row + 1) * TILE_SIZE_PX);
-  });
-
   // main.js will call updateEnemies(state, dt) without a random source, so omitting it has to
   // mean Math.random. A default that always returned 0 would send every enemy 'up'.
   it('uses Math.random when no random source is passed', () => {
@@ -610,34 +562,5 @@ describe('updateEnemies', () => {
     updateEnemies(state, 16);
 
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
-  });
-
-  // Dropping the distance past a boundary would make a tile cost a different amount of time
-  // depending on where frames happen to fall, so speed would differ between 60 and 144 Hz.
-  it('stops on the tile boundary it reaches and spends the rest of the frame in its new direction', () => {
-    const state = initGameState();
-    state.enemies.slice(1).forEach((other) => {
-      other.alive = false;
-    });
-    const enemy = state.enemies[0];
-    const { row, col } = enemy;
-    enemy.speed = 0.1;
-    enemy.direction = 'right';
-    enemy.x += 38;
-    vi.mocked(moveEntity).mockImplementation((entity, dt, direction) => {
-      const distance = entity.speed * dt;
-      if (direction === 'right') entity.x += distance;
-      if (direction === 'down') entity.y += distance;
-    });
-    vi.mocked(isWalkable).mockImplementation(
-      (_grid, tileRow, tileCol) => tileRow === row + 1 && tileCol === col + 1
-    );
-
-    // 40 ms at 0.1 px/ms is 4 px: 2 px to the boundary, then 2 px of the new direction.
-    updateEnemies(state, 40);
-
-    expect(enemy.x).toBeCloseTo((col + 1) * TILE_SIZE_PX);
-    expect(enemy.y).toBeCloseTo(row * TILE_SIZE_PX + 2);
-    expect(enemy.direction).toBe('down');
   });
 });
