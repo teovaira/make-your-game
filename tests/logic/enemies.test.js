@@ -133,24 +133,29 @@ describe('updateEnemies', () => {
   it('does not turn back on itself when another way is open', () => {
     const state = initGameState();
     const enemy = state.enemies[0];
+    enemy.speed = 0.1;
     enemy.direction = 'right';
+    enemy.x += 38;
 
-    // 0.5 over [up, down, left, right] lands on 'left', the reverse of 'right'.
-    updateEnemies(state, 16, () => 0.5);
+    // 40 ms carries the enemy past the next boundary, where it chooses. 0.5 over
+    // [up, down, left, right] would land on 'left'; with the reverse excluded it is 'down'.
+    updateEnemies(state, 40, () => 0.5);
 
-    expect(enemy.direction).not.toBe('left');
+    expect(enemy.direction).toBe('down');
   });
 
   it('turns back when the way it came is the only way out', () => {
     const state = initGameState();
     const enemy = state.enemies[0];
     const { row, col } = enemy;
+    enemy.speed = 0.1;
     enemy.direction = 'right';
+    enemy.x += 38;
     vi.mocked(isWalkable).mockImplementation(
-      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col - 1
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col
     );
 
-    updateEnemies(state, 16, () => 0);
+    updateEnemies(state, 40, () => 0);
 
     expect(enemy.direction).toBe('left');
   });
