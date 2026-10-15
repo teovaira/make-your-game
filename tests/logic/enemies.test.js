@@ -533,6 +533,33 @@ describe('updateEnemies', () => {
     expect(movedIds).not.toContain(enemy.id);
   });
 
+  // The bomb sits on the chaser's preferred step. The chase has to treat it like a wall and take
+  // the other axis; 0.25 over the walker's [up, down, left] would be 'up', so only the second
+  // axis explains 'down'.
+  it('chases along the other axis when a bomb blocks the preferred step', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row + 1;
+    state.player.col = col + 5;
+    state.bombs.push({
+      id: 'bomb-test',
+      row,
+      col: col + 1,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+
+    updateEnemies(state, 16, () => 0.25);
+
+    expect(enemy.direction).toBe('down');
+  });
+
   // moveEntity has no "stay" direction; a null reaching it would be read as a direction name.
   it('does not call moveEntity for an enemy with no open neighbour', () => {
     const state = initGameState();
