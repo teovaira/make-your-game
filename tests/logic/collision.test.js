@@ -84,6 +84,26 @@ describe('resolveExplosionCollisions', () => {
     expect(state.player.alive).toBe(false);
   });
 
+  // The player respawns on a tile that may still hold a flame, or one the next bomb is about to
+  // fill; protection has to cover that, or a respawn costs a second life at once.
+  it('leaves a spawn-protected player alive inside a flame', () => {
+    const state = initGameState();
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    state.player.spawnProtectionMs = 1000;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [{ row: 3, col: 5 }],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.player.alive).toBe(true);
+  });
+
   it('leaves the player alive when no explosion cell is on their tile', () => {
     const state = initGameState();
     state.player.row = 3;
