@@ -56,6 +56,7 @@ describe('respawnPlayer', () => {
     expect(player.blastRadius).toBe(4);
     expect(player.speed).toBe(0.2);
     expect(player.activeBombs).toBe(1);
+    expect(state.bombs).toHaveLength(1);
   });
 
   // Without a window of protection the player respawns onto the spot where they were just
