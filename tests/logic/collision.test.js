@@ -105,6 +105,27 @@ describe('resolveExplosionCollisions', () => {
     expect(state.player.alive).toBe(true);
   });
 
+  // Protection belongs to the player alone: the same flame still has to kill an enemy beside
+  // them, so the check can't simply skip the whole explosion.
+  it('still kills an enemy in the flame while the player is spawn-protected', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.spawnProtectionMs = 1;
+    enemy.row = 3;
+    enemy.col = 5;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [{ row: 3, col: 5 }],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(enemy.alive).toBe(false);
+  });
+
   it('leaves the player alive when no explosion cell is on their tile', () => {
     const state = initGameState();
     state.player.row = 3;
