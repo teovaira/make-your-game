@@ -20,4 +20,14 @@ describe('respawnPlayer', () => {
     expect(player.x).toBe(PLAYER_SPAWN.col * TILE_SIZE_PX);
     expect(player.y).toBe(PLAYER_SPAWN.row * TILE_SIZE_PX);
   });
+
+  // collision.js only ever sets alive to false, so something else has to bring it back.
+  it('revives the player', () => {
+    const state = initGameState();
+    state.player.alive = false;
+
+    respawnPlayer(state);
+
+    expect(state.player.alive).toBe(true);
+  });
 });
