@@ -71,7 +71,7 @@ function reverseOf(direction) {
 // axis when that neighbour is blocked. A step that would reverse the current heading is never
 // taken: a pocket's exit leads away from the player, so reversing into it each tile traps the
 // chaser. null means nothing to chase (same tile), only a reversal on offer, or both
-// approaches are blocked.
+// approaches are blocked by a wall or a bomb.
 function pickChaseDirection(enemy, player, grid, bombs) {
   const rowOffset = player.row - enemy.row;
   const colOffset = player.col - enemy.col;
@@ -99,7 +99,7 @@ function pickChaseDirection(enemy, player, grid, bombs) {
 function chooseDirection(enemy, state, random) {
   // The wander roll is drawn before the chase is attempted, so how often a chaser wanders
   // doesn't depend on whether a chase step exists. When the chase finds none, the walker pick
-  // draws a second value.
+  // may draw a second value; it draws none if nothing, or only a reversal, is open.
   if (enemy.aiType === 'chaser' && random() >= CHASER_WANDER_CHANCE) {
     const chase = pickChaseDirection(enemy, state.player, state.grid, state.bombs);
     if (chase !== null) return chase;
