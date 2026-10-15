@@ -603,6 +603,36 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
   });
 
+  // At a dead end the enemy may turn back, but the way it came counts like any other tile: with
+  // a bomb on it there is no way out, so the enemy waits instead of turning onto the bomb.
+  it('does not turn back onto a bomb at a dead end', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.speed = 0.1;
+    enemy.direction = 'left';
+    enemy.x += 2;
+    state.bombs.push({
+      id: 'bomb-test',
+      row,
+      col: col + 1,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col + 1
+    );
+
+    // 40 ms at 0.1 px/ms is 4 px: 2 px to the boundary, where the enemy decides.
+    updateEnemies(state, 40);
+
+    expect(enemy.direction).toBeNull();
+  });
+
   // The own-tile bomb test below only opens a horizontal neighbour. Leaving upward has to work
   // too: a check that read the enemy's own row for the neighbour's row would treat the bomb under
   // it as sitting on the tile above.
