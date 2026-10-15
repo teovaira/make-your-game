@@ -560,6 +560,22 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('down');
   });
 
+  // A bomb placed under an enemy, or one the enemy was already walking onto, must not pin it:
+  // only the tiles it would enter are checked, never the one it stands on.
+  it('lets an enemy leave a tile that holds a bomb', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    state.bombs.push({ id: 'bomb-test', row, col, fuseMs: 1000, radius: 1, ownerId: 'player' });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col + 1
+    );
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
+  });
+
   // moveEntity has no "stay" direction; a null reaching it would be read as a direction name.
   it('does not call moveEntity for an enemy with no open neighbour', () => {
     const state = initGameState();
