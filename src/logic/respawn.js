@@ -11,5 +11,6 @@ export function respawnPlayer(state) {
 }
 
 export function tickSpawnProtection(state, dt) {
-  state.player.spawnProtectionMs -= dt;
+  const { player } = state;
+  player.spawnProtectionMs = Math.max(0, player.spawnProtectionMs - dt);
 }
