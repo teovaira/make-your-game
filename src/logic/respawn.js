@@ -1,4 +1,4 @@
-import { PLAYER_SPAWN, TILE_SIZE_PX } from '../constants.js';
+import { PLAYER_SPAWN, SPAWN_PROTECTION_MS, TILE_SIZE_PX } from '../constants.js';
 
 export function respawnPlayer(state) {
   const { player } = state;
@@ -7,4 +7,5 @@ export function respawnPlayer(state) {
   player.x = PLAYER_SPAWN.col * TILE_SIZE_PX;
   player.y = PLAYER_SPAWN.row * TILE_SIZE_PX;
   player.alive = true;
+  player.spawnProtectionMs = SPAWN_PROTECTION_MS;
 }
