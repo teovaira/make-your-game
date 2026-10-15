@@ -509,6 +509,30 @@ describe('updateEnemies', () => {
     }
   );
 
+  // isWalkable only knows the grid, so a bomb has to be checked separately; here the bomb's tile
+  // is the one neighbour isWalkable approves, which leaves the enemy nowhere to go.
+  it('does not head onto a tile that holds a bomb', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    state.bombs.push({
+      id: 'bomb-test',
+      row,
+      col: col + 1,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col + 1
+    );
+
+    updateEnemies(state, 16);
+
+    const movedIds = vi.mocked(moveEntity).mock.calls.map(([entity]) => entity.id);
+    expect(movedIds).not.toContain(enemy.id);
+  });
+
   // moveEntity has no "stay" direction; a null reaching it would be read as a direction name.
   it('does not call moveEntity for an enemy with no open neighbour', () => {
     const state = initGameState();
