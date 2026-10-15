@@ -271,6 +271,14 @@ describe('initGameState', () => {
     state.enemies.forEach((enemy) => expect(enemy.speed).toBe(ENEMY_SPEED));
   });
 
+  // null means "sitting on a tile, pick a direction now". Seeding a random direction here would
+  // consume an extra random() per enemy and shift every later roll in the sequence.
+  it('starts every enemy without a direction', () => {
+    const state = initGameState();
+
+    state.enemies.forEach((enemy) => expect(enemy.direction).toBeNull());
+  });
+
   it('gives every enemy a unique id', () => {
     const state = initGameState();
 

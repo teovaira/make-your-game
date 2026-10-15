@@ -118,6 +118,7 @@ function buildEnemies(emptyCells, random) {
       alive: true,
       aiType: ENEMY_AI_TYPES[i % ENEMY_AI_TYPES.length],
       speed: ENEMY_SPEED,
+      direction: null,
     });
   }
   return enemies;

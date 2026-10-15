@@ -11,7 +11,10 @@ Single-player Bomberman built with vanilla HTML/CSS/JS — no frameworks, no can
 - [x] Game state and random board generation (`src/state.js`)
 - [x] Game loop: delta-time frames, pause, resume, restart (`src/loop.js`)
 - [x] Keyboard input: held-key state by physical key, blur clearing, page-scroll prevention (`src/input/keyboard.js`)
-- [x] Bombs: placement limits, countdown fuses, "+" blast cells stopped by walls and soft blocks, chain reactions (`src/logic/bombs.js`); flames do not yet destroy soft blocks — that is the collision step
+- [x] Bombs: placement limits, countdown fuses, "+" blast cells stopped by walls and soft blocks, chain reactions (`src/logic/bombs.js`)
+- [x] Collision: strict AABB overlap, blast kills and soft-block destruction with power-up and exit reveal, enemy contact (`src/logic/collision.js`)
+- [x] Power-ups: concealed under soft blocks, collected by tile, bomb/fire/speed effects applied with a speed ceiling (`src/logic/powerups.js`)
+- [x] Enemies: tile-aligned walker and chaser AI that avoids bomb tiles, with an injectable RNG (`src/logic/enemies.js`); not yet wired into `main.js`, which waits on `movement.js`
 
 ### In Progress
 
