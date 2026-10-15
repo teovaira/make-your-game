@@ -24,6 +24,15 @@ function isAligned(enemy) {
   return enemy.x % TILE_SIZE_PX === 0 && enemy.y % TILE_SIZE_PX === 0;
 }
 
+// isWalkable only knows the grid, so bombs are checked here; a loop rather than some() so the
+// check allocates no closure.
+function hasBombAt(bombs, row, col) {
+  for (let i = 0; i < bombs.length; i += 1) {
+    if (bombs[i].row === row && bombs[i].col === col) return true;
+  }
+  return false;
+}
+
 // Reused across calls so a decision allocates nothing; only the first openCount slots are
 // meaningful after a call.
 const openNames = [null, null, null, null];
@@ -31,12 +40,14 @@ const openNames = [null, null, null, null];
 // Returns a name instead of a direction object so the result can go straight to moveEntity;
 // null means boxed in, which must not reach moveEntity. Turning back is only chosen when it is
 // the sole way out, because a uniform pick over every open side reads as jitter.
-function pickOpenDirection(enemy, grid, random) {
+function pickOpenDirection(enemy, grid, bombs, random) {
   let openCount = 0;
   let reverseName = null;
   for (let i = 0; i < DIRECTIONS.length; i += 1) {
     const { name, opposite, dRow, dCol } = DIRECTIONS[i];
-    if (!isWalkable(grid, enemy.row + dRow, enemy.col + dCol)) continue;
+    const tileRow = enemy.row + dRow;
+    const tileCol = enemy.col + dCol;
+    if (!isWalkable(grid, tileRow, tileCol) || hasBombAt(bombs, tileRow, tileCol)) continue;
     if (opposite === enemy.direction) {
       reverseName = name;
     } else {
@@ -91,7 +102,7 @@ function chooseDirection(enemy, state, random) {
     const chase = pickChaseDirection(enemy, state.player, state.grid);
     if (chase !== null) return chase;
   }
-  return pickOpenDirection(enemy, state.grid, random);
+  return pickOpenDirection(enemy, state.grid, state.bombs, random);
 }
 
 // An enemy standing on a boundary is a whole tile from the next one in either direction.
