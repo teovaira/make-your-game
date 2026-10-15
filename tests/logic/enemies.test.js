@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { updateEnemies } from '../../src/logic/enemies.js';
 import { isWalkable, moveEntity } from '../../src/logic/movement.js';
-import { TILE_SIZE_PX } from '../../src/constants.js';
+import { CHASER_WANDER_CHANCE, TILE_SIZE_PX } from '../../src/constants.js';
 
 // enemies.js drives movement through moveEntity/isWalkable, which are not on this branch yet.
 // Stubbed so these tests are about what the AI decides, not about how movement resolves walls.
@@ -601,6 +601,33 @@ describe('updateEnemies', () => {
     updateEnemies(state, 16);
 
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
+  });
+
+  // The larger offset is vertical and the bomb sits on that vertical step, so the chase has to
+  // take the horizontal axis. The roll is just above the wander chance, so it always means
+  // "chase"; the walker's open [up, left, right] would give 'up' for it.
+  it('chases along the horizontal axis when a bomb blocks the vertical step', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row + 5;
+    state.player.col = col + 1;
+    state.bombs.push({
+      id: 'bomb-test',
+      row: row + 1,
+      col,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+
+    updateEnemies(state, 16, () => CHASER_WANDER_CHANCE + 0.05);
+
+    expect(enemy.direction).toBe('right');
   });
 
   // The preferred step is a wall and the fallback step holds a bomb, so the chase has nothing
