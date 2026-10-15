@@ -57,6 +57,7 @@ const enemyBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
 
 export function resolveEnemyContact(state) {
   const { player } = state;
+  if (player.spawnProtectionMs > 0) return;
   playerBox.x = player.x + HITBOX_INSET_PX;
   playerBox.y = player.y + HITBOX_INSET_PX;
   for (let i = 0; i < state.enemies.length; i += 1) {
