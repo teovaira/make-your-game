@@ -31,6 +31,33 @@ describe('respawnPlayer', () => {
     expect(state.player.alive).toBe(true);
   });
 
+  // Firepower, bomb count and speed survive a death. activeBombs counts the player's bombs still
+  // on the board: zeroing it while one is ticking would let detonateBomb take it to -1 and allow
+  // an extra bomb.
+  it('keeps bomb count, blast radius, speed and the bombs still on the board', () => {
+    const state = initGameState();
+    const { player } = state;
+    player.maxBombs = 3;
+    player.blastRadius = 4;
+    player.speed = 0.2;
+    player.activeBombs = 1;
+    state.bombs.push({
+      id: 'bomb-test',
+      row: 5,
+      col: 7,
+      fuseMs: 1000,
+      radius: 4,
+      ownerId: 'player',
+    });
+
+    respawnPlayer(state);
+
+    expect(player.maxBombs).toBe(3);
+    expect(player.blastRadius).toBe(4);
+    expect(player.speed).toBe(0.2);
+    expect(player.activeBombs).toBe(1);
+  });
+
   // Without a window of protection the player respawns onto the spot where they were just
   // killed, or beside the enemy that killed them, and loses the next life immediately.
   it('grants spawn protection for the configured time', () => {
