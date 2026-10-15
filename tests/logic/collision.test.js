@@ -92,7 +92,8 @@ describe('resolveExplosionCollisions', () => {
     state.player.col = 5;
     state.player.x = 5 * TILE_SIZE_PX;
     state.player.y = 3 * TILE_SIZE_PX;
-    state.player.spawnProtectionMs = 1000;
+    // The last millisecond of protection still protects.
+    state.player.spawnProtectionMs = 1;
     const explosion = {
       id: 'explosion-test',
       cells: [{ row: 3, col: 5 }],
@@ -365,7 +366,8 @@ describe('resolveEnemyContact', () => {
     const [enemy] = state.enemies;
     state.player.x = 5 * TILE_SIZE_PX;
     state.player.y = 3 * TILE_SIZE_PX;
-    state.player.spawnProtectionMs = 1000;
+    // The last millisecond of protection still protects.
+    state.player.spawnProtectionMs = 1;
     enemy.x = 5 * TILE_SIZE_PX;
     enemy.y = 3 * TILE_SIZE_PX;
 
