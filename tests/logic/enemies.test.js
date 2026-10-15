@@ -603,6 +603,23 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
   });
 
+  // The own-tile bomb test below only opens a horizontal neighbour. Leaving upward has to work
+  // too: a check that read the enemy's own row for the neighbour's row would treat the bomb under
+  // it as sitting on the tile above.
+  it('lets an enemy leave a bomb tile upward', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    state.bombs.push({ id: 'bomb-test', row, col, fuseMs: 1000, radius: 1, ownerId: 'player' });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row - 1 && tileCol === col
+    );
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'up', state.grid);
+  });
+
   // A bomb placed under an enemy, or one the enemy was already walking onto, must not pin it:
   // only the tiles it would enter are checked, never the one it stands on.
   it('lets an enemy leave a tile that holds a bomb', () => {
