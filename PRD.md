@@ -87,9 +87,9 @@ Chosen for its excellent DOM fit: a deterministic tile grid with no physics simu
 **Player, enemies, and death**
 
 - **3 starting lives** (classic max is 9 — extra lives are optional scope).
-- The player dies from touching an enemy or being caught in any blast (including their own).
+- The player dies from touching an enemy or being caught in any blast (including their own). After a death that leaves lives, the player respawns on the starting tile and is protected from blasts and enemy contact for 2 seconds.
 - **2–4 enemies** per level with simple AI (random-walk and/or chase). Any blast kills an enemy; enemies have 1 HP. Enemies never start inside the player's spawn safe zone or on a tile directly next to it, so the player isn't caught before they can move.
-- On death, most power-ups are lost; firepower, bomb count, and speed persist (minor source conflict on speed — team may simplify).
+- On death, firepower, bomb count, and speed persist (minor source conflict on speed — team may simplify). The original loses most other power-ups; this project's minimum set has no others, so nothing is lost.
 
 **Power-ups (minimum viable set)**
 
