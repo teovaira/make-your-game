@@ -603,6 +603,36 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
   });
 
+  // The preferred step is a wall and the fallback step holds a bomb, so the chase has nothing
+  // left and the walker pick decides: 0.99 over the open [up, left] is 'left'. A chase that only
+  // checked bombs on its first attempt would head 'down' onto the bomb.
+  it('does not chase onto a bomb on the second-axis step', () => {
+    const state = initGameState();
+    state.enemies.slice(1).forEach((other) => {
+      other.alive = false;
+    });
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.aiType = 'chaser';
+    state.player.row = row + 1;
+    state.player.col = col + 5;
+    state.bombs.push({
+      id: 'bomb-test',
+      row: row + 1,
+      col,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => !(tileRow === row && tileCol === col + 1)
+    );
+
+    updateEnemies(state, 16, () => 0.99);
+
+    expect(enemy.direction).toBe('left');
+  });
+
   // At a dead end the enemy may turn back, but the way it came counts like any other tile: with
   // a bomb on it there is no way out, so the enemy waits instead of turning onto the bomb.
   it('does not turn back onto a bomb at a dead end', () => {
