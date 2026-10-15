@@ -1,5 +1,6 @@
 import { TILE_SIZE_PX, ENTITY_HITBOX_RATIO, ENEMY_POINTS } from '../constants.js';
 import { addScore } from './score.js';
+import { isSpawnProtected } from './respawn.js';
 
 export function isColliding(a, b) {
   return a.x + a.width > b.x && a.x < b.x + b.width && a.y + a.height > b.y && a.y < b.y + b.height;
@@ -24,7 +25,7 @@ function isInExplosion(explosion, row, col) {
 
 export function resolveExplosionCollisions(state, explosion) {
   const { player } = state;
-  if (player.spawnProtectionMs <= 0 && isInExplosion(explosion, player.row, player.col)) {
+  if (!isSpawnProtected(player) && isInExplosion(explosion, player.row, player.col)) {
     player.alive = false;
   }
   for (let i = 0; i < state.enemies.length; i += 1) {
@@ -57,7 +58,7 @@ const enemyBox = { x: 0, y: 0, width: HITBOX_PX, height: HITBOX_PX };
 
 export function resolveEnemyContact(state) {
   const { player } = state;
-  if (player.spawnProtectionMs > 0) return;
+  if (isSpawnProtected(player)) return;
   playerBox.x = player.x + HITBOX_INSET_PX;
   playerBox.y = player.y + HITBOX_INSET_PX;
   for (let i = 0; i < state.enemies.length; i += 1) {
