@@ -560,6 +560,26 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('down');
   });
 
+  // The blocking bomb is the second one in the list; a check that stopped at the first bomb
+  // would let the enemy through.
+  it('is blocked by a bomb further along the bomb list', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    state.bombs.push(
+      { id: 'bomb-far', row: row + 4, col: col + 4, fuseMs: 1000, radius: 1, ownerId: 'player' },
+      { id: 'bomb-near', row, col: col + 1, fuseMs: 1000, radius: 1, ownerId: 'player' }
+    );
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row && tileCol === col + 1
+    );
+
+    updateEnemies(state, 16);
+
+    const movedIds = vi.mocked(moveEntity).mock.calls.map(([entity]) => entity.id);
+    expect(movedIds).not.toContain(enemy.id);
+  });
+
   // A bomb placed under an enemy, or one the enemy was already walking onto, must not pin it:
   // only the tiles it would enter are checked, never the one it stands on.
   it('lets an enemy leave a tile that holds a bomb', () => {
