@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
-import { respawnPlayer } from '../../src/logic/respawn.js';
+import { respawnPlayer, tickSpawnProtection } from '../../src/logic/respawn.js';
 import { PLAYER_SPAWN, SPAWN_PROTECTION_MS, TILE_SIZE_PX } from '../../src/constants.js';
 
 describe('respawnPlayer', () => {
@@ -40,5 +40,16 @@ describe('respawnPlayer', () => {
 
     expect(SPAWN_PROTECTION_MS).toBeGreaterThan(0);
     expect(state.player.spawnProtectionMs).toBe(SPAWN_PROTECTION_MS);
+  });
+});
+
+describe('tickSpawnProtection', () => {
+  it('counts the remaining protection down by dt', () => {
+    const state = initGameState();
+    state.player.spawnProtectionMs = 1500;
+
+    tickSpawnProtection(state, 400);
+
+    expect(state.player.spawnProtectionMs).toBe(1100);
   });
 });
