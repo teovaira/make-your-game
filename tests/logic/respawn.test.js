@@ -97,8 +97,8 @@ describe('tickSpawnProtection', () => {
     expect(many.player.spawnProtectionMs).toBe(0);
   });
 
-  // Collision treats any value above zero as protected, so a negative leftover must never
-  // exist; it would also make the "is protected" test depend on the sign of a debt.
+  // Collision would treat a negative leftover as unprotected anyway, but the field is also read
+  // as "time left", for example to make the sprite blink, and a negative time left means nothing.
   it('stops at zero instead of going negative', () => {
     const state = initGameState();
     state.player.spawnProtectionMs = 50;
