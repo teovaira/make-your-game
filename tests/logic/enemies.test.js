@@ -580,6 +580,29 @@ describe('updateEnemies', () => {
     expect(movedIds).not.toContain(enemy.id);
   });
 
+  // The bomb shares the enemy's column but is two tiles away; only the tile actually being
+  // entered counts, so the way down stays open.
+  it('is not blocked by a bomb elsewhere in its column', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    state.bombs.push({
+      id: 'bomb-test',
+      row: row + 2,
+      col,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+    vi.mocked(isWalkable).mockImplementation(
+      (_grid, tileRow, tileCol) => tileRow === row + 1 && tileCol === col
+    );
+
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
+  });
+
   // A bomb placed under an enemy, or one the enemy was already walking onto, must not pin it:
   // only the tiles it would enter are checked, never the one it stands on.
   it('lets an enemy leave a tile that holds a bomb', () => {
