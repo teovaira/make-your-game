@@ -78,6 +78,13 @@ describe('initGameState', () => {
     expect(state.player.speed).toBe(PLAYER_SPEED);
   });
 
+  // Respawn grants protection by setting this field; a new game must not start with it running.
+  it('starts the player without spawn protection', () => {
+    const state = initGameState();
+
+    expect(state.player.spawnProtectionMs).toBe(0);
+  });
+
   it('starts the player facing down', () => {
     const state = initGameState();
 
