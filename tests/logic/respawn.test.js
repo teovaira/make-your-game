@@ -52,4 +52,15 @@ describe('tickSpawnProtection', () => {
 
     expect(state.player.spawnProtectionMs).toBe(1100);
   });
+
+  // Collision treats any value above zero as protected, so a negative leftover must never
+  // exist; it would also make the "is protected" test depend on the sign of a debt.
+  it('stops at zero instead of going negative', () => {
+    const state = initGameState();
+    state.player.spawnProtectionMs = 50;
+
+    tickSpawnProtection(state, 400);
+
+    expect(state.player.spawnProtectionMs).toBe(0);
+  });
 });
