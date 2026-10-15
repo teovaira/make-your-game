@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { respawnPlayer } from '../../src/logic/respawn.js';
-import { PLAYER_SPAWN, TILE_SIZE_PX } from '../../src/constants.js';
+import { PLAYER_SPAWN, SPAWN_PROTECTION_MS, TILE_SIZE_PX } from '../../src/constants.js';
 
 describe('respawnPlayer', () => {
   it('puts the player back on the spawn tile, pixels included', () => {
@@ -29,5 +29,16 @@ describe('respawnPlayer', () => {
     respawnPlayer(state);
 
     expect(state.player.alive).toBe(true);
+  });
+
+  // Without a window of protection the player respawns onto the spot where they were just
+  // killed, or beside the enemy that killed them, and loses the next life immediately.
+  it('grants spawn protection for the configured time', () => {
+    const state = initGameState();
+
+    respawnPlayer(state);
+
+    expect(SPAWN_PROTECTION_MS).toBeGreaterThan(0);
+    expect(state.player.spawnProtectionMs).toBe(SPAWN_PROTECTION_MS);
   });
 });
