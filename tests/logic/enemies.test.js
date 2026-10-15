@@ -534,8 +534,9 @@ describe('updateEnemies', () => {
   });
 
   // The bomb sits on the chaser's preferred step. The chase has to treat it like a wall and take
-  // the other axis; 0.25 over the walker's [up, down, left] would be 'up', so only the second
-  // axis explains 'down'.
+  // the other axis. The roll is just above the wander chance, so it always means "chase"; the
+  // walker's pick of that roll over [up, down, left] is 'up' at the current constant, so only
+  // the second axis explains 'down'.
   it('chases along the other axis when a bomb blocks the preferred step', () => {
     const state = initGameState();
     state.enemies.slice(1).forEach((other) => {
@@ -555,7 +556,7 @@ describe('updateEnemies', () => {
       ownerId: 'player',
     });
 
-    updateEnemies(state, 16, () => 0.25);
+    updateEnemies(state, 16, () => CHASER_WANDER_CHANCE + 0.05);
 
     expect(enemy.direction).toBe('down');
   });
@@ -733,8 +734,8 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'up', state.grid);
   });
 
-  // A bomb placed under an enemy, or one the enemy was already walking onto, must not pin it:
-  // only the tiles it would enter are checked, never the one it stands on.
+  // A bomb placed under a stationary enemy must not pin it: only the tiles it would enter are
+  // checked, never the one it stands on.
   it('lets an enemy leave a tile that holds a bomb', () => {
     const state = initGameState();
     const enemy = state.enemies[0];
