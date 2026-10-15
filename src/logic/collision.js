@@ -24,7 +24,7 @@ function isInExplosion(explosion, row, col) {
 
 export function resolveExplosionCollisions(state, explosion) {
   const { player } = state;
-  if (isInExplosion(explosion, player.row, player.col)) {
+  if (player.spawnProtectionMs <= 0 && isInExplosion(explosion, player.row, player.col)) {
     player.alive = false;
   }
   for (let i = 0; i < state.enemies.length; i += 1) {
