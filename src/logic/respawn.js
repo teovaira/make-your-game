@@ -9,3 +9,7 @@ export function respawnPlayer(state) {
   player.alive = true;
   player.spawnProtectionMs = SPAWN_PROTECTION_MS;
 }
+
+export function tickSpawnProtection(state, dt) {
+  state.player.spawnProtectionMs -= dt;
+}
