@@ -358,6 +358,22 @@ describe('resolveEnemyContact', () => {
     expect(state.player.alive).toBe(false);
   });
 
+  // Enemies keep wandering while the player is gone, and one may be standing on or next to the
+  // spawn tile when they come back.
+  it('leaves a spawn-protected player alive when an enemy is on the same spot', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    state.player.spawnProtectionMs = 1000;
+    enemy.x = 5 * TILE_SIZE_PX;
+    enemy.y = 3 * TILE_SIZE_PX;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(true);
+  });
+
   it('leaves the player alive when every enemy is far away', () => {
     const state = initGameState();
     state.player.x = 5 * TILE_SIZE_PX;
