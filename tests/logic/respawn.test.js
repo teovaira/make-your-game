@@ -80,6 +80,23 @@ describe('tickSpawnProtection', () => {
     expect(state.player.spawnProtectionMs).toBe(1100);
   });
 
+  // The delta-time rule: the same total time ends in the same place however it is cut into
+  // frames. The last 25 ms step lands exactly on the remaining protection, the boundary.
+  it('ends in the same place whether the time comes in one frame or in many', () => {
+    const one = initGameState();
+    const many = initGameState();
+    one.player.spawnProtectionMs = 400;
+    many.player.spawnProtectionMs = 400;
+
+    tickSpawnProtection(one, 400);
+    for (let i = 0; i < 16; i += 1) {
+      tickSpawnProtection(many, 25);
+    }
+
+    expect(one.player.spawnProtectionMs).toBe(0);
+    expect(many.player.spawnProtectionMs).toBe(0);
+  });
+
   // Collision treats any value above zero as protected, so a negative leftover must never
   // exist; it would also make the "is protected" test depend on the sign of a debt.
   it('stops at zero instead of going negative', () => {
