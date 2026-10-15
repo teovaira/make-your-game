@@ -603,6 +603,32 @@ describe('updateEnemies', () => {
     expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'down', state.grid);
   });
 
+  // A bomb that lands on the tile an enemy is already crossing into doesn't turn it around in the
+  // middle of the move: bombs are only checked when it picks a direction, so it finishes the move
+  // and leaves at its next decision. This is the same rule that lets an enemy walk off a bomb
+  // tile; checking mid-move would need a reversal, which the movement code has no notion of.
+  it('keeps moving into a tile that gets a bomb mid-move', () => {
+    const state = initGameState();
+    const enemy = state.enemies[0];
+    const { row, col } = enemy;
+    enemy.speed = 0.1;
+    enemy.direction = 'right';
+    enemy.x += 38;
+    state.bombs.push({
+      id: 'bomb-test',
+      row,
+      col: col + 1,
+      fuseMs: 1000,
+      radius: 1,
+      ownerId: 'player',
+    });
+
+    // 16 ms at 0.1 px/ms is 1.6 px, which does not reach the boundary 2 px away.
+    updateEnemies(state, 16);
+
+    expect(moveEntity).toHaveBeenCalledWith(enemy, 16, 'right', state.grid);
+  });
+
   // The larger offset is vertical and the bomb sits on that vertical step, so the chase has to
   // take the horizontal axis. The roll is just above the wander chance, so it always means
   // "chase"; the walker's open [up, left, right] would give 'up' for it.
