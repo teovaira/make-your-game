@@ -431,6 +431,17 @@ test('a key repeat after the press was read does not report it again', async () 
   expect(consumePress('bomb')).toBe(false);
 });
 
+test('releasing a key does not report a press', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
 test('a key repeat after a dialog closes is not a new press', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
