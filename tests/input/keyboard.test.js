@@ -372,3 +372,14 @@ test('releasing the newest direction falls back to the older one still held', as
 
   expect(getHeldDirection()).toBe('up');
 });
+
+test('a bomb press is reported once, however long the key stays held', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+
+  const first = consumePress('bomb');
+  const second = consumePress('bomb');
+
+  expect([first, second]).toEqual([true, false]);
+});
