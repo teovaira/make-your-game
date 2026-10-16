@@ -15,6 +15,7 @@ export function isWalkable(grid, row, col) {
   if (grid[row][col].type === 'soft') {
     return false;
   }
+  return false;
 }
 export function moveEntity(entity, dt, direction, grid) {
   const distance = entity.speed * dt;
