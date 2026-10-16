@@ -396,6 +396,18 @@ test('a bomb press after a release is reported again', async () => {
   expect(consumePress('bomb')).toBe(true);
 });
 
+test('down and left count as held directions', async () => {
+  const { getHeldDirection } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowLeft' }));
+  const withBothHeld = getHeldDirection();
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowLeft' }));
+
+  expect([withBothHeld, getHeldDirection()]).toEqual(['left', 'down']);
+});
+
 test('no direction is held once every direction key is released', async () => {
   const { getHeldDirection } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
