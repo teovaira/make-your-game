@@ -351,3 +351,13 @@ test('a movement key works by its physical position, whatever character the layo
 
   expect(getKeysPressed().up).toBe(true);
 });
+
+test('the direction pressed last is the held direction', async () => {
+  const { getHeldDirection } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+
+  expect(getHeldDirection()).toBe('right');
+});
