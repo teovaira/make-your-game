@@ -473,6 +473,13 @@ test('no press is reported before any key is pressed', async () => {
   expect(consumePress('bomb')).toBe(false);
 });
 
+test('asking for a press of an unknown action throws', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+
+  expect(() => consumePress('Bomb')).toThrow(TypeError);
+});
+
 test('a key repeat after a dialog closes is not a new press', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
