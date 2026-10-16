@@ -1,11 +1,15 @@
 import { TILE_SIZE_PX } from '../constants.js';
+
 export function createEntities(state) {
   const playfield = document.querySelector('.playfield');
+
+  // Reuse existing sprites to avoid creating duplicate DOM elements.
   if (!playfield.querySelector('.sprite--player')) {
     const player = document.createElement('div');
     player.classList.add('sprite', 'sprite--player');
     playfield.append(player);
   }
+
   for (const enemy of state.enemies) {
     if (!playfield.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`)) {
       const enemyElement = document.createElement('div');
@@ -14,6 +18,7 @@ export function createEntities(state) {
       playfield.append(enemyElement);
     }
   }
+
   for (const bomb of state.bombs) {
     if (!playfield.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`)) {
       const bombElement = document.createElement('div');
@@ -22,12 +27,17 @@ export function createEntities(state) {
       playfield.append(bombElement);
     }
   }
+
+  // Remove bomb sprites that no longer exist in the game state.
   const existingBombs = playfield.querySelectorAll('.sprite--bomb');
+
   for (const bomb of existingBombs) {
     const bombExists = state.bombs.some((b) => b.id === bomb.dataset.entityId);
     if (!bombExists) bomb.remove();
   }
 
+  // Each affected explosion cell needs its own sprite.
+  // The explosion ID and cell index uniquely identify that sprite.
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
       if (
@@ -44,6 +54,7 @@ export function createEntities(state) {
     }
   }
 
+  // Remove explosion sprites when their explosion or cell is no longer active.
   const existingExplosions = playfield.querySelectorAll('.sprite--explosion');
 
   for (const explosion of existingExplosions) {
@@ -58,22 +69,28 @@ export function createEntities(state) {
     }
   }
 }
+
 export function renderEntities(state) {
+  // Scale logical game coordinates to match the CSS tile size.
   const rootStyle = getComputedStyle(document.documentElement);
   const tileSizeText = rootStyle.getPropertyValue('--tile-size');
   const tileSizeNumber = parseFloat(tileSizeText);
   const result = tileSizeNumber || TILE_SIZE_PX;
   const scale = result / TILE_SIZE_PX;
+
   const player = document.querySelector('.sprite--player');
   player.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
+
   for (const enemy of state.enemies) {
     const enemyElement = document.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`);
     enemyElement.style.transform = `translate(${enemy.x * scale}px, ${enemy.y * scale}px)`;
   }
+
   for (const bomb of state.bombs) {
     const bombElement = document.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`);
     bombElement.style.transform = `translate(${bomb.col * result}px, ${bomb.row * result}px)`;
   }
+
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
       const explosionElement = document.querySelector(
