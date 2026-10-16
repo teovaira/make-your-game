@@ -17,6 +17,17 @@ const keysPressed = {
 // other is still holding.
 const heldKeys = new Set();
 
+// Set on a not-held to held change and cleared when read, so a one-shot action fires once per
+// press however many frames the key stays down, and a tap between two frames is not lost.
+const pendingPresses = {
+  up: false,
+  down: false,
+  left: false,
+  right: false,
+  bomb: false,
+  pause: false,
+};
+
 const DIRECTIONS = ['up', 'down', 'left', 'right'];
 
 // Kept as a variable updated by the key handlers, not derived in getHeldDirection, so the
@@ -45,6 +56,7 @@ function recomputeKeysPressed() {
   for (const action of Object.keys(keysPressed)) {
     const isHeld = isActionHeld(action);
     if (keysPressed[action] !== isHeld) {
+      if (isHeld) pendingPresses[action] = true;
       keysPressed[action] = isHeld;
       changed = true;
     }
@@ -130,6 +142,16 @@ export function bindKeyboardListeners(onChange) {
  */
 export function getKeysPressed() {
   return keysPressed;
+}
+
+/**
+ * True once per fresh press of `action`, then false until the key is released and pressed again.
+ * Meant for one-shot actions (`bomb`, `pause`); held movement should read `getKeysPressed()`.
+ */
+export function consumePress(action) {
+  const wasPressed = pendingPresses[action];
+  pendingPresses[action] = false;
+  return wasPressed;
 }
 
 /**
