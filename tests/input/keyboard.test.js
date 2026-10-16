@@ -416,3 +416,17 @@ test('a pause press is reported once, however long the key stays held', async ()
 
   expect([first, second]).toEqual([true, false]);
 });
+
+test('a key repeat after a dialog closes is not a new press', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  const button = appendOpenDialogWithButton();
+  // Escape pressed inside the dialog closes it and is ignored by the game, so it never
+  // enters the held set; the key is still down when the dialog goes away.
+  button.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
+  button.closest('dialog').removeAttribute('open');
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', repeat: true }));
+
+  expect(consumePress('pause')).toBe(false);
+});
