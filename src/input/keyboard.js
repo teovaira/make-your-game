@@ -19,11 +19,8 @@ const heldKeys = new Set();
 
 // Set on a not-held to held change and cleared when read, so a one-shot action fires once per
 // press however many frames the key stays down, and a tap between two frames is not lost.
+// Only the one-shot actions: movement is held state, read through getKeysPressed().
 const pendingPresses = {
-  up: false,
-  down: false,
-  left: false,
-  right: false,
   bomb: false,
   pause: false,
 };
@@ -60,7 +57,9 @@ function recomputeKeysPressed(isFreshPress = false) {
   for (const action of Object.keys(keysPressed)) {
     const isHeld = isActionHeld(action);
     if (keysPressed[action] !== isHeld) {
-      if (isHeld && isFreshPress) pendingPresses[action] = true;
+      if (isHeld && isFreshPress && Object.hasOwn(pendingPresses, action)) {
+        pendingPresses[action] = true;
+      }
       keysPressed[action] = isHeld;
       changed = true;
     }
@@ -150,9 +149,15 @@ export function getKeysPressed() {
 
 /**
  * True once per fresh press of `action`, then false until the key is released and pressed again.
- * Meant for one-shot actions (`bomb`, `pause`); held movement should read `getKeysPressed()`.
+ * Only `bomb` and `pause` are tracked; held movement should read `getKeysPressed()`.
+ * Throws a TypeError for any other action, so a typo fails loudly instead of reading as no press.
  */
 export function consumePress(action) {
+  // Own-property check, not a truthiness check on the lookup: 'constructor' or 'toString'
+  // would otherwise read a truthy inherited function and report a press that never happened.
+  if (!Object.hasOwn(pendingPresses, action)) {
+    throw new TypeError(`consumePress does not track the action: ${action}`);
+  }
   const wasPressed = pendingPresses[action];
   pendingPresses[action] = false;
   return wasPressed;
