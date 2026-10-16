@@ -396,6 +396,15 @@ test('a bomb press after a release is reported again', async () => {
   expect(consumePress('bomb')).toBe(true);
 });
 
+test('no direction is held once every direction key is released', async () => {
+  const { getHeldDirection } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+
+  expect(getHeldDirection()).toBeNull();
+});
+
 test('a pause press is reported once, however long the key stays held', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
