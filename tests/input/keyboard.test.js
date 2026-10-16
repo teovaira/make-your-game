@@ -361,3 +361,14 @@ test('the direction pressed last is the held direction', async () => {
 
   expect(getHeldDirection()).toBe('right');
 });
+
+test('releasing the newest direction falls back to the older one still held', async () => {
+  const { getHeldDirection } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight' }));
+
+  expect(getHeldDirection()).toBe('up');
+});
