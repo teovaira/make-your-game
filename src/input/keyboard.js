@@ -110,12 +110,13 @@ let isBound = false;
  * bound to an action that is already held, does not call it.
  *
  * A call does not say which action changed: pressing an arrow while Space is held calls it
- * with `bomb` still true. So for one-shot actions such as `bomb` and `pause`, keep the value
- * you saw last and act only when it goes from false to true. Acting on `keys.bomb` whenever
- * `onChange` runs would drop a bomb on every direction change while Space is down.
+ * with `bomb` still true. So `onChange` is not a "bomb was just pressed" signal; read
+ * `consumePress('bomb')` and `consumePress('pause')` for that, since acting on `keys.bomb`
+ * whenever `onChange` runs would drop a bomb on every direction change while Space is down.
  *
  * It also keeps running while the game is paused or over, so check the game status before
- * acting on a key.
+ * acting on a key. A press made then stays pending until `consumePress` reads it, so read
+ * it every frame and discard the result when the game is not running.
  *
  * Throws a TypeError if `onChange` is not a function or if it was already called.
  */
@@ -151,6 +152,9 @@ export function getKeysPressed() {
  * True once per fresh press of `action`, then false until the key is released and pressed again.
  * Only `bomb` and `pause` are tracked; held movement should read `getKeysPressed()`.
  * Throws a TypeError for any other action, so a typo fails loudly instead of reading as no press.
+ *
+ * A press stays pending until it is read, including one made while the game is paused or over;
+ * read it every frame and ignore the result when the game is not running, or it fires late.
  */
 export function consumePress(action) {
   // Own-property check, not a truthiness check on the lookup: 'constructor' or 'toString'
@@ -166,6 +170,9 @@ export function consumePress(action) {
 /**
  * The direction key pressed most recently among those still held, or null when none is held.
  * `moveEntity` takes a single direction, so this resolves several held arrows into one.
+ *
+ * Read it every frame rather than caching it from `onChange`: the held direction can change
+ * without any action's pressed state changing (hold W and D, then press ArrowUp).
  */
 export function getHeldDirection() {
   return heldDirection;
