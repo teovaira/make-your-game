@@ -15,35 +15,45 @@ export function createEntities(state) {
     }
   }
   for (const bomb of state.bombs) {
-    const bombs = document.createElement('div');
-    bombs.classList.add('sprite', 'sprite--bomb');
-    bombs.dataset.entityId = bomb.id;
-    playfield.append(bombs);
-  }
-  const bombs = document.querySelectorAll('.sprite--bomb');
-  for (const bomb of bombs) {
-    const bombId = bomb.dataset.entityId;
-    const bombExists = state.bombs.some((stateBomb) => stateBomb.id === bombId);
-    if (bombExists === false) {
-      bomb.remove();
+    if (!playfield.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`)) {
+      const bombElement = document.createElement('div');
+      bombElement.classList.add('sprite', 'sprite--bomb');
+      bombElement.dataset.entityId = bomb.id;
+      playfield.append(bombElement);
     }
   }
+  const existingBombs = playfield.querySelectorAll('.sprite--bomb');
+  for (const bomb of existingBombs) {
+    const bombExists = state.bombs.some((b) => b.id === bomb.dataset.entityId);
+    if (!bombExists) bomb.remove();
+  }
+
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
-      const explosionElement = document.createElement('div');
-      explosionElement.classList.add('sprite', 'sprite--explosion');
-      explosionElement.dataset.entityId = explosion.id;
-      explosionElement.dataset.cellIndex = index;
-      playfield.append(explosionElement);
+      if (
+        !playfield.querySelector(
+          `.sprite--explosion[data-entity-id='${explosion.id}'][data-cell-index='${index}']`
+        )
+      ) {
+        const explosionElement = document.createElement('div');
+        explosionElement.classList.add('sprite', 'sprite--explosion');
+        explosionElement.dataset.entityId = explosion.id;
+        explosionElement.dataset.cellIndex = index;
+        playfield.append(explosionElement);
+      }
     }
   }
-  const explosions = document.querySelectorAll('.sprite--explosion');
-  for (const explosion of explosions) {
-    const explosionId = explosion.dataset.entityId;
+
+  const existingExplosions = playfield.querySelectorAll('.sprite--explosion');
+
+  for (const explosion of existingExplosions) {
     const explosionExists = state.explosions.some(
-      (stateExplosion) => stateExplosion.id === explosionId
+      (stateExplosion) =>
+        stateExplosion.id === explosion.dataset.entityId &&
+        Number(explosion.dataset.cellIndex) < stateExplosion.cells.length
     );
-    if (explosionExists === false) {
+
+    if (!explosionExists) {
       explosion.remove();
     }
   }
