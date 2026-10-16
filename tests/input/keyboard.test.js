@@ -417,6 +417,20 @@ test('a pause press is reported once, however long the key stays held', async ()
   expect([first, second]).toEqual([true, false]);
 });
 
+test('a key repeat after the press was read does not report it again', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', repeat: true }));
+  // Another key going down recomputes every action while Space is still held, which is what
+  // would re-arm a press if arming ignored whether the action had just gone down.
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
 test('a key repeat after a dialog closes is not a new press', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
