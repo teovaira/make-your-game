@@ -442,6 +442,18 @@ test('releasing a key does not report a press', async () => {
   expect(consumePress('bomb')).toBe(false);
 });
 
+test('a tap between two reads is reported once', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  const first = consumePress('bomb');
+  const second = consumePress('bomb');
+
+  expect([first, second]).toEqual([true, false]);
+});
+
 test('a key repeat after a dialog closes is not a new press', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
