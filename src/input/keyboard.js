@@ -17,6 +17,12 @@ const keysPressed = {
 // other is still holding.
 const heldKeys = new Set();
 
+const DIRECTIONS = ['up', 'down', 'left', 'right'];
+
+// Kept as a variable updated by the key handlers, not derived in getHeldDirection, so the
+// per-frame read does not iterate the Set and allocate an iterator.
+let heldDirection = null;
+
 let onKeysChanged = () => {};
 
 function isActionHeld(action) {
@@ -30,6 +36,11 @@ function isActionHeld(action) {
 // Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
 // that is already held, from looking like a fresh press to edge-triggered consumers.
 function recomputeKeysPressed() {
+  // A Set iterates in insertion order, so the last matching key is the one pressed most recently.
+  heldDirection = null;
+  for (const key of heldKeys) {
+    if (DIRECTIONS.includes(KEY_BINDINGS[key])) heldDirection = KEY_BINDINGS[key];
+  }
   let changed = false;
   for (const action of Object.keys(keysPressed)) {
     const isHeld = isActionHeld(action);
@@ -119,4 +130,12 @@ export function bindKeyboardListeners(onChange) {
  */
 export function getKeysPressed() {
   return keysPressed;
+}
+
+/**
+ * The direction key pressed most recently among those still held, or null when none is held.
+ * `moveEntity` takes a single direction, so this resolves several held arrows into one.
+ */
+export function getHeldDirection() {
+  return heldDirection;
 }
