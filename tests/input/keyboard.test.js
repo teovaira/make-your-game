@@ -454,6 +454,13 @@ test('a tap between two reads is reported once', async () => {
   expect([first, second]).toEqual([true, false]);
 });
 
+test('no press is reported before any key is pressed', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
 test('a key repeat after a dialog closes is not a new press', async () => {
   const { consumePress } = await import('../../src/input/keyboard.js');
   bindKeyboardListeners(() => {});
