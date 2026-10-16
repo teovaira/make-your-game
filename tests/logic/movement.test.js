@@ -43,6 +43,11 @@ describe('isWalkable', () => {
     const result = isWalkable(grid, 0, 5);
     expect(result).toBe(false);
   });
+  it('returns false for an unknown cell type', () => {
+    const grid = [[{ type: 'water' }]];
+    const result = isWalkable(grid, 0, 0);
+    expect(result).toBe(false);
+  });
 });
 
 describe('moveEntity', () => {
