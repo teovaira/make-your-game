@@ -46,7 +46,11 @@ function isActionHeld(action) {
 // Runs only from the key and blur handlers, never per frame, so polling stays allocation-free.
 // Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
 // that is already held, from looking like a fresh press to edge-triggered consumers.
-function recomputeKeysPressed() {
+//
+// `isFreshPress` is false for an OS key-repeat: the key still counts as held (so movement
+// recovers after a blur), but it must not arm a one-shot press. A repeat can reach here for a
+// key the game never saw go down, such as Escape pressed inside a dialog that has since closed.
+function recomputeKeysPressed(isFreshPress = false) {
   // A Set iterates in insertion order, so the last matching key is the one pressed most recently.
   heldDirection = null;
   for (const key of heldKeys) {
@@ -56,7 +60,7 @@ function recomputeKeysPressed() {
   for (const action of Object.keys(keysPressed)) {
     const isHeld = isActionHeld(action);
     if (keysPressed[action] !== isHeld) {
-      if (isHeld) pendingPresses[action] = true;
+      if (isHeld && isFreshPress) pendingPresses[action] = true;
       keysPressed[action] = isHeld;
       changed = true;
     }
@@ -80,7 +84,7 @@ function handleKeyDown(event) {
   if (!KEY_BINDINGS[key]) return;
   if (SCROLLING_KEYS.has(key)) event.preventDefault();
   heldKeys.add(key);
-  recomputeKeysPressed();
+  recomputeKeysPressed(!event.repeat);
 }
 
 function handleKeyUp(event) {
