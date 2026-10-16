@@ -383,3 +383,15 @@ test('a bomb press is reported once, however long the key stays held', async () 
 
   expect([first, second]).toEqual([true, false]);
 });
+
+test('a bomb press after a release is reported again', async () => {
+  const { consumePress } = await import('../../src/input/keyboard.js');
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+
+  expect(consumePress('bomb')).toBe(true);
+});
