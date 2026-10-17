@@ -159,6 +159,22 @@ describe('stepGame', () => {
     expect(player.alive).toBe(false);
   });
 
+  // moveEntity is mocked, so the enemy stays exactly where the test puts it.
+  it('kills a player touching a live enemy', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    const [enemy] = state.enemies;
+    enemy.row = player.row;
+    enemy.col = player.col;
+    enemy.x = player.x;
+    enemy.y = player.y;
+
+    stepGame(state, 16, noInput);
+
+    expect(player.alive).toBe(false);
+  });
+
   // updateEnemies picks the heading itself, so only the fact that it drove the enemy through
   // moveEntity is asserted, not which way it went.
   it('moves the enemies', () => {
