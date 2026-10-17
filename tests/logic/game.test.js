@@ -315,6 +315,33 @@ describe('stepGame', () => {
     expect(state.status).toBe('gameover');
   });
 
+  // Both hitboxes overlap but only the enemy's tile is in the flame, so the player can only
+  // survive if the flame removes the enemy before the contact check looks at it.
+  it('lets a flame kill an enemy before that enemy can touch the player', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    const [enemy] = state.enemies;
+    enemy.row = 1;
+    enemy.col = 1;
+    enemy.x = 40;
+    enemy.y = 40;
+    player.row = 1;
+    player.col = 2;
+    player.x = 60;
+    player.y = 40;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: 1, col: 1 }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(enemy.alive).toBe(false);
+    expect(loseLife).not.toHaveBeenCalled();
+  });
+
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
     vi.mocked(checkLoseCondition).mockReturnValue(true);
