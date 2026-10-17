@@ -103,6 +103,19 @@ describe('stepGame', () => {
     expect(state.bombs).toHaveLength(0);
   });
 
+  // main.js may still call stepGame on the frame it reads a pause press or after the game has
+  // ended; without a guard, the clock would keep running and a later loss could overwrite a win.
+  it('leaves a game that is not running untouched', () => {
+    vi.mocked(checkLoseCondition).mockReturnValue(true);
+    const state = initGameState();
+    state.status = 'paused';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('paused');
+    expect(tickTimer).not.toHaveBeenCalled();
+  });
+
   it('moves the player in the held direction', () => {
     const state = initGameState();
     state.status = 'running';
