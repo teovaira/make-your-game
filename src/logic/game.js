@@ -24,11 +24,12 @@ export function stepGame(state, dt, input) {
     }
   }
   updateEnemies(state, dt);
+  const wasAlive = state.player.alive;
   for (let i = 0; i < state.explosions.length; i++) {
     resolveExplosionCollisions(state, state.explosions[i]);
   }
   resolveEnemyContact(state);
-  if (!state.player.alive) {
+  if (wasAlive && !state.player.alive) {
     loseLife(state);
   }
 }
