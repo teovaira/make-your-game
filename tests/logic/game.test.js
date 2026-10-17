@@ -276,11 +276,6 @@ describe('stepGame', () => {
 
     stepGame(state, 16, noInput);
 
-    expect(moveEntity).toHaveBeenCalledWith(
-      state.enemies[0],
-      expect.any(Number),
-      expect.any(String),
-      state.grid
-    );
+    expect(moveEntity).toHaveBeenCalledWith(state.enemies[0], 16, expect.any(String), state.grid);
   });
 });
