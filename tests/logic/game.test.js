@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
 import { moveEntity } from '../../src/logic/movement.js';
-import { BOMB_FUSE_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
+import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
 // from Vasiliki's modules. Those are still empty stubs on this branch, so they are replaced here
@@ -142,6 +142,21 @@ describe('stepGame', () => {
     stepGame(state, 16, noInput);
 
     expect(player.maxBombs).toBe(maxBombsBefore);
+  });
+
+  it('kills a player standing in a live flame', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: player.row, col: player.col }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(player.alive).toBe(false);
   });
 
   // updateEnemies picks the heading itself, so only the fact that it drove the enemy through
