@@ -257,6 +257,20 @@ describe('stepGame', () => {
     expect(state.status).toBe('win');
   });
 
+  // checkWinCondition only looks at enemies and the player's tile, so a player who dies on the
+  // exit with the last enemy gone, or whose clock runs out on the frame they arrive, would
+  // otherwise count as a win.
+  it('loses when the win and lose conditions are met in the same frame', () => {
+    vi.mocked(checkWinCondition).mockReturnValue(true);
+    vi.mocked(checkLoseCondition).mockReturnValue(true);
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('gameover');
+  });
+
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
     vi.mocked(checkLoseCondition).mockReturnValue(true);
