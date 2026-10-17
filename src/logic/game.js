@@ -1,4 +1,5 @@
 import { placeBomb, tickBombs } from './bombs.js';
+import { resolveExplosionCollisions } from './collision.js';
 import { updateEnemies } from './enemies.js';
 import { moveEntity } from './movement.js';
 import { applyPowerUp, collectPowerUpAt } from './powerups.js';
@@ -22,4 +23,7 @@ export function stepGame(state, dt, input) {
     }
   }
   updateEnemies(state, dt);
+  for (let i = 0; i < state.explosions.length; i++) {
+    resolveExplosionCollisions(state, state.explosions[i]);
+  }
 }
