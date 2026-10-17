@@ -249,9 +249,9 @@ describe('stepGame', () => {
     const state = initGameState();
     state.status = 'running';
 
-    stepGame(state, 16, noInput);
+    stepGame(state, 57, noInput);
 
-    expect(tickTimer).toHaveBeenCalledWith(state, 16);
+    expect(tickTimer).toHaveBeenCalledWith(state, 57);
   });
 
   // No death in this frame, so this is the timer path: checkLoseCondition also covers time
