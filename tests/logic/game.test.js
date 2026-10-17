@@ -133,17 +133,24 @@ describe('stepGame', () => {
     expect(moveEntity).toHaveBeenCalledWith(state.player, 16, 'up', state.grid);
   });
 
-  // moveEntity is mocked, so the player stays on the tile the test puts them on.
+  // moveEntity is mocked, so the player stays on the tile the test puts them on. That tile is
+  // off the diagonal and its mirror holds a decoy, so swapped row and col would collect the wrong
+  // power-up instead of the right one.
   it('applies the power-up on the player tile', () => {
     const state = initGameState();
     state.status = 'running';
     const { player } = state;
-    state.powerUps.push({ id: 'power-up-1', row: player.row, col: player.col, type: 'bombUp' });
+    player.row = 3;
+    player.col = 1;
+    state.powerUps.push({ id: 'power-up-1', row: 3, col: 1, type: 'bombUp' });
+    state.powerUps.push({ id: 'power-up-2', row: 1, col: 3, type: 'fireUp' });
     const maxBombsBefore = player.maxBombs;
+    const blastRadiusBefore = player.blastRadius;
 
     stepGame(state, 16, noInput);
 
     expect(player.maxBombs).toBe(maxBombsBefore + 1);
+    expect(player.blastRadius).toBe(blastRadiusBefore);
   });
 
   it('kills a player standing in a live flame', () => {
