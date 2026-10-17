@@ -1,4 +1,5 @@
 import { placeBomb, tickBombs } from './bombs.js';
+import { updateEnemies } from './enemies.js';
 import { moveEntity } from './movement.js';
 import { applyPowerUp, collectPowerUpAt } from './powerups.js';
 import { tickSpawnProtection } from './respawn.js';
@@ -20,4 +21,5 @@ export function stepGame(state, dt, input) {
       applyPowerUp(state, powerUp);
     }
   }
+  updateEnemies(state, dt);
 }
