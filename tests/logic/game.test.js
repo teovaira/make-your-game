@@ -179,6 +179,27 @@ describe('stepGame', () => {
     expect(loseLife).toHaveBeenCalledWith(state);
   });
 
+  // The real checkLoseCondition reads the life count loseLife just reduced. Here it only turns
+  // true once loseLife has been called, so taking the life after the check would revive a player
+  // who has just lost their last one.
+  it('takes the life before deciding whether the player respawns', () => {
+    vi.mocked(checkLoseCondition).mockImplementation(
+      () => vi.mocked(loseLife).mock.calls.length > 0
+    );
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: player.row, col: player.col }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(player.alive).toBe(false);
+  });
+
   // The protection window is the visible proof of a respawn: a player who never died has 0, and
   // tickSpawnProtection already ran earlier in the frame, so a full window can only be fresh.
   it('respawns the player after a death that leaves lives', () => {
