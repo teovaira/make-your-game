@@ -15,9 +15,9 @@ export function stepGame(state, dt, input) {
   }
   if (state.player.alive) {
     moveEntity(state.player, dt, input.direction, state.grid);
-  }
-  const powerUp = collectPowerUpAt(state, state.player.row, state.player.col);
-  if (powerUp) {
-    applyPowerUp(state, powerUp);
+    const powerUp = collectPowerUpAt(state, state.player.row, state.player.col);
+    if (powerUp) {
+      applyPowerUp(state, powerUp);
+    }
   }
 }
