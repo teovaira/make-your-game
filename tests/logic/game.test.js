@@ -1,6 +1,7 @@
-import { describe, it, expect, vi } from 'vitest';
+import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
+import { moveEntity } from '../../src/logic/movement.js';
 import { BOMB_FUSE_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
@@ -22,6 +23,11 @@ vi.mock('../../src/logic/movement.js', () => ({
 const noInput = { direction: null, bombPressed: false };
 
 describe('stepGame', () => {
+  // Call history would otherwise leak from one test into the next.
+  beforeEach(() => {
+    vi.mocked(moveEntity).mockClear();
+  });
+
   it('counts spawn protection down by dt', () => {
     const state = initGameState();
     state.status = 'running';
@@ -82,5 +88,14 @@ describe('stepGame', () => {
     stepGame(state, 16, { direction: null, bombPressed: true });
 
     expect(state.bombs).toHaveLength(0);
+  });
+
+  it('moves the player in the held direction', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, { direction: 'right', bombPressed: false });
+
+    expect(moveEntity).toHaveBeenCalledWith(state.player, 16, 'right', state.grid);
   });
 });
