@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
-import { SPAWN_PROTECTION_MS } from '../../src/constants.js';
+import { BOMB_FUSE_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
 // from Vasiliki's modules. Those are still empty stubs on this branch, so they are replaced here
@@ -30,5 +30,23 @@ describe('stepGame', () => {
     stepGame(state, 100, noInput);
 
     expect(state.player.spawnProtectionMs).toBe(SPAWN_PROTECTION_MS - 100);
+  });
+
+  it('counts bomb fuses down by dt', () => {
+    const state = initGameState();
+    state.status = 'running';
+    // Off the spawn tile and its neighbours, so nothing else in the frame touches it.
+    state.bombs.push({
+      id: 'bomb-1',
+      row: 5,
+      col: 5,
+      fuseMs: BOMB_FUSE_MS,
+      radius: 1,
+      ownerId: 'player',
+    });
+
+    stepGame(state, 100, noInput);
+
+    expect(state.bombs[0].fuseMs).toBe(BOMB_FUSE_MS - 100);
   });
 });
