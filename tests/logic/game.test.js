@@ -128,9 +128,9 @@ describe('stepGame', () => {
     const state = initGameState();
     state.status = 'running';
 
-    stepGame(state, 16, { direction: 'up', bombPressed: false });
+    stepGame(state, 33, { direction: 'up', bombPressed: false });
 
-    expect(moveEntity).toHaveBeenCalledWith(state.player, 16, 'up', state.grid);
+    expect(moveEntity).toHaveBeenCalledWith(state.player, 33, 'up', state.grid);
   });
 
   // moveEntity is mocked, so the player stays on the tile the test puts them on. That tile is
