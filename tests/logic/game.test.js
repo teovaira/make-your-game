@@ -82,6 +82,17 @@ describe('stepGame', () => {
 
   // keyboard.js keeps a press pending until it is read, so a press made while paused or after
   // game over can still be waiting when the next frame runs.
+  // Bombs tick before a new one is placed, so the fuse starts counting next frame; the other way
+  // round, every bomb would lose its first frame's dt the moment it was dropped.
+  it('gives a bomb placed this frame its full fuse', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 100, { direction: null, bombPressed: true });
+
+    expect(state.bombs[0].fuseMs).toBe(BOMB_FUSE_MS);
+  });
+
   it('ignores a bomb press when the game is not running', () => {
     const state = initGameState();
     state.status = 'paused';
