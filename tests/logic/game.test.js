@@ -198,6 +198,15 @@ describe('stepGame', () => {
     expect(state.status).toBe('gameover');
   });
 
+  it('keeps the game running when neither end condition is met', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('running');
+  });
+
   it('wins the game when the win condition is met', () => {
     vi.mocked(checkWinCondition).mockReturnValue(true);
     const state = initGameState();
