@@ -16,23 +16,20 @@ export function stepGame(state, dt, input) {
   }
   tickSpawnProtection(state, dt);
   tickBombs(state, dt);
-  if (input.bombPressed && state.player.alive && state.status === 'running') {
+  if (input.bombPressed) {
     placeBomb(state, 'player');
   }
-  if (state.player.alive) {
-    moveEntity(state.player, dt, input.direction, state.grid);
-    const powerUp = collectPowerUpAt(state, state.player.row, state.player.col);
-    if (powerUp) {
-      applyPowerUp(state, powerUp);
-    }
+  moveEntity(state.player, dt, input.direction, state.grid);
+  const powerUp = collectPowerUpAt(state, state.player.row, state.player.col);
+  if (powerUp) {
+    applyPowerUp(state, powerUp);
   }
   updateEnemies(state, dt);
-  const wasAlive = state.player.alive;
   for (let i = 0; i < state.explosions.length; i++) {
     resolveExplosionCollisions(state, state.explosions[i]);
   }
   resolveEnemyContact(state);
-  if (wasAlive && !state.player.alive) {
+  if (!state.player.alive) {
     loseLife(state);
     if (!checkLoseCondition(state)) {
       respawnPlayer(state);
