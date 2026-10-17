@@ -12,5 +12,7 @@ export function stepGame(state, dt, input) {
   if (input.bombPressed && state.player.alive && state.status === 'running') {
     placeBomb(state, 'player');
   }
-  moveEntity(state.player, dt, input.direction, state.grid);
+  if (state.player.alive) {
+    moveEntity(state.player, dt, input.direction, state.grid);
+  }
 }
