@@ -1,5 +1,6 @@
 import { placeBomb, tickBombs } from './bombs.js';
 import { moveEntity } from './movement.js';
+import { applyPowerUp, collectPowerUpAt } from './powerups.js';
 import { tickSpawnProtection } from './respawn.js';
 
 // One frame of game logic as a single pure call, so the order of the steps is fixed and testable
@@ -14,5 +15,9 @@ export function stepGame(state, dt, input) {
   }
   if (state.player.alive) {
     moveEntity(state.player, dt, input.direction, state.grid);
+  }
+  const powerUp = collectPowerUpAt(state, state.player.row, state.player.col);
+  if (powerUp) {
+    applyPowerUp(state, powerUp);
   }
 }
