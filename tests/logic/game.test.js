@@ -2,6 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
 import { moveEntity } from '../../src/logic/movement.js';
+import { loseLife } from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
@@ -26,6 +27,7 @@ describe('stepGame', () => {
   // Call history would otherwise leak from one test into the next.
   beforeEach(() => {
     vi.mocked(moveEntity).mockClear();
+    vi.mocked(loseLife).mockClear();
   });
 
   it('counts spawn protection down by dt', () => {
@@ -157,6 +159,22 @@ describe('stepGame', () => {
     stepGame(state, 16, noInput);
 
     expect(player.alive).toBe(false);
+  });
+
+  it('takes a life when the player dies', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: player.row, col: player.col }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(loseLife).toHaveBeenCalledTimes(1);
+    expect(loseLife).toHaveBeenCalledWith(state);
   });
 
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
