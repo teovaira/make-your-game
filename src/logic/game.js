@@ -38,8 +38,7 @@ export function stepGame(state, dt, input) {
   tickTimer(state, dt);
   if (checkLoseCondition(state)) {
     state.status = 'gameover';
-  }
-  if (checkWinCondition(state)) {
+  } else if (checkWinCondition(state)) {
     state.status = 'win';
   }
 }
