@@ -4,6 +4,7 @@ import { updateEnemies } from './enemies.js';
 import { moveEntity } from './movement.js';
 import { applyPowerUp, collectPowerUpAt } from './powerups.js';
 import { tickSpawnProtection } from './respawn.js';
+import { loseLife } from './score.js';
 
 // One frame of game logic as a single pure call, so the order of the steps is fixed and testable
 // in one place instead of living inside main.js. Spawn protection ticks first so the collision
@@ -27,4 +28,7 @@ export function stepGame(state, dt, input) {
     resolveExplosionCollisions(state, state.explosions[i]);
   }
   resolveEnemyContact(state);
+  if (!state.player.alive) {
+    loseLife(state);
+  }
 }
