@@ -49,4 +49,15 @@ describe('stepGame', () => {
 
     expect(state.bombs[0].fuseMs).toBe(BOMB_FUSE_MS - 100);
   });
+
+  it('places a bomb on the player tile when a bomb press arrives', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, { direction: null, bombPressed: true });
+
+    expect(state.bombs).toHaveLength(1);
+    expect(state.bombs[0].row).toBe(state.player.row);
+    expect(state.bombs[0].col).toBe(state.player.col);
+  });
 });
