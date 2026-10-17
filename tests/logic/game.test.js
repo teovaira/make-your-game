@@ -93,6 +93,15 @@ describe('stepGame', () => {
     expect(state.bombs[0].fuseMs).toBe(BOMB_FUSE_MS);
   });
 
+  it('places no bomb when no bomb press arrives', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.bombs).toHaveLength(0);
+  });
+
   it('ignores a bomb press when the game is not running', () => {
     const state = initGameState();
     state.status = 'paused';
