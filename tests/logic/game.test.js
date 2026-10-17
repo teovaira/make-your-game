@@ -365,8 +365,8 @@ describe('stepGame', () => {
     const state = initGameState();
     state.status = 'running';
 
-    stepGame(state, 16, noInput);
+    stepGame(state, 41, noInput);
 
-    expect(moveEntity).toHaveBeenCalledWith(state.enemies[0], 16, expect.any(String), state.grid);
+    expect(moveEntity).toHaveBeenCalledWith(state.enemies[0], 41, expect.any(String), state.grid);
   });
 });
