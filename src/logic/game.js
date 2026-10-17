@@ -1,8 +1,11 @@
+import { tickBombs } from './bombs.js';
 import { tickSpawnProtection } from './respawn.js';
 
 // One frame of game logic as a single pure call, so the order of the steps is fixed and testable
 // in one place instead of living inside main.js. Spawn protection ticks first so the collision
-// checks later in the frame see this frame's remaining protection, not last frame's.
+// checks later in the frame see this frame's remaining protection, not last frame's. Bombs tick
+// before any new one is placed, so a bomb dropped this frame starts its fuse next frame.
 export function stepGame(state, dt) {
   tickSpawnProtection(state, dt);
+  tickBombs(state, dt);
 }
