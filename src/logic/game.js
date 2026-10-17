@@ -1,4 +1,5 @@
 import { placeBomb, tickBombs } from './bombs.js';
+import { moveEntity } from './movement.js';
 import { tickSpawnProtection } from './respawn.js';
 
 // One frame of game logic as a single pure call, so the order of the steps is fixed and testable
@@ -11,4 +12,5 @@ export function stepGame(state, dt, input) {
   if (input.bombPressed && state.player.alive && state.status === 'running') {
     placeBomb(state, 'player');
   }
+  moveEntity(state.player, dt, input.direction, state.grid);
 }
