@@ -60,4 +60,16 @@ describe('stepGame', () => {
     expect(state.bombs[0].row).toBe(state.player.row);
     expect(state.bombs[0].col).toBe(state.player.col);
   });
+
+  // collision.js leaves alive false on every frame the player stays in a flame, so a press in
+  // that window would otherwise drop a bomb for a player who is waiting to respawn.
+  it('ignores a bomb press while the player is dead', () => {
+    const state = initGameState();
+    state.status = 'running';
+    state.player.alive = false;
+
+    stepGame(state, 16, { direction: null, bombPressed: true });
+
+    expect(state.bombs).toHaveLength(0);
+  });
 });
