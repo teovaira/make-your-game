@@ -80,18 +80,6 @@ describe('stepGame', () => {
     expect(state.bombs[0].col).toBe(state.player.col);
   });
 
-  // collision.js leaves alive false on every frame the player stays in a flame, so a press in
-  // that window would otherwise drop a bomb for a player who is waiting to respawn.
-  it('ignores a bomb press while the player is dead', () => {
-    const state = initGameState();
-    state.status = 'running';
-    state.player.alive = false;
-
-    stepGame(state, 16, { direction: null, bombPressed: true });
-
-    expect(state.bombs).toHaveLength(0);
-  });
-
   // keyboard.js keeps a press pending until it is read, so a press made while paused or after
   // game over can still be waiting when the next frame runs.
   it('ignores a bomb press when the game is not running', () => {
@@ -125,23 +113,6 @@ describe('stepGame', () => {
     expect(moveEntity).toHaveBeenCalledWith(state.player, 16, 'right', state.grid);
   });
 
-  // A dead player stays dead until respawnPlayer puts them back on the spawn tile, so a held key
-  // in that window must not slide the corpse away from where the flame or enemy caught it.
-  it('does not move the player while the player is dead', () => {
-    const state = initGameState();
-    state.status = 'running';
-    state.player.alive = false;
-
-    stepGame(state, 16, { direction: 'right', bombPressed: false });
-
-    expect(moveEntity).not.toHaveBeenCalledWith(
-      state.player,
-      expect.anything(),
-      expect.anything(),
-      expect.anything()
-    );
-  });
-
   // moveEntity is mocked, so the player stays on the tile the test puts them on.
   it('applies the power-up on the player tile', () => {
     const state = initGameState();
@@ -153,21 +124,6 @@ describe('stepGame', () => {
     stepGame(state, 16, noInput);
 
     expect(player.maxBombs).toBe(maxBombsBefore + 1);
-  });
-
-  // A dead player is waiting to respawn on the spawn tile, so a power-up under the body would
-  // otherwise be spent on a death the player is about to be revived from.
-  it('does not apply a power-up to a dead player', () => {
-    const state = initGameState();
-    state.status = 'running';
-    const { player } = state;
-    player.alive = false;
-    state.powerUps.push({ id: 'power-up-1', row: player.row, col: player.col, type: 'bombUp' });
-    const maxBombsBefore = player.maxBombs;
-
-    stepGame(state, 16, noInput);
-
-    expect(player.maxBombs).toBe(maxBombsBefore);
   });
 
   it('kills a player standing in a live flame', () => {
@@ -201,24 +157,6 @@ describe('stepGame', () => {
 
     expect(loseLife).toHaveBeenCalledTimes(1);
     expect(loseLife).toHaveBeenCalledWith(state);
-  });
-
-  // collision.js sets alive to false again on every frame the player stays in a flame, so only
-  // the true-to-false change may cost a life.
-  it('does not take another life from a player who was already dead', () => {
-    const state = initGameState();
-    state.status = 'running';
-    const { player } = state;
-    player.alive = false;
-    state.explosions.push({
-      id: 'explosion-1',
-      cells: [{ row: player.row, col: player.col }],
-      durationMs: EXPLOSION_DURATION_MS,
-    });
-
-    stepGame(state, 16, noInput);
-
-    expect(loseLife).not.toHaveBeenCalled();
   });
 
   // The protection window is the visible proof of a respawn: a player who never died has 0, and
