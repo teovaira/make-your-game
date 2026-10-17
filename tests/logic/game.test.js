@@ -195,6 +195,24 @@ describe('stepGame', () => {
     expect(loseLife).not.toHaveBeenCalled();
   });
 
+  // The protection window is the visible proof of a respawn: a player who never died has 0, and
+  // tickSpawnProtection already ran earlier in the frame, so a full window can only be fresh.
+  it('respawns the player after a death that leaves lives', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: player.row, col: player.col }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(player.alive).toBe(true);
+    expect(player.spawnProtectionMs).toBe(SPAWN_PROTECTION_MS);
+  });
+
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
     const state = initGameState();
