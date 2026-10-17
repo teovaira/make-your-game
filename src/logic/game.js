@@ -11,6 +11,9 @@ import { checkLoseCondition, checkWinCondition, loseLife, tickTimer } from './sc
 // checks later in the frame see this frame's remaining protection, not last frame's. Bombs tick
 // before any new one is placed, so a bomb dropped this frame starts its fuse next frame.
 export function stepGame(state, dt, input) {
+  if (state.status !== 'running') {
+    return;
+  }
   tickSpawnProtection(state, dt);
   tickBombs(state, dt);
   if (input.bombPressed && state.player.alive && state.status === 'running') {
