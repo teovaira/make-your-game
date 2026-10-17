@@ -98,4 +98,21 @@ describe('stepGame', () => {
 
     expect(moveEntity).toHaveBeenCalledWith(state.player, 16, 'right', state.grid);
   });
+
+  // A dead player stays dead until respawnPlayer puts them back on the spawn tile, so a held key
+  // in that window must not slide the corpse away from where the flame or enemy caught it.
+  it('does not move the player while the player is dead', () => {
+    const state = initGameState();
+    state.status = 'running';
+    state.player.alive = false;
+
+    stepGame(state, 16, { direction: 'right', bombPressed: false });
+
+    expect(moveEntity).not.toHaveBeenCalledWith(
+      state.player,
+      expect.anything(),
+      expect.anything(),
+      expect.anything()
+    );
+  });
 });
