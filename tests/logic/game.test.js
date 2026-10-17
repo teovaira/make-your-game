@@ -177,6 +177,24 @@ describe('stepGame', () => {
     expect(loseLife).toHaveBeenCalledWith(state);
   });
 
+  // collision.js sets alive to false again on every frame the player stays in a flame, so only
+  // the true-to-false change may cost a life.
+  it('does not take another life from a player who was already dead', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    player.alive = false;
+    state.explosions.push({
+      id: 'explosion-1',
+      cells: [{ row: player.row, col: player.col }],
+      durationMs: EXPLOSION_DURATION_MS,
+    });
+
+    stepGame(state, 16, noInput);
+
+    expect(loseLife).not.toHaveBeenCalled();
+  });
+
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
     const state = initGameState();
