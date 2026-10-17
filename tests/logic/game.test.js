@@ -2,7 +2,12 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
 import { moveEntity } from '../../src/logic/movement.js';
-import { checkLoseCondition, loseLife, tickTimer } from '../../src/logic/score.js';
+import {
+  checkLoseCondition,
+  checkWinCondition,
+  loseLife,
+  tickTimer,
+} from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
@@ -32,6 +37,8 @@ describe('stepGame', () => {
     // mockReset first, so a value set by one test can't carry into the next.
     vi.mocked(checkLoseCondition).mockReset();
     vi.mocked(checkLoseCondition).mockReturnValue(false);
+    vi.mocked(checkWinCondition).mockReset();
+    vi.mocked(checkWinCondition).mockReturnValue(false);
   });
 
   it('counts spawn protection down by dt', () => {
@@ -238,6 +245,16 @@ describe('stepGame', () => {
     stepGame(state, 16, noInput);
 
     expect(state.status).toBe('gameover');
+  });
+
+  it('wins the game when the win condition is met', () => {
+    vi.mocked(checkWinCondition).mockReturnValue(true);
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('win');
   });
 
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
