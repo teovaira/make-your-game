@@ -248,6 +248,22 @@ describe('stepGame', () => {
     expect(state.status).toBe('running');
   });
 
+  // The real checkLoseCondition reads the time tickTimer just reduced. Here it only turns true
+  // once tickTimer has been called, so a player who reaches the exit on the frame the clock runs
+  // out would win if the timer ticked after the end check.
+  it('ticks the timer before checking the end conditions', () => {
+    vi.mocked(checkLoseCondition).mockImplementation(
+      () => vi.mocked(tickTimer).mock.calls.length > 0
+    );
+    vi.mocked(checkWinCondition).mockReturnValue(true);
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('gameover');
+  });
+
   it('wins the game when the win condition is met', () => {
     vi.mocked(checkWinCondition).mockReturnValue(true);
     const state = initGameState();
