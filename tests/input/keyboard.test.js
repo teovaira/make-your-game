@@ -6,12 +6,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 // without its own copy doing anything.
 let bindKeyboardListeners;
 let getKeysPressed;
+let getHeldDirection;
+let consumePress;
 let addEventListenerSpy;
 
 beforeEach(async () => {
   vi.resetModules();
   addEventListenerSpy = vi.spyOn(window, 'addEventListener');
-  ({ bindKeyboardListeners, getKeysPressed } = await import('../../src/input/keyboard.js'));
+  ({ bindKeyboardListeners, getKeysPressed, getHeldDirection, consumePress } =
+    await import('../../src/input/keyboard.js'));
 });
 
 afterEach(() => {
@@ -350,4 +353,133 @@ test('a movement key works by its physical position, whatever character the layo
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ς', code: 'KeyW' }));
 
   expect(getKeysPressed().up).toBe(true);
+});
+
+test('the direction pressed last is the held direction', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+
+  expect(getHeldDirection()).toBe('right');
+});
+
+test('releasing the newest direction falls back to the older one still held', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight' }));
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight' }));
+
+  expect(getHeldDirection()).toBe('up');
+});
+
+test('a bomb press is reported once, however long the key stays held', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+
+  const first = consumePress('bomb');
+  const second = consumePress('bomb');
+
+  expect([first, second]).toEqual([true, false]);
+});
+
+test('a bomb press after a release is reported again', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+
+  expect(consumePress('bomb')).toBe(true);
+});
+
+test('down and left count as held directions', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowDown' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowLeft' }));
+  const withBothHeld = getHeldDirection();
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowLeft' }));
+
+  expect([withBothHeld, getHeldDirection()]).toEqual(['left', 'down']);
+});
+
+test('no direction is held once every direction key is released', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowUp' }));
+
+  expect(getHeldDirection()).toBeNull();
+});
+
+test('a pause press is reported once, however long the key stays held', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape' }));
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', repeat: true }));
+
+  const first = consumePress('pause');
+  const second = consumePress('pause');
+
+  expect([first, second]).toEqual([true, false]);
+});
+
+test('a key repeat after the press was read does not report it again', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', repeat: true }));
+  // Another key going down recomputes every action while Space is still held, which is what
+  // would re-arm a press if arming ignored whether the action had just gone down.
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
+test('releasing a key does not report a press', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  consumePress('bomb');
+
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
+test('a tap between two reads is reported once', () => {
+  bindKeyboardListeners(() => {});
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+  window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+
+  const first = consumePress('bomb');
+  const second = consumePress('bomb');
+
+  expect([first, second]).toEqual([true, false]);
+});
+
+test('no press is reported before any key is pressed', () => {
+  bindKeyboardListeners(() => {});
+
+  expect(consumePress('bomb')).toBe(false);
+});
+
+test('asking for a press of an unknown action throws', () => {
+  bindKeyboardListeners(() => {});
+
+  expect(() => consumePress('Bomb')).toThrow(TypeError);
+});
+
+test('a key repeat after a dialog closes is not a new press', () => {
+  bindKeyboardListeners(() => {});
+  const button = appendOpenDialogWithButton();
+  // Escape pressed inside the dialog closes it and is ignored by the game, so it never
+  // enters the held set; the key is still down when the dialog goes away.
+  button.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true }));
+  button.closest('dialog').removeAttribute('open');
+
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', repeat: true }));
+
+  expect(consumePress('pause')).toBe(false);
 });

@@ -17,6 +17,20 @@ const keysPressed = {
 // other is still holding.
 const heldKeys = new Set();
 
+// Set on a not-held to held change and cleared when read, so a one-shot action fires once per
+// press however many frames the key stays down, and a tap between two frames is not lost.
+// Only the one-shot actions: movement is held state, read through getKeysPressed().
+const pendingPresses = {
+  bomb: false,
+  pause: false,
+};
+
+const DIRECTIONS = ['up', 'down', 'left', 'right'];
+
+// Kept as a variable updated by the key handlers, not derived in getHeldDirection, so the
+// per-frame read does not iterate the Set and allocate an iterator.
+let heldDirection = null;
+
 let onKeysChanged = () => {};
 
 function isActionHeld(action) {
@@ -29,11 +43,23 @@ function isActionHeld(action) {
 // Runs only from the key and blur handlers, never per frame, so polling stays allocation-free.
 // Notifying only on a real change keeps OS key-repeat, and a second key bound to an action
 // that is already held, from looking like a fresh press to edge-triggered consumers.
-function recomputeKeysPressed() {
+//
+// `isFreshPress` is false for an OS key-repeat: the key still counts as held (so movement
+// recovers after a blur), but it must not arm a one-shot press. A repeat can reach here for a
+// key the game never saw go down, such as Escape pressed inside a dialog that has since closed.
+function recomputeKeysPressed(isFreshPress = false) {
+  // A Set iterates in insertion order, so the last matching key is the one pressed most recently.
+  heldDirection = null;
+  for (const key of heldKeys) {
+    if (DIRECTIONS.includes(KEY_BINDINGS[key])) heldDirection = KEY_BINDINGS[key];
+  }
   let changed = false;
   for (const action of Object.keys(keysPressed)) {
     const isHeld = isActionHeld(action);
     if (keysPressed[action] !== isHeld) {
+      if (isHeld && isFreshPress && Object.hasOwn(pendingPresses, action)) {
+        pendingPresses[action] = true;
+      }
       keysPressed[action] = isHeld;
       changed = true;
     }
@@ -57,7 +83,7 @@ function handleKeyDown(event) {
   if (!KEY_BINDINGS[key]) return;
   if (SCROLLING_KEYS.has(key)) event.preventDefault();
   heldKeys.add(key);
-  recomputeKeysPressed();
+  recomputeKeysPressed(!event.repeat);
 }
 
 function handleKeyUp(event) {
@@ -84,12 +110,13 @@ let isBound = false;
  * bound to an action that is already held, does not call it.
  *
  * A call does not say which action changed: pressing an arrow while Space is held calls it
- * with `bomb` still true. So for one-shot actions such as `bomb` and `pause`, keep the value
- * you saw last and act only when it goes from false to true. Acting on `keys.bomb` whenever
- * `onChange` runs would drop a bomb on every direction change while Space is down.
+ * with `bomb` still true. So `onChange` is not a "bomb was just pressed" signal; read
+ * `consumePress('bomb')` and `consumePress('pause')` for that, since acting on `keys.bomb`
+ * whenever `onChange` runs would drop a bomb on every direction change while Space is down.
  *
  * It also keeps running while the game is paused or over, so check the game status before
- * acting on a key.
+ * acting on a key. A press made then stays pending until `consumePress` reads it, so read
+ * it every frame and discard the result when the game is not running.
  *
  * Throws a TypeError if `onChange` is not a function or if it was already called.
  */
@@ -119,4 +146,34 @@ export function bindKeyboardListeners(onChange) {
  */
 export function getKeysPressed() {
   return keysPressed;
+}
+
+/**
+ * True once per fresh press of `action`, then false until the key is released and pressed again.
+ * Only `bomb` and `pause` are tracked; held movement should read `getKeysPressed()`.
+ * Throws a TypeError for any other action, so a typo fails loudly instead of reading as no press.
+ *
+ * A press stays pending until it is read, including one made while the game is paused or over;
+ * read it every frame and ignore the result when the game is not running, or it fires late.
+ */
+export function consumePress(action) {
+  // Own-property check, not a truthiness check on the lookup: 'constructor' or 'toString'
+  // would otherwise read a truthy inherited function and report a press that never happened.
+  if (!Object.hasOwn(pendingPresses, action)) {
+    throw new TypeError(`consumePress does not track the action: ${action}`);
+  }
+  const wasPressed = pendingPresses[action];
+  pendingPresses[action] = false;
+  return wasPressed;
+}
+
+/**
+ * The direction key pressed most recently among those still held, or null when none is held.
+ * `moveEntity` takes a single direction, so this resolves several held arrows into one.
+ *
+ * Read it every frame rather than caching it from `onChange`: the held direction can change
+ * without any action's pressed state changing (hold W and D, then press ArrowUp).
+ */
+export function getHeldDirection() {
+  return heldDirection;
 }
