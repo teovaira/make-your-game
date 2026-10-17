@@ -72,4 +72,15 @@ describe('stepGame', () => {
 
     expect(state.bombs).toHaveLength(0);
   });
+
+  // keyboard.js keeps a press pending until it is read, so a press made while paused or after
+  // game over can still be waiting when the next frame runs.
+  it('ignores a bomb press when the game is not running', () => {
+    const state = initGameState();
+    state.status = 'paused';
+
+    stepGame(state, 16, { direction: null, bombPressed: true });
+
+    expect(state.bombs).toHaveLength(0);
+  });
 });
