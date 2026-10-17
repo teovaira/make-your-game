@@ -4,7 +4,7 @@ import { updateEnemies } from './enemies.js';
 import { moveEntity } from './movement.js';
 import { applyPowerUp, collectPowerUpAt } from './powerups.js';
 import { respawnPlayer, tickSpawnProtection } from './respawn.js';
-import { checkLoseCondition, loseLife, tickTimer } from './score.js';
+import { checkLoseCondition, checkWinCondition, loseLife, tickTimer } from './score.js';
 
 // One frame of game logic as a single pure call, so the order of the steps is fixed and testable
 // in one place instead of living inside main.js. Spawn protection ticks first so the collision
@@ -38,5 +38,8 @@ export function stepGame(state, dt, input) {
   tickTimer(state, dt);
   if (checkLoseCondition(state)) {
     state.status = 'gameover';
+  }
+  if (checkWinCondition(state)) {
+    state.status = 'win';
   }
 }
