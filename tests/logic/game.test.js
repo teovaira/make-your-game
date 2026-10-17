@@ -115,4 +115,17 @@ describe('stepGame', () => {
       expect.anything()
     );
   });
+
+  // moveEntity is mocked, so the player stays on the tile the test puts them on.
+  it('applies the power-up on the player tile', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.powerUps.push({ id: 'power-up-1', row: player.row, col: player.col, type: 'bombUp' });
+    const maxBombsBefore = player.maxBombs;
+
+    stepGame(state, 16, noInput);
+
+    expect(player.maxBombs).toBe(maxBombsBefore + 1);
+  });
 });
