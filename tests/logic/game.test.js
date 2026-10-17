@@ -143,4 +143,20 @@ describe('stepGame', () => {
 
     expect(player.maxBombs).toBe(maxBombsBefore);
   });
+
+  // updateEnemies picks the heading itself, so only the fact that it drove the enemy through
+  // moveEntity is asserted, not which way it went.
+  it('moves the enemies', () => {
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(moveEntity).toHaveBeenCalledWith(
+      state.enemies[0],
+      expect.any(Number),
+      expect.any(String),
+      state.grid
+    );
+  });
 });
