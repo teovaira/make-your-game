@@ -105,6 +105,7 @@ _Optional stretch (not required):_ Remote detonator, Kick, Bomb-pass, Block-pass
 
 - **Win a stage:** destroy all enemies, then reach the exit (hidden under a soft block; opens only once all enemies are cleared).
 - **Lose:** lives reach zero, or the stage countdown timer expires.
+- If a win and a loss happen in the same frame (for example, dying on the exit as the last enemy dies, or the timer expiring on arrival), the loss counts.
 - Scope: one level is sufficient for the deliverable; additional levels are optional.
 
 **Scoring**
