@@ -186,6 +186,26 @@ describe('stepGame', () => {
     expect(loseLife).toHaveBeenCalledWith(state);
   });
 
+  // Several bombs can burn at once, and a flame left from an earlier frame stays live next to a
+  // new one, so every explosion in the list has to be resolved, not just the first.
+  it('resolves every live explosion', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    state.explosions.push(
+      { id: 'explosion-1', cells: [{ row: 9, col: 9 }], durationMs: EXPLOSION_DURATION_MS },
+      {
+        id: 'explosion-2',
+        cells: [{ row: player.row, col: player.col }],
+        durationMs: EXPLOSION_DURATION_MS,
+      }
+    );
+
+    stepGame(state, 16, noInput);
+
+    expect(loseLife).toHaveBeenCalledTimes(1);
+  });
+
   // The real checkLoseCondition reads the life count loseLife just reduced. Here it only turns
   // true once loseLife has been called, so taking the life after the check would revive a player
   // who has just lost their last one.
