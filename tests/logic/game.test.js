@@ -128,4 +128,19 @@ describe('stepGame', () => {
 
     expect(player.maxBombs).toBe(maxBombsBefore + 1);
   });
+
+  // A dead player is waiting to respawn on the spawn tile, so a power-up under the body would
+  // otherwise be spent on a death the player is about to be revived from.
+  it('does not apply a power-up to a dead player', () => {
+    const state = initGameState();
+    state.status = 'running';
+    const { player } = state;
+    player.alive = false;
+    state.powerUps.push({ id: 'power-up-1', row: player.row, col: player.col, type: 'bombUp' });
+    const maxBombsBefore = player.maxBombs;
+
+    stepGame(state, 16, noInput);
+
+    expect(player.maxBombs).toBe(maxBombsBefore);
+  });
 });
