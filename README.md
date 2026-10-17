@@ -16,6 +16,7 @@ Single-player Bomberman built with vanilla HTML/CSS/JS — no frameworks, no can
 - [x] Power-ups: concealed under soft blocks, collected by tile, bomb/fire/speed effects applied with a speed ceiling (`src/logic/powerups.js`)
 - [x] Enemies: tile-aligned walker and chaser AI that avoids bomb tiles, with an injectable RNG (`src/logic/enemies.js`); not yet wired into `main.js`, which waits on `movement.js`
 - [x] Respawn: back to the spawn tile with 2 seconds of protection from flames and enemies; bomb count, blast radius and speed carry over (`src/logic/respawn.js`); not yet wired into `main.js`, which waits on `score.js`
+- [x] Frame step: one frame of game logic in a fixed order — spawn protection, bombs, bomb placement, player movement and power-up pickup, enemies, blast and contact collisions, life loss and respawn, stage timer, then game over or win, with a loss taking precedence; does nothing unless the game is running (`src/logic/game.js`); not yet wired into `main.js`, which waits on `movement.js` and `score.js`
 
 ### In Progress
 
