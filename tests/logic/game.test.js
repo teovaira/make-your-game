@@ -228,6 +228,18 @@ describe('stepGame', () => {
     expect(tickTimer).toHaveBeenCalledWith(state, 16);
   });
 
+  // No death in this frame, so this is the timer path: checkLoseCondition also covers time
+  // running out, not just lives.
+  it('ends the game when the lose condition is met', () => {
+    vi.mocked(checkLoseCondition).mockReturnValue(true);
+    const state = initGameState();
+    state.status = 'running';
+
+    stepGame(state, 16, noInput);
+
+    expect(state.status).toBe('gameover');
+  });
+
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
     vi.mocked(checkLoseCondition).mockReturnValue(true);
