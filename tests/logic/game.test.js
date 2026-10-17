@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { initGameState } from '../../src/state.js';
 import { stepGame } from '../../src/logic/game.js';
 import { moveEntity } from '../../src/logic/movement.js';
-import { loseLife } from '../../src/logic/score.js';
+import { checkLoseCondition, loseLife } from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
 // stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
@@ -28,6 +28,9 @@ describe('stepGame', () => {
   beforeEach(() => {
     vi.mocked(moveEntity).mockClear();
     vi.mocked(loseLife).mockClear();
+    // mockReset first, so a value set by one test can't carry into the next.
+    vi.mocked(checkLoseCondition).mockReset();
+    vi.mocked(checkLoseCondition).mockReturnValue(false);
   });
 
   it('counts spawn protection down by dt', () => {
@@ -147,6 +150,8 @@ describe('stepGame', () => {
   });
 
   it('kills a player standing in a live flame', () => {
+    // No lives left, so the player is not revived and the death stays visible.
+    vi.mocked(checkLoseCondition).mockReturnValue(true);
     const state = initGameState();
     state.status = 'running';
     const { player } = state;
@@ -215,6 +220,7 @@ describe('stepGame', () => {
 
   // moveEntity is mocked, so the enemy stays exactly where the test puts it.
   it('kills a player touching a live enemy', () => {
+    vi.mocked(checkLoseCondition).mockReturnValue(true);
     const state = initGameState();
     state.status = 'running';
     const { player } = state;
