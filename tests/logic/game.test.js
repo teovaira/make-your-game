@@ -10,9 +10,9 @@ import {
 } from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
-// stepGame pulls in collision.js and enemies.js, which import addScore, moveEntity and isWalkable
-// from Vasiliki's modules. Those are still empty stubs on this branch, so they are replaced here
-// and these tests stay about the order stepGame calls things in, not about how they behave.
+// score.js and movement.js are Vasiliki's and still empty stubs on this branch, yet stepGame
+// imports from them directly, and so do collision.js and enemies.js. They are replaced here so
+// these tests stay about the order stepGame calls things in, not about how the stubs behave.
 vi.mock('../../src/logic/score.js', () => ({
   addScore: vi.fn(),
   loseLife: vi.fn(),
@@ -80,8 +80,6 @@ describe('stepGame', () => {
     expect(state.bombs[0].col).toBe(state.player.col);
   });
 
-  // keyboard.js keeps a press pending until it is read, so a press made while paused or after
-  // game over can still be waiting when the next frame runs.
   // Bombs tick before a new one is placed, so the fuse starts counting next frame; the other way
   // round, every bomb would lose its first frame's dt the moment it was dropped.
   it('gives a bomb placed this frame its full fuse', () => {
@@ -102,6 +100,8 @@ describe('stepGame', () => {
     expect(state.bombs).toHaveLength(0);
   });
 
+  // main.js reads the pause press and the bomb press in the same frame, so a bomb press can
+  // arrive in a frame where the game is already paused or over.
   it('ignores a bomb press when the game is not running', () => {
     const state = initGameState();
     state.status = 'paused';
