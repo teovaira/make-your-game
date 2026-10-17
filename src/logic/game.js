@@ -6,14 +6,20 @@ import { applyPowerUp, collectPowerUpAt } from './powerups.js';
 import { respawnPlayer, tickSpawnProtection } from './respawn.js';
 import { checkLoseCondition, checkWinCondition, loseLife, tickTimer } from './score.js';
 
-// One frame of game logic as a single pure call, so the order of the steps is fixed and testable
-// in one place instead of living inside main.js. Spawn protection ticks first so the collision
-// checks later in the frame see this frame's remaining protection, not last frame's. Bombs tick
-// before any new one is placed, so a bomb dropped this frame starts its fuse next frame.
+// One frame of game logic as a single DOM-free, deterministic call, so the order of the steps is
+// fixed and testable in one place instead of living inside main.js. Spawn protection ticks first
+// so the collision checks later in the frame see this frame's remaining protection, not last
+// frame's. Bombs tick before any new one is placed, so a bomb dropped this frame starts its
+// fuse next frame.
 export function stepGame(state, dt, input) {
+  // main.js may still call this on the frame it reads a pause press or after the game has ended;
+  // returning here keeps the clock stopped and stops a later loss from overwriting a win.
   if (state.status !== 'running') {
     return;
   }
+  // A running frame always starts with a live player: a death that leaves lives respawns in the
+  // frame it happens, and a death with none left ends the game, which the guard above then
+  // blocks. That is why nothing below checks player.alive before acting.
   tickSpawnProtection(state, dt);
   tickBombs(state, dt);
   if (input.bombPressed) {
