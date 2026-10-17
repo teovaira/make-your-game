@@ -51,6 +51,10 @@ export const POWER_UP_COUNT = 3;
 // isInSpawnSafeZone would need reworking too.
 export const PLAYER_SPAWN = Object.freeze({ row: 1, col: 1 });
 
+// How long a respawned player can't be hurt by flames or enemies, long enough to step out of
+// whatever killed them. A feel decision, not researched.
+export const SPAWN_PROTECTION_MS = 2000;
+
 export const DEFAULT_MAX_BOMBS = 1;
 export const DEFAULT_BLAST_RADIUS = 1; // tile
 export const DEFAULT_LIVES = 3; // classic max is 9; this is the starting count

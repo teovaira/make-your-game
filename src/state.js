@@ -174,6 +174,7 @@ export function initGameState({ random = Math.random } = {}) {
       activeBombs: 0,
       blastRadius: DEFAULT_BLAST_RADIUS,
       speed: PLAYER_SPEED,
+      spawnProtectionMs: 0,
     },
   };
 }

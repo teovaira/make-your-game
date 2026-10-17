@@ -84,6 +84,48 @@ describe('resolveExplosionCollisions', () => {
     expect(state.player.alive).toBe(false);
   });
 
+  // The player respawns on a tile that may still hold a flame, or one the next bomb is about to
+  // fill; protection has to cover that, or a respawn costs a second life at once.
+  it('leaves a spawn-protected player alive inside a flame', () => {
+    const state = initGameState();
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    // The last millisecond of protection still protects.
+    state.player.spawnProtectionMs = 1;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [{ row: 3, col: 5 }],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(state.player.alive).toBe(true);
+  });
+
+  // Protection belongs to the player alone: the same flame still has to kill an enemy beside
+  // them, so the check can't simply skip the whole explosion.
+  it('still kills an enemy in the flame while the player is spawn-protected', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    state.player.row = 3;
+    state.player.col = 5;
+    state.player.spawnProtectionMs = 1;
+    enemy.row = 3;
+    enemy.col = 5;
+    const explosion = {
+      id: 'explosion-test',
+      cells: [{ row: 3, col: 5 }],
+      durationMs: 500,
+    };
+
+    resolveExplosionCollisions(state, explosion);
+
+    expect(enemy.alive).toBe(false);
+  });
+
   it('leaves the player alive when no explosion cell is on their tile', () => {
     const state = initGameState();
     state.player.row = 3;
@@ -336,6 +378,23 @@ describe('resolveEnemyContact', () => {
     resolveEnemyContact(state);
 
     expect(state.player.alive).toBe(false);
+  });
+
+  // Enemies keep wandering while the player is gone, and one may be standing on or next to the
+  // spawn tile when they come back.
+  it('leaves a spawn-protected player alive when an enemy is on the same spot', () => {
+    const state = initGameState();
+    const [enemy] = state.enemies;
+    state.player.x = 5 * TILE_SIZE_PX;
+    state.player.y = 3 * TILE_SIZE_PX;
+    // The last millisecond of protection still protects.
+    state.player.spawnProtectionMs = 1;
+    enemy.x = 5 * TILE_SIZE_PX;
+    enemy.y = 3 * TILE_SIZE_PX;
+
+    resolveEnemyContact(state);
+
+    expect(state.player.alive).toBe(true);
   });
 
   it('leaves the player alive when every enemy is far away', () => {
