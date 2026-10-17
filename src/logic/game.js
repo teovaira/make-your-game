@@ -8,7 +8,7 @@ import { tickSpawnProtection } from './respawn.js';
 export function stepGame(state, dt, input) {
   tickSpawnProtection(state, dt);
   tickBombs(state, dt);
-  if (input.bombPressed && state.player.alive) {
+  if (input.bombPressed && state.player.alive && state.status === 'running') {
     placeBomb(state, 'player');
   }
 }
