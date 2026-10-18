@@ -9,6 +9,10 @@
     "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "vitest": "^4.1.11"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.9.1",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.9.6",
+    "vitest": "^5.0.0"
   }
 }
