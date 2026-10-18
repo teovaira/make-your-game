@@ -26,19 +26,27 @@ export function moveEntity(entity, dt, direction, grid) {
   const distance = entity.speed * dt;
 
   if (direction === 'right') {
+    const distance = entity.speed * dt;
     const attemptedX = entity.x + distance;
     const attemptedRight = attemptedX + TILE_SIZE_PX;
     const col = Math.floor(attemptedRight / TILE_SIZE_PX);
     const row = Math.floor(entity.y / TILE_SIZE_PX);
     const bottom = entity.y + TILE_SIZE_PX;
     const bottomRow = Math.ceil(bottom / TILE_SIZE_PX) - 1;
-
+    const alignedY = Math.round(entity.y / TILE_SIZE_PX) * TILE_SIZE_PX;
+    const alignedRow = Math.floor(alignedY / TILE_SIZE_PX);
+    const differenceY = entity.y - alignedY;
     // Check both corners so an entity cannot move through a blocked tile.
     if (isWalkable(grid, row, col) && isWalkable(grid, bottomRow, col)) {
       entity.x = attemptedX;
     } else {
-      const pixel = col * TILE_SIZE_PX;
-      entity.x = pixel - TILE_SIZE_PX;
+      if (Math.abs(differenceY) <= 3 && isWalkable(grid, alignedRow, col)) {
+        entity.y = alignedY;
+        entity.x = attemptedX;
+      } else {
+        const pixel = col * TILE_SIZE_PX;
+        entity.x = pixel - TILE_SIZE_PX;
+      }
     }
   }
 
