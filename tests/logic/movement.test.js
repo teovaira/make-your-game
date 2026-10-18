@@ -293,6 +293,22 @@ describe('moveEntity', () => {
       moveEntity(entityA, dt, direction, grid);
       expect(entityA.y).toBe(40);
     });
+    it('automatically aligns the player when turning right near a corridor', () => {
+      const grid = [
+        [{ type: 'empty' }, { type: 'empty' }],
+        [{ type: 'empty' }, { type: 'wall' }],
+      ];
+      const entityA = {
+        x: 0,
+        y: 2,
+        speed: 0.1,
+      };
+      const dt = 100;
+      const direction = 'right';
+      moveEntity(entityA, dt, direction, grid);
+      expect(entityA.x).toBe(10);
+      expect(entityA.y).toBe(0);
+    });
   });
 
   describe('grid coordinate synchronization', () => {
