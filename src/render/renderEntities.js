@@ -39,7 +39,7 @@ export function createEntities(state) {
   // Each affected explosion cell needs its own sprite.
   // The explosion ID and cell index uniquely identify that sprite.
   for (const explosion of state.explosions) {
-    for (const [index, cell] of explosion.cells.entries()) {
+    for (let index = 0; index < explosion.cells.length; index++) {
       if (
         !playfield.querySelector(
           `.sprite--explosion[data-entity-id='${explosion.id}'][data-cell-index='${index}']`
@@ -72,7 +72,7 @@ export function createEntities(state) {
 
 export function renderEntities(state) {
   // Scale logical game coordinates to match the CSS tile size.
-  const rootStyle = getComputedStyle(document.documentElement);
+  const rootStyle = window.getComputedStyle(document.documentElement);
   const tileSizeText = rootStyle.getPropertyValue('--tile-size');
   const tileSizeNumber = parseFloat(tileSizeText);
   const result = tileSizeNumber || TILE_SIZE_PX;
