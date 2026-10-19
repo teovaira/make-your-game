@@ -27,6 +27,9 @@ export function moveEntity(entity, dt, direction, grid) {
   const alignedY = Math.round(entity.y / TILE_SIZE_PX) * TILE_SIZE_PX;
   const alignedRow = Math.floor(alignedY / TILE_SIZE_PX);
   const differenceY = entity.y - alignedY;
+  const alignedX = Math.round(entity.x / TILE_SIZE_PX) * TILE_SIZE_PX;
+  const alignedCol = Math.floor(alignedX / TILE_SIZE_PX);
+  const differenceX = entity.x - alignedX;
   if (direction === 'right') {
     const attemptedX = entity.x + distance;
     const attemptedRight = attemptedX + TILE_SIZE_PX;
@@ -77,8 +80,13 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
-      const pixel = row * TILE_SIZE_PX;
-      entity.y = pixel - TILE_SIZE_PX;
+      if (Math.abs(differenceX) <= 3 && isWalkable(grid, row, alignedCol)) {
+        entity.x = alignedX;
+        entity.y = attemptedY;
+      } else {
+        const pixel = row * TILE_SIZE_PX;
+        entity.y = pixel - TILE_SIZE_PX;
+      }
     }
   }
 
