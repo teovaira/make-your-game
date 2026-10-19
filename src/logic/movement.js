@@ -100,7 +100,12 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
-      entity.y = (row + 1) * TILE_SIZE_PX;
+      if (Math.abs(differenceX) <= 3 && isWalkable(grid, row, alignedCol)) {
+        entity.x = alignedX;
+        entity.y = attemptedY;
+      } else {
+        entity.y = (row + 1) * TILE_SIZE_PX;
+      }
     }
   }
 
