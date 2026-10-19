@@ -341,6 +341,22 @@ describe('moveEntity', () => {
       expect(entityA.x).toBe(0);
       expect(entityA.y).toBe(10);
     });
+    it('automatically aligns the player when turning up near a corner', () => {
+      const grid = [
+        [{ type: 'empty' }, { type: 'wall' }],
+        [{ type: 'empty' }, { type: 'empty' }],
+      ];
+      const entityA = {
+        x: 2,
+        y: 20,
+        speed: 0.1,
+      };
+      const dt = 100;
+      const direction = 'up';
+      moveEntity(entityA, dt, direction, grid);
+      expect(entityA.x).toBe(0);
+      expect(entityA.y).toBe(10);
+    });
   });
 
   describe('grid coordinate synchronization', () => {
