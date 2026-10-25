@@ -218,7 +218,31 @@ describe('renderEntities', () => {
     expect(enemyElement1.style.transform).toBe('translate(60px, 100px)');
     expect(enemyElement2.style.transform).toBe('translate(160px, 200px)');
   });
-
+  it('creates and positions a bomb added after initialization', () => {
+    const state = {
+      player: {
+        x: 0,
+        y: 0,
+      },
+      enemies: [],
+      bombs: [],
+      explosions: [],
+    };
+    const playfield = createPlayfieldDOM({
+      rows: 11,
+      cols: 13,
+    });
+    document.body.append(playfield);
+    createEntities(state);
+    state.bombs.push({
+      id: 'bomb-1',
+      col: 3,
+      row: 2,
+    });
+    renderEntities(state);
+    expect(playfield.querySelector('.sprite--bomb[data-entity-id=bomb-1]')).not.toBeNull();
+    expect(playfield.querySelector('.sprite--bomb').style.transform).toBe('translate(120px, 80px');
+  });
   it('positions a bomb using grid coordinates', () => {
     const state = {
       bombs: [
