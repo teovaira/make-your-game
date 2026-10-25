@@ -1,5 +1,5 @@
 import { TILE_SIZE_PX } from '../constants.js';
-
+const bombSprites = new Map();
 export function createEntities(state) {
   const playfield = document.querySelector('.playfield');
 
@@ -25,6 +25,7 @@ export function createEntities(state) {
       bombElement.classList.add('sprite', 'sprite--bomb');
       bombElement.dataset.entityId = bomb.id;
       playfield.append(bombElement);
+      bombSprites.set(bomb.id, bombElement);
     }
   }
 
@@ -69,7 +70,6 @@ export function createEntities(state) {
     }
   }
 }
-
 export function renderEntities(state) {
   // Scale logical game coordinates to match the CSS tile size.
   const rootStyle = window.getComputedStyle(document.documentElement);
@@ -87,7 +87,14 @@ export function renderEntities(state) {
   }
 
   for (const bomb of state.bombs) {
-    const bombElement = document.querySelector(`.sprite--bomb[data-entity-id='${bomb.id}']`);
+    let bombElement = bombSprites.get(bomb.id);
+    if (!bombElement || !bombElement.isConnected) {
+      bombElement = document.createElement('div');
+      bombElement.classList.add('sprite', 'sprite--bomb');
+      bombElement.dataset.entityId = bomb.id;
+      document.querySelector('.playfield').append(bombElement);
+      bombSprites.set(bomb.id, bombElement);
+    }
     bombElement.style.transform = `translate(${bomb.col * result}px, ${bomb.row * result}px)`;
   }
 
