@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { renderEntities, createEntities } from '../../src/render/renderEntities.js';
 import { createPlayfieldDOM } from '../../src/render/renderGrid.js';
 
@@ -217,6 +217,23 @@ describe('renderEntities', () => {
     renderEntities(state);
     expect(enemyElement1.style.transform).toBe('translate(60px, 100px)');
     expect(enemyElement2.style.transform).toBe('translate(160px, 200px)');
+  });
+  it('renders existing sprites without repeated DOM queries', () => {
+    const state = {
+      player: { x: 80, y: 120 },
+      enemies: [{ id: 'enemy-1', x: 160, y: 200 }],
+      bombs: [],
+      explosions: [],
+    };
+    const playfield = createPlayfieldDOM({
+      rows: 11,
+      cols: 13,
+    });
+    document.body.append(playfield);
+    createEntities(state);
+    const querySpy = vi.spyOn(document, 'querySelector');
+    renderEntities(state);
+    expect(querySpy).not.toHaveBeenCalled();
   });
   it('creates and positions a bomb added after initialization', () => {
     const state = {
