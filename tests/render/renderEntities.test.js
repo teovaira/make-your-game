@@ -275,6 +275,31 @@ describe('renderEntities', () => {
     renderEntities(state);
     expect(playfield.querySelector('.sprite--bomb[data-entity-id=bomb-1]')).toBeNull();
   });
+  it('removes a explosion sprite when the explosion disappears after initialization', () => {
+    const state = {
+      player: {
+        x: 0,
+        y: 0,
+      },
+      enemies: [],
+      bombs: [],
+      explosions: [
+        {
+          id: 'explosion-1',
+          cells: [
+            {
+              row: 2,
+              col: 3,
+            },
+          ],
+        },
+      ],
+    };
+    const playfield = setupEntities(state);
+    state.explosions.pop();
+    renderEntities(state);
+    expect(playfield.querySelector('.sprite--explosion[data-entity-id=explosion-1]')).toBeNull();
+  });
   it('creates and positions an explosion added after initialization', () => {
     const state = {
       player: { x: 0, y: 0 },
