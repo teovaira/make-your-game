@@ -6,7 +6,15 @@ afterEach(() => {
   document.body.innerHTML = '';
   document.documentElement.style.removeProperty('--tile-size');
 });
-
+function setupEntities(state) {
+  const playfield = createPlayfieldDOM({
+    rows: 11,
+    cols: 13,
+  });
+  document.body.append(playfield);
+  createEntities(state);
+  return playfield;
+}
 describe('createEntities', () => {
   it('creates a player sprite in the playfield', () => {
     const playfield = createPlayfieldDOM({
@@ -148,9 +156,8 @@ describe('renderEntities', () => {
       bombs: [],
       explosions: [],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
+    const playfield = setupEntities(state);
+    const playerElement = playfield.querySelector('.sprite--player');
     renderEntities(state);
     expect(playerElement.style.transform).toBe('translate(80px, 120px)');
   });
@@ -171,13 +178,8 @@ describe('renderEntities', () => {
       bombs: [],
       explosions: [],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
-    const enemyElement = document.createElement('div');
-    enemyElement.classList.add('sprite--enemy');
-    enemyElement.dataset.entityId = 'enemy-1';
-    document.body.append(enemyElement);
+    const playfield = setupEntities(state);
+    const enemyElement = playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`);
     renderEntities(state);
     expect(enemyElement.style.transform).toBe('translate(160px, 200px)');
   });
@@ -203,17 +205,9 @@ describe('renderEntities', () => {
       bombs: [],
       explosions: [],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
-    const enemyElement1 = document.createElement('div');
-    enemyElement1.classList.add('sprite--enemy');
-    enemyElement1.dataset.entityId = 'enemy-1';
-    document.body.append(enemyElement1);
-    const enemyElement2 = document.createElement('div');
-    enemyElement2.classList.add('sprite--enemy');
-    enemyElement2.dataset.entityId = 'enemy-2';
-    document.body.append(enemyElement2);
+    const playfield = setupEntities(state);
+    const enemyElement1 = playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`);
+    const enemyElement2 = playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-2']`);
     renderEntities(state);
     expect(enemyElement1.style.transform).toBe('translate(60px, 100px)');
     expect(enemyElement2.style.transform).toBe('translate(160px, 200px)');
@@ -346,19 +340,13 @@ describe('renderEntities', () => {
         },
       ],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
-    const explosionElement1 = document.createElement('div');
-    explosionElement1.classList.add('sprite--explosion');
-    const explosionElement2 = document.createElement('div');
-    explosionElement2.classList.add('sprite--explosion');
-    explosionElement1.dataset.entityId = 'explosion-1';
-    explosionElement2.dataset.entityId = 'explosion-1';
-    explosionElement1.dataset.cellIndex = '0';
-    explosionElement2.dataset.cellIndex = '1';
-    document.body.append(explosionElement1);
-    document.body.append(explosionElement2);
+    const playfield = setupEntities(state);
+    const explosionElement1 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="0"]'
+    );
+    const explosionElement2 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="1"]'
+    );
     renderEntities(state);
     expect(explosionElement1.style.transform).toBe('translate(120px, 80px)');
     expect(explosionElement2.style.transform).toBe('translate(160px, 80px)');
@@ -401,29 +389,19 @@ describe('renderEntities', () => {
       enemies: [],
       bombs: [],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
-    const explosionElement1 = document.createElement('div');
-    explosionElement1.classList.add('sprite--explosion');
-    explosionElement1.dataset.entityId = 'explosion-1';
-    explosionElement1.dataset.cellIndex = '0';
-    const explosionElement2 = document.createElement('div');
-    explosionElement2.classList.add('sprite--explosion');
-    explosionElement2.dataset.entityId = 'explosion-1';
-    explosionElement2.dataset.cellIndex = '1';
-    document.body.append(explosionElement1);
-    document.body.append(explosionElement2);
-    const explosionElement3 = document.createElement('div');
-    explosionElement3.classList.add('sprite--explosion');
-    explosionElement3.dataset.entityId = 'explosion-2';
-    explosionElement3.dataset.cellIndex = '0';
-    const explosionElement4 = document.createElement('div');
-    explosionElement4.classList.add('sprite--explosion');
-    explosionElement4.dataset.entityId = 'explosion-2';
-    explosionElement4.dataset.cellIndex = '1';
-    document.body.append(explosionElement3);
-    document.body.append(explosionElement4);
+    const playfield = setupEntities(state);
+    const explosionElement1 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="0"]'
+    );
+    const explosionElement2 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="1"]'
+    );
+    const explosionElement3 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-2][data-cell-index="0"]'
+    );
+    const explosionElement4 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-2][data-cell-index="1"]'
+    );
     renderEntities(state);
     expect(explosionElement1.style.transform).toBe('translate(120px, 80px)');
     expect(explosionElement2.style.transform).toBe('translate(160px, 80px)');
@@ -539,9 +517,8 @@ describe('renderEntities', () => {
       bombs: [],
       explosions: [],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
+    const playfield = setupEntities(state);
+    const playerElement = playfield.querySelector('.sprite--player');
     document.documentElement.style.setProperty('--tile-size', '32px');
     renderEntities(state);
     expect(playerElement.style.transform).toBe('translate(32px, 64px)');
@@ -554,13 +531,8 @@ describe('renderEntities', () => {
       bombs: [],
       explosions: [],
     };
-    const enemyElement = document.createElement('div');
-    enemyElement.classList.add('sprite--enemy');
-    enemyElement.dataset.entityId = 'enemy-1';
-    document.body.append(enemyElement);
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
+    const playfield = setupEntities(state);
+    const enemyElement = playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`);
     document.documentElement.style.setProperty('--tile-size', '32px');
     renderEntities(state);
     expect(enemyElement.style.transform).toBe('translate(32px, 64px)');
@@ -599,19 +571,13 @@ describe('renderEntities', () => {
         },
       ],
     };
-    const playerElement = document.createElement('div');
-    playerElement.classList.add('sprite--player');
-    document.body.append(playerElement);
-    const explosionElement1 = document.createElement('div');
-    explosionElement1.classList.add('sprite--explosion');
-    explosionElement1.dataset.entityId = 'explosion-1';
-    explosionElement1.dataset.cellIndex = '0';
-    const explosionElement2 = document.createElement('div');
-    explosionElement2.classList.add('sprite--explosion');
-    explosionElement2.dataset.entityId = 'explosion-1';
-    explosionElement2.dataset.cellIndex = '1';
-    document.body.append(explosionElement1);
-    document.body.append(explosionElement2);
+    const playfield = setupEntities(state);
+    const explosionElement1 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="0"]'
+    );
+    const explosionElement2 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id=explosion-1][data-cell-index="1"]'
+    );
     document.documentElement.style.setProperty('--tile-size', '32px');
     renderEntities(state);
     expect(explosionElement1.style.transform).toBe('translate(64px, 32px)');
