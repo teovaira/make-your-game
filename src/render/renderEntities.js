@@ -123,4 +123,11 @@ export function renderEntities(state) {
       explosionElement.style.transform = `translate(${cell.col * result}px, ${cell.row * result}px)`;
     }
   }
+  for (const [id, element] of explosionSprite) {
+    const exists = state.explosions.some((explosion) => element.dataset.entityId === explosion.id);
+    if (!exists) {
+      element.remove();
+      explosionSprite.delete(id);
+    }
+  }
 }
