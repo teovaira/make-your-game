@@ -102,7 +102,13 @@ export function renderEntities(state) {
     }
     bombElement.style.transform = `translate(${bomb.col * result}px, ${bomb.row * result}px)`;
   }
-
+  for (const [id, element] of bombSprites) {
+    const exists = state.bombs.some((bomb) => id === bomb.id);
+    if (!exists) {
+      element.remove();
+      bombSprites.delete(id);
+    }
+  }
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
       let explosionElement = explosionSprite.get(`${explosion.id}-${index}`);
