@@ -106,6 +106,14 @@ export function renderEntities(state) {
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
       let explosionElement = explosionSprite.get(`${explosion.id}-${index}`);
+      if (!explosionElement || !explosionElement.isConnected) {
+        explosionElement = document.createElement('div');
+        explosionElement.classList.add('sprite', 'sprite--explosion');
+        explosionElement.dataset.entityId = explosion.id;
+        explosionElement.dataset.cellIndex = index;
+        document.querySelector('.playfield').append(explosionElement);
+        explosionSprite.set(`${explosion.id}-${index}`, explosionElement);
+      }
       explosionElement.style.transform = `translate(${cell.col * result}px, ${cell.row * result}px)`;
     }
   }
