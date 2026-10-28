@@ -254,6 +254,27 @@ describe('renderEntities', () => {
     expect(playfield.querySelector('.sprite--bomb[data-entity-id=bomb-1]')).not.toBeNull();
     expect(playfield.querySelector('.sprite--bomb').style.transform).toBe('translate(120px, 80px)');
   });
+  it('removes a bomb sprite when the bomb disappears after initialization', () => {
+    const state = {
+      player: {
+        x: 0,
+        y: 0,
+      },
+      enemies: [],
+      bombs: [
+        {
+          id: 'bomb-1',
+          col: 3,
+          row: 2,
+        },
+      ],
+      explosions: [],
+    };
+    const playfield = setupEntities(state);
+    state.bombs.pop();
+    renderEntities(state);
+    expect(playfield.querySelector('.sprite--bomb[data-entity-id=bomb-1]')).toBeNull();
+  });
   it('creates and positions an explosion added after initialization', () => {
     const state = {
       player: { x: 0, y: 0 },
