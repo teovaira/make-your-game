@@ -1,5 +1,8 @@
 import { TILE_SIZE_PX } from '../constants.js';
+let playerSprite = null;
+const enemySprites = new Map();
 const bombSprites = new Map();
+const explosionSprite = new Map();
 export function createEntities(state) {
   const playfield = document.querySelector('.playfield');
 
@@ -8,6 +11,7 @@ export function createEntities(state) {
     const player = document.createElement('div');
     player.classList.add('sprite', 'sprite--player');
     playfield.append(player);
+    playerSprite = player;
   }
 
   for (const enemy of state.enemies) {
@@ -16,6 +20,7 @@ export function createEntities(state) {
       enemyElement.classList.add('sprite', 'sprite--enemy');
       enemyElement.dataset.entityId = enemy.id;
       playfield.append(enemyElement);
+      enemySprites.set(enemy.id, enemyElement);
     }
   }
 
@@ -51,6 +56,7 @@ export function createEntities(state) {
         explosionElement.dataset.entityId = explosion.id;
         explosionElement.dataset.cellIndex = index;
         playfield.append(explosionElement);
+        explosionSprite.set(`${explosion.id}-${index}`, explosionElement);
       }
     }
   }
@@ -78,11 +84,10 @@ export function renderEntities(state) {
   const result = tileSizeNumber || TILE_SIZE_PX;
   const scale = result / TILE_SIZE_PX;
 
-  const player = document.querySelector('.sprite--player');
-  player.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
+  playerSprite.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
 
   for (const enemy of state.enemies) {
-    const enemyElement = document.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`);
+    let enemyElement = enemySprites.get(enemy.id);
     enemyElement.style.transform = `translate(${enemy.x * scale}px, ${enemy.y * scale}px)`;
   }
 
@@ -100,9 +105,7 @@ export function renderEntities(state) {
 
   for (const explosion of state.explosions) {
     for (const [index, cell] of explosion.cells.entries()) {
-      const explosionElement = document.querySelector(
-        `.sprite--explosion[data-entity-id='${explosion.id}'][data-cell-index='${index}']`
-      );
+      let explosionElement = explosionSprite.get(`${explosion.id}-${index}`);
       explosionElement.style.transform = `translate(${cell.col * result}px, ${cell.row * result}px)`;
     }
   }
