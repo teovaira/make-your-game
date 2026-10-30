@@ -96,4 +96,16 @@ describe('updateScoreboard', () => {
     updateScoreboard(state);
     expect(document.querySelector('.scoreboard__life')).toBe(firstDot);
   });
+  it('clears the initial lives placeholder when no lives remain', () => {
+    document.body.innerHTML = `<span class="scoreboard__score"></span>
+    <span class="scoreboard__timer"></span>
+    <span class="scoreboard__lives">3</span>`;
+    const state = {
+      score: 0,
+      timeRemainingMs: 125000,
+      player: { livesRemaining: 0 },
+    };
+    updateScoreboard(state);
+    expect(document.querySelector('.scoreboard__lives').textContent).toBe('');
+  });
 });
