@@ -81,4 +81,19 @@ describe('updateScoreboard', () => {
     const dots = document.querySelectorAll('.scoreboard__life');
     expect(dots.length).toBe(2);
   });
+  it('preserves life dots when lives remain unchanged', () => {
+    document.body.innerHTML = `
+    <span class="scoreboard__score"></span>
+    <span class="scoreboard__timer"></span>
+    <span class="scoreboard__lives"></span>`;
+    const state = {
+      score: 0,
+      timeRemainingMs: 125000,
+      player: { livesRemaining: 3 },
+    };
+    updateScoreboard(state);
+    const firstDot = document.querySelector('.scoreboard__life');
+    updateScoreboard(state);
+    expect(document.querySelector('.scoreboard__life')).toBe(firstDot);
+  });
 });
