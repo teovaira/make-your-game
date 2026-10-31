@@ -4,7 +4,8 @@ import { showResultScreen } from '../../src/render/resultScreen.js';
 describe('showResultScreen', () => {
   it('show the win result when status is win', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
-    <h2 class="result-overlay__title"></h2>`;
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -16,7 +17,8 @@ describe('showResultScreen', () => {
 
   it('show gameover when status is gameover', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
-    <h2 class="result-overlay__title"></h2>`;
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -28,7 +30,8 @@ describe('showResultScreen', () => {
 
   it('opens the result dialog', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
-  <h2 class="result-overlay__title"></h2>`;
+  <h2 class="result-overlay__title"></h2>
+  <p class="result-overlay__score"></p>`;
     const result = document.querySelector('.result-overlay');
     result.showModal = () => {
       result.open = true;
@@ -38,7 +41,8 @@ describe('showResultScreen', () => {
   });
   it('adds the win class when the player wins', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
-    <h2 class="result-overlay__title"></h2>`;
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -49,7 +53,8 @@ describe('showResultScreen', () => {
   });
   it('adds the lose class when the player loses', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
-    <h2 class="result-overlay__title"></h2>`;
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
