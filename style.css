@@ -1,20 +1,8 @@
 :root {
   --color-bg: #0a0912;
   --color-floor: #131a24;
-  --color-wall-mortar: #060409;
-  --color-wall-brick: #6a1bb3;
-  --color-wall-noise-a: rgba(150, 150, 160, 0.16);
-  --color-wall-noise-b: rgba(5, 4, 8, 0.3);
   --color-wall-border: #9c4fe0;
-  --color-soft-mortar: #241620;
-  --color-soft-brick: #e08bb0;
-  --color-soft-noise-a: rgba(210, 200, 205, 0.16);
-  --color-soft-noise-b: rgba(70, 45, 60, 0.16);
   --color-exit: #38fdf7;
-  --color-player: #3f8dff;
-  --color-enemy: #7bff3f;
-  --color-bomb: #14141f;
-  --color-bomb-fuse: #ff2e88;
   --color-explosion-core: #ffffff;
   --color-explosion-mid: #ff2e88;
   --color-explosion-edge: #7c1fae;
@@ -46,7 +34,7 @@
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
   margin: 0;
 }
 
@@ -55,7 +43,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 16px;
   background-color: var(--color-bg);
   background-image:
