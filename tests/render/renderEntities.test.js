@@ -212,6 +212,28 @@ describe('renderEntities', () => {
     expect(enemyElement1.style.transform).toBe('translate(60px, 100px)');
     expect(enemyElement2.style.transform).toBe('translate(160px, 200px)');
   });
+  it('removes a dead enemy sprite from the playfield', () => {
+    const state = {
+      enemies: [
+        {
+          id: 'enemy-1',
+          x: 60,
+          y: 100,
+          alive: true,
+        },
+      ],
+      player: {
+        x: 0,
+        y: 0,
+      },
+      bombs: [],
+      explosions: [],
+    };
+    const playfield = setupEntities(state);
+    state.enemies[0].alive = false;
+    renderEntities(state);
+    expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).toBeNull();
+  });
   it('renders existing sprites without repeated DOM queries', () => {
     const state = {
       player: { x: 80, y: 120 },
