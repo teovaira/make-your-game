@@ -6,6 +6,7 @@ export function showResultScreen(status) {
   }
   if (status === 'gameover') {
     result.textContent = 'GameOver';
+    result.classList.add('result-overlay__title--lose');
   }
   const resultDialog = document.querySelector('.result-overlay');
   resultDialog.showModal();
