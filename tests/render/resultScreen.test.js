@@ -58,4 +58,16 @@ describe('showResultScreen', () => {
     showResultScreen('gameover');
     expect(result.classList.contains('result-overlay__title--lose')).toBe(true);
   });
+  it('displays the final score on the result screen', () => {
+    document.body.innerHTML = `<dialog class="result-overlay">
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p>`;
+    const result = document.querySelector('.result-overlay__score');
+    const resultDialog = document.querySelector('.result-overlay');
+    resultDialog.showModal = () => {
+      resultDialog.open = true;
+    };
+    showResultScreen('win', 150);
+    expect(result.textContent).toBe('Final Score: 150');
+  });
 });
