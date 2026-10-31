@@ -36,4 +36,15 @@ describe('showResultScreen', () => {
     showResultScreen('win');
     expect(result.open).toBe(true);
   });
+  it('adds the win class when the player wins', () => {
+    document.body.innerHTML = `<dialog class="result-overlay">
+    <h2 class="result-overlay__title"></h2>`;
+    const result = document.querySelector('.result-overlay__title');
+    const resultDialog = document.querySelector('.result-overlay');
+    resultDialog.showModal = () => {
+      resultDialog.open = true;
+    };
+    showResultScreen('win');
+    expect(result.classList.contains('result-overlay__title--win')).toBe(true);
+  });
 });
