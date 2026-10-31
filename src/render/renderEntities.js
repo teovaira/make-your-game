@@ -15,6 +15,9 @@ export function createEntities(state) {
   }
 
   for (const enemy of state.enemies) {
+    if (enemy.alive === false) {
+      continue;
+    }
     if (!playfield.querySelector(`.sprite--enemy[data-entity-id='${enemy.id}']`)) {
       const enemyElement = document.createElement('div');
       enemyElement.classList.add('sprite', 'sprite--enemy');
