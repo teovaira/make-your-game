@@ -28,6 +28,6 @@ export function checkLoseCondition(state) {
 }
 
 export function tickTimer(state, dt) {
-  state.timeRemainingMs -= dt;
+  state.timeRemainingMs = Math.max(0, state.timeRemainingMs - dt);
   state.elapsedMs += dt;
 }
