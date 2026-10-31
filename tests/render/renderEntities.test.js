@@ -53,7 +53,20 @@ describe('createEntities', () => {
     createEntities(state);
     expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).not.toBeNull();
   });
-
+  it('does not create a sprite for a dead enemy', () => {
+    const state = {
+      enemies: [
+        {
+          id: 'enemy-1',
+          alive: false,
+        },
+      ],
+      bombs: [],
+      explosions: [],
+    };
+    const playfield = setupEntities(state);
+    expect(playfield.querySelector(`.sprite--enemy[data-entity-id='enemy-1']`)).toBeNull();
+  });
   it('create a bomb sprite in the playfield', () => {
     const playfield = createPlayfieldDOM({
       rows: 11,
