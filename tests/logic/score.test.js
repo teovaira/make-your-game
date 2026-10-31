@@ -168,4 +168,13 @@ describe('tickTimer', () => {
     tickTimer(state, dt);
     expect(state.elapsedMs).toBe(1500);
   });
+  it('does not decrease remaining time below zero', () => {
+    const state = {
+      timeRemainingMs: 100,
+      elapsedMs: 0,
+    };
+    const dt = 200;
+    tickTimer(state, dt);
+    expect(state.timeRemainingMs).toBe(0);
+  });
 });
