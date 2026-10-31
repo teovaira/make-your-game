@@ -88,6 +88,13 @@ export function renderEntities(state) {
 
   for (const enemy of state.enemies) {
     let enemyElement = enemySprites.get(enemy.id);
+    if (enemy.alive === false) {
+      if (enemyElement) {
+        enemyElement.remove();
+        enemySprites.delete(enemy.id);
+      }
+      continue;
+    }
     enemyElement.style.transform = `translate(${enemy.x * scale}px, ${enemy.y * scale}px)`;
   }
 
