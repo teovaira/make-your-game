@@ -20,4 +20,6 @@ export function showResultScreen(status, score, state) {
     }
   });
   resultDialog.showModal();
+  const button = document.querySelector('.result-overlay__btn');
+  button.focus();
 }
