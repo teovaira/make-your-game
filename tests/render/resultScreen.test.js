@@ -100,4 +100,21 @@ describe('showResultScreen', () => {
     resultDialog.dispatchEvent(cancelEvent);
     expect(cancelEvent.defaultPrevented).toBe(true);
   });
+  it('reopens the result dialog if the game is still over', () => {
+    document.body.innerHTML = `<dialog class="result-overlay">
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p></dialog>`;
+    const resultDialog = document.querySelector('.result-overlay');
+    resultDialog.showModal = () => {
+      resultDialog.open = true;
+    };
+    const state = {
+      status: 'gameover',
+      score: 100,
+    };
+    showResultScreen(state.status, state.score, state);
+    resultDialog.open = false;
+    resultDialog.dispatchEvent(new Event('close'));
+    expect(resultDialog.open).toBe(true);
+  });
 });
