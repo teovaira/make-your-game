@@ -39,6 +39,21 @@ describe('loseLife', () => {
     loseLife(state);
     expect(state.player.livesRemaining).toBe(0);
   });
+  it('triggers the lose condition when the last life is lost', () => {
+    const state = {
+      player: {
+        livesRemaining: 1,
+      },
+      timeRemainingMs: 10000,
+    };
+
+    expect(checkLoseCondition(state)).toBe(false);
+
+    loseLife(state);
+
+    expect(state.player.livesRemaining).toBe(0);
+    expect(checkLoseCondition(state)).toBe(true);
+  });
 });
 
 describe('checkWinCondition', () => {
