@@ -11,5 +11,8 @@ export function showResultScreen(status, score) {
     result.classList.add('result-overlay__title--lose');
   }
   const resultDialog = document.querySelector('.result-overlay');
+  resultDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+  });
   resultDialog.showModal();
 }
