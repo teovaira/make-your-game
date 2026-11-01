@@ -87,4 +87,17 @@ describe('showResultScreen', () => {
     showResultScreen('gameover', 250);
     expect(result.textContent).toBe('Final Score: 250');
   });
+  it('prevents Escape from closing the result dialog', () => {
+    document.body.innerHTML = `<dialog class="result-overlay">
+    <h2 class="result-overlay__title"></h2>
+    <p class="result-overlay__score"></p></dialog>`;
+    const resultDialog = document.querySelector('.result-overlay');
+    resultDialog.showModal = () => {
+      resultDialog.open = true;
+    };
+    showResultScreen('win', 150);
+    const cancelEvent = new Event('cancel', { cancelable: true });
+    resultDialog.dispatchEvent(cancelEvent);
+    expect(cancelEvent.defaultPrevented).toBe(true);
+  });
 });
