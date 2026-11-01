@@ -164,7 +164,41 @@ describe('moveEntity', () => {
       moveEntity(entity, dt, direction, grid);
       expect(entity.x).toBe(40);
     });
+    it('blocks left movement when a wall blocks only the upper part of the sprite', () => {
+      const grid = [
+        [{ type: 'wall' }, { type: 'empty' }],
+        [{ type: 'empty' }, { type: 'empty' }],
+      ];
 
+      const entity = {
+        x: 40,
+        y: 20,
+        speed: 0.1,
+      };
+
+      moveEntity(entity, 100, 'left', grid);
+
+      expect(entity.x).toBe(40);
+      expect(entity.y).toBe(20);
+    });
+
+    it('blocks upward movement when a wall blocks only the left part of the sprite', () => {
+      const grid = [
+        [{ type: 'wall' }, { type: 'empty' }],
+        [{ type: 'empty' }, { type: 'empty' }],
+      ];
+
+      const entity = {
+        x: 20,
+        y: 40,
+        speed: 0.1,
+      };
+
+      moveEntity(entity, 100, 'up', grid);
+
+      expect(entity.x).toBe(20);
+      expect(entity.y).toBe(40);
+    });
     it('prevents movement into a wall in the left side', () => {
       const entity = {
         x: 50,
