@@ -391,6 +391,54 @@ describe('renderEntities', () => {
       'translate(120px, 80px)'
     );
   });
+  it('reuses bomb and explosion sprites across repeated renders', () => {
+    const state = {
+      player: { x: 0, y: 0 },
+      enemies: [],
+      bombs: [{ id: 'bomb-1', row: 2, col: 3 }],
+      explosions: [
+        {
+          id: 'explosion-1',
+          cells: [
+            { row: 2, col: 3 },
+            { row: 2, col: 4 },
+          ],
+        },
+      ],
+    };
+
+    const playfield = setupEntities(state);
+
+    const bombElement = playfield.querySelector('.sprite--bomb[data-entity-id="bomb-1"]');
+    const explosionElement0 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="0"]'
+    );
+    const explosionElement1 = playfield.querySelector(
+      '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="1"]'
+    );
+
+    renderEntities(state);
+    renderEntities(state);
+
+    expect(playfield.querySelectorAll('.sprite--bomb[data-entity-id="bomb-1"]')).toHaveLength(1);
+    expect(
+      playfield.querySelectorAll('.sprite--explosion[data-entity-id="explosion-1"]')
+    ).toHaveLength(2);
+
+    expect(playfield.querySelector('.sprite--bomb[data-entity-id="bomb-1"]')).toBe(bombElement);
+
+    expect(
+      playfield.querySelector(
+        '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="0"]'
+      )
+    ).toBe(explosionElement0);
+
+    expect(
+      playfield.querySelector(
+        '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="1"]'
+      )
+    ).toBe(explosionElement1);
+  });
   it('positions a bomb using grid coordinates', () => {
     const state = {
       bombs: [
