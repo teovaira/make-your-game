@@ -105,18 +105,27 @@ describe('renderGrid', () => {
     expect(cells[0].classList.contains('playfield__cell--soft')).toBe(false);
   });
 
-  it('renders the correct modifier class in a multi-row grid', () => {
+  it('renders the correct modifier classes in a rectangular multi-row grid', () => {
     const grid = [
-      [{ type: 'empty' }, { type: 'empty' }],
-      [{ type: 'empty' }, { type: 'wall' }],
+      [{ type: 'empty' }, { type: 'wall' }, { type: 'empty' }],
+      [{ type: 'soft' }, { type: 'empty' }, { type: 'exit' }],
     ];
+
     const playfield = createPlayfieldDOM({
       rows: 2,
-      cols: 2,
+      cols: 3,
     });
+
     document.body.append(playfield);
     renderGrid(grid);
+
     const cells = playfield.querySelectorAll('.playfield__cell');
-    expect(cells[3].classList.contains('playfield__cell--wall')).toBe(true);
+
+    expect(cells[0].classList.contains('playfield__cell--wall')).toBe(false);
+    expect(cells[1].classList.contains('playfield__cell--wall')).toBe(true);
+    expect(cells[2].classList.contains('playfield__cell--wall')).toBe(false);
+    expect(cells[3].classList.contains('playfield__cell--soft')).toBe(true);
+    expect(cells[4].classList.contains('playfield__cell--soft')).toBe(false);
+    expect(cells[5].classList.contains('playfield__cell--exit')).toBe(true);
   });
 });
