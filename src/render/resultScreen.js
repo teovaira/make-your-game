@@ -1,4 +1,4 @@
-export function showResultScreen(status, score) {
+export function showResultScreen(status, score, state) {
   const result = document.querySelector('.result-overlay__title');
   const scoreElement = document.querySelector('.result-overlay__score');
   scoreElement.textContent = `Final Score: ${score}`;
@@ -13,6 +13,11 @@ export function showResultScreen(status, score) {
   const resultDialog = document.querySelector('.result-overlay');
   resultDialog.addEventListener('cancel', (event) => {
     event.preventDefault();
+  });
+  resultDialog.addEventListener('close', () => {
+    if (state.status === 'gameover' || state.status === 'win') {
+      resultDialog.showModal();
+    }
   });
   resultDialog.showModal();
 }
