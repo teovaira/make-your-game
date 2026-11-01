@@ -5,7 +5,8 @@ describe('showResultScreen', () => {
   it('show the win result when status is win', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -18,7 +19,8 @@ describe('showResultScreen', () => {
   it('show gameover when status is gameover', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -31,7 +33,8 @@ describe('showResultScreen', () => {
   it('opens the result dialog', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
   <h2 class="result-overlay__title"></h2>
-  <p class="result-overlay__score"></p>`;
+  <p class="result-overlay__score"></p>
+  <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay');
     result.showModal = () => {
       result.open = true;
@@ -42,7 +45,8 @@ describe('showResultScreen', () => {
   it('adds the win class when the player wins', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -54,7 +58,8 @@ describe('showResultScreen', () => {
   it('adds the lose class when the player loses', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__title');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -66,7 +71,8 @@ describe('showResultScreen', () => {
   it('displays the final score on the result screen', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__score');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -78,7 +84,8 @@ describe('showResultScreen', () => {
   it('displays the final score when the player loses', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p>`;
+    <p class="result-overlay__score"></p>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const result = document.querySelector('.result-overlay__score');
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
@@ -90,7 +97,8 @@ describe('showResultScreen', () => {
   it('prevents Escape from closing the result dialog', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p></dialog>`;
+    <p class="result-overlay__score"></p></dialog>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
       resultDialog.open = true;
@@ -103,7 +111,8 @@ describe('showResultScreen', () => {
   it('reopens the result dialog if the game is still over', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p></dialog>`;
+    <p class="result-overlay__score"></p></dialog>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
       resultDialog.open = true;
@@ -120,7 +129,8 @@ describe('showResultScreen', () => {
   it('keeps the result dialog closed when the game is running', () => {
     document.body.innerHTML = `<dialog class="result-overlay">
     <h2 class="result-overlay__title"></h2>
-    <p class="result-overlay__score"></p></dialog>`;
+    <p class="result-overlay__score"></p></dialog>
+    <button class="result-overlay__btn" type="button">Restart</button>`;
     const resultDialog = document.querySelector('.result-overlay');
     resultDialog.showModal = () => {
       resultDialog.open = true;
@@ -136,7 +146,7 @@ describe('showResultScreen', () => {
     expect(resultDialog.open).toBe(false);
   });
   it('focuses the Restart button when the result screen opens', () => {
-  document.body.innerHTML = `
+    document.body.innerHTML = `
     <dialog class="result-overlay">
       <h2 class="result-overlay__title"></h2>
       <p class="result-overlay__score"></p>
@@ -144,15 +154,15 @@ describe('showResultScreen', () => {
     </dialog>
   `;
 
-  const resultDialog = document.querySelector('.result-overlay');
-  const restartButton = document.querySelector('.result-overlay__btn');
+    const resultDialog = document.querySelector('.result-overlay');
+    const restartButton = document.querySelector('.result-overlay__btn');
 
-  resultDialog.showModal = () => {
-    resultDialog.open = true;
-  };
+    resultDialog.showModal = () => {
+      resultDialog.open = true;
+    };
 
-  showResultScreen('gameover', 100);
+    showResultScreen('gameover', 100);
 
-  expect(document.activeElement).toBe(restartButton);
-});
+    expect(document.activeElement).toBe(restartButton);
+  });
 });
