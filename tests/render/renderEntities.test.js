@@ -156,6 +156,42 @@ describe('createEntities', () => {
       0
     );
   });
+  it('does not create duplicate sprites when createEntities is called twice', () => {
+    const state = {
+      player: { x: 0, y: 0 },
+      enemies: [{ id: 'enemy-1', alive: true }],
+      bombs: [{ id: 'bomb-1', row: 2, col: 3 }],
+      explosions: [
+        {
+          id: 'explosion-1',
+          cells: [
+            { row: 2, col: 3 },
+            { row: 2, col: 4 },
+          ],
+        },
+      ],
+    };
+
+    const playfield = setupEntities(state);
+
+    createEntities(state);
+
+    expect(playfield.querySelectorAll('.sprite--player')).toHaveLength(1);
+    expect(playfield.querySelectorAll('.sprite--enemy[data-entity-id="enemy-1"]')).toHaveLength(1);
+    expect(playfield.querySelectorAll('.sprite--bomb[data-entity-id="bomb-1"]')).toHaveLength(1);
+
+    expect(
+      playfield.querySelectorAll(
+        '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="0"]'
+      )
+    ).toHaveLength(1);
+
+    expect(
+      playfield.querySelectorAll(
+        '.sprite--explosion[data-entity-id="explosion-1"][data-cell-index="1"]'
+      )
+    ).toHaveLength(1);
+  });
 });
 
 describe('renderEntities', () => {
