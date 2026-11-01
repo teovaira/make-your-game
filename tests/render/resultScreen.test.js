@@ -135,4 +135,24 @@ describe('showResultScreen', () => {
     resultDialog.dispatchEvent(new Event('close'));
     expect(resultDialog.open).toBe(false);
   });
+  it('focuses the Restart button when the result screen opens', () => {
+  document.body.innerHTML = `
+    <dialog class="result-overlay">
+      <h2 class="result-overlay__title"></h2>
+      <p class="result-overlay__score"></p>
+      <button class="result-overlay__btn" type="button">Restart</button>
+    </dialog>
+  `;
+
+  const resultDialog = document.querySelector('.result-overlay');
+  const restartButton = document.querySelector('.result-overlay__btn');
+
+  resultDialog.showModal = () => {
+    resultDialog.open = true;
+  };
+
+  showResultScreen('gameover', 100);
+
+  expect(document.activeElement).toBe(restartButton);
+});
 });
