@@ -318,6 +318,25 @@ body {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.sprite--power-up {
+  z-index: 2;
+}
+
+.sprite--power-up::after {
+  content: '★';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 75%;
+  height: 75%;
+  border: 2px solid #fff2a8;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffcc33, #ff8c00);
+  color: #ffffff;
+  font-size: calc(var(--tile-size) * 0.5);
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(255, 200, 0, 0.7);
+}
 
 @keyframes bomb-pulse {
   0%,

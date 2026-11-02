@@ -3,6 +3,7 @@ let playerSprite = null;
 const enemySprites = new Map();
 const bombSprites = new Map();
 const explosionSprite = new Map();
+const powerUpSprites = new Map();
 export function createEntities(state) {
   const playfield = document.querySelector('.playfield');
 
@@ -138,6 +139,28 @@ export function renderEntities(state) {
     if (!exists) {
       element.remove();
       explosionSprite.delete(id);
+    }
+  }
+  for (const powerUp of state.powerUps ?? []) {
+    let powerUpElement = powerUpSprites.get(powerUp.id);
+
+    if (!powerUpElement || !powerUpElement.isConnected) {
+      powerUpElement = document.createElement('div');
+      powerUpElement.classList.add('sprite', 'sprite--power-up');
+      powerUpElement.dataset.entityId = powerUp.id;
+      document.querySelector('.playfield').append(powerUpElement);
+      powerUpSprites.set(powerUp.id, powerUpElement);
+    }
+
+    powerUpElement.style.transform = `translate(${powerUp.col * result}px, ${powerUp.row * result}px)`;
+  }
+
+  for (const [id, element] of powerUpSprites) {
+    const exists = (state.powerUps ?? []).some((powerUp) => id === powerUp.id);
+
+    if (!exists) {
+      element.remove();
+      powerUpSprites.delete(id);
     }
   }
 }
