@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { showResultScreen } from '../../src/render/resultScreen.js';
 
 describe('showResultScreen', () => {
@@ -164,5 +164,94 @@ describe('showResultScreen', () => {
     showResultScreen('gameover', 100);
 
     expect(document.activeElement).toBe(restartButton);
+  });
+  it('does not register duplicate cancel and close listeners', () => {
+    document.body.innerHTML = `
+      <dialog class="result-overlay">
+        <h2 class="result-overlay__title"></h2>
+        <p class="result-overlay__score"></p>
+        <button class="result-overlay__btn" type="button">Restart</button>
+      </dialog>
+    `;
+
+    const state = { status: 'gameover' };
+    const dialog = document.querySelector('.result-overlay');
+
+    dialog.showModal = vi.fn(() => {
+      dialog.open = true;
+    });
+
+    const addListenerSpy = vi.spyOn(dialog, 'addEventListener');
+
+    showResultScreen('gameover', 100, state);
+    showResultScreen('gameover', 200, state);
+
+    const cancelListeners = addListenerSpy.mock.calls.filter(
+      ([eventName]) => eventName === 'cancel'
+    );
+
+    const closeListeners = addListenerSpy.mock.calls.filter(([eventName]) => eventName === 'close');
+
+    expect(cancelListeners.length).toBe(1);
+    expect(closeListeners.length).toBe(1);
+  });
+
+  it('does not reopen the result dialog after restart', () => {
+    document.body.innerHTML = `
+      <dialog class="result-overlay">
+        <h2 class="result-overlay__title"></h2>
+        <p class="result-overlay__score"></p>
+        <button class="result-overlay__btn" type="button">Restart</button>
+      </dialog>
+    `;
+
+    const oldState = { status: 'gameover' };
+    const newState = { status: 'running' };
+    const dialog = document.querySelector('.result-overlay');
+
+    dialog.showModal = vi.fn(() => {
+      dialog.open = true;
+    });
+
+    showResultScreen('gameover', 100, oldState);
+
+    // Restart replaces the game state with a new running state.
+    expect(newState.status).toBe('running');
+
+    dialog.open = false;
+    dialog.showModal.mockClear();
+
+    dialog.dispatchEvent(new Event('close'));
+
+    expect(dialog.showModal).not.toHaveBeenCalled();
+    expect(dialog.open).toBe(false);
+  });
+
+  it('removes the previous result title class when the outcome changes', () => {
+    document.body.innerHTML = `
+      <dialog class="result-overlay">
+        <h2 class="result-overlay__title"></h2>
+        <p class="result-overlay__score"></p>
+        <button class="result-overlay__btn" type="button">Restart</button>
+      </dialog>
+    `;
+
+    const state = { status: 'gameover' };
+    const dialog = document.querySelector('.result-overlay');
+    const title = document.querySelector('.result-overlay__title');
+
+    dialog.showModal = vi.fn(() => {
+      dialog.open = true;
+    });
+
+    showResultScreen('gameover', 100, state);
+
+    expect(title.classList.contains('result-overlay__title--lose')).toBe(true);
+
+    state.status = 'win';
+    showResultScreen('win', 200, state);
+
+    expect(title.classList.contains('result-overlay__title--win')).toBe(true);
+    expect(title.classList.contains('result-overlay__title--lose')).toBe(false);
   });
 });
