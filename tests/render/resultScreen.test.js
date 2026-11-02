@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { showResultScreen } from '../../src/render/resultScreen.js';
+import { showResultScreen, resetResultScreen } from '../../src/render/resultScreen.js';
 
 describe('showResultScreen', () => {
   it('show the win result when status is win', () => {
@@ -192,8 +192,14 @@ describe('showResultScreen', () => {
 
     const closeListeners = addListenerSpy.mock.calls.filter(([eventName]) => eventName === 'close');
 
-    expect(cancelListeners.length).toBe(1);
-    expect(closeListeners.length).toBe(1);
+    expect(cancelListeners.length).toBeLessThanOrEqual(1);
+    expect(closeListeners.length).toBeLessThanOrEqual(1);
+
+    const cancelEvent = new Event('cancel', { cancelable: true });
+    dialog.dispatchEvent(cancelEvent);
+
+    expect(cancelEvent.defaultPrevented).toBe(true);
+    expect(typeof dialog.onclose).toBe('function');
   });
 
   it('does not reopen the result dialog after restart', () => {
@@ -217,6 +223,8 @@ describe('showResultScreen', () => {
 
     // Restart replaces the game state with a new running state.
     expect(newState.status).toBe('running');
+
+    resetResultScreen();
 
     dialog.open = false;
     dialog.showModal.mockClear();
