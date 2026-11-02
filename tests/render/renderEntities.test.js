@@ -769,25 +769,21 @@ describe('renderEntities', () => {
     expect(explosionElement2.style.transform).toBe('translate(96px, 32px)');
   });
   it('creates and positions a power-up sprite', () => {
-  const state = {
-    player: { x: 0, y: 0 },
-    enemies: [],
-    bombs: [],
-    explosions: [],
-    powerUps: [
-      { id: 'power-up-1', row: 2, col: 3, type: 'bombUp' },
-    ],
-  };
+    const state = {
+      player: { x: 0, y: 0 },
+      enemies: [],
+      bombs: [],
+      explosions: [],
+      powerUps: [{ id: 'power-up-1', row: 2, col: 3, type: 'bombUp' }],
+    };
 
-  const playfield = setupEntities(state);
+    const playfield = setupEntities(state);
 
-  renderEntities(state);
+    renderEntities(state);
 
-  const powerUp = playfield.querySelector(
-    '.sprite--power-up[data-entity-id="power-up-1"]'
-  );
+    const powerUp = playfield.querySelector('.sprite--power-up[data-entity-id="power-up-1"]');
 
-  expect(powerUp).not.toBeNull();
-  expect(powerUp?.style.transform).toBe('translate(120px, 80px)');
-});
+    expect(powerUp).not.toBeNull();
+    expect(powerUp?.style.transform).toBe('translate(120px, 80px)');
+  });
 });
