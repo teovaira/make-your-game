@@ -41,7 +41,7 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, bottomRow, col)) {
       entity.x = attemptedX;
     } else {
-      if (Math.abs(differenceY) <= 3 && isWalkable(grid, alignedRow, col)) {
+      if (Math.abs(differenceY) <= 10 && isWalkable(grid, alignedRow, col)) {
         entity.y = alignedY;
         entity.x = attemptedX;
       } else {
@@ -60,7 +60,7 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, bottomRow, col)) {
       entity.x = attemptedX;
     } else {
-      if (Math.abs(differenceY) <= 3 && isWalkable(grid, alignedRow, col)) {
+      if (Math.abs(differenceY) <= 10 && isWalkable(grid, alignedRow, col)) {
         entity.y = alignedY;
         entity.x = attemptedX;
       } else {
@@ -80,7 +80,7 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
-      if (Math.abs(differenceX) <= 3 && isWalkable(grid, row, alignedCol)) {
+      if (Math.abs(differenceX) <= 10 && isWalkable(grid, row, alignedCol)) {
         entity.x = alignedX;
         entity.y = attemptedY;
       } else {
@@ -100,7 +100,7 @@ export function moveEntity(entity, dt, direction, grid) {
     if (isWalkable(grid, row, col) && isWalkable(grid, row, rightCol)) {
       entity.y = attemptedY;
     } else {
-      if (Math.abs(differenceX) <= 3 && isWalkable(grid, row, alignedCol)) {
+      if (Math.abs(differenceX) <= 10 && isWalkable(grid, row, alignedCol)) {
         entity.x = alignedX;
         entity.y = attemptedY;
       } else {
