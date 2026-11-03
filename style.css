@@ -235,8 +235,10 @@ body {
 }
 
 .playfield__cell--exit {
-  background: var(--color-exit);
-  box-shadow: 0 0 10px 2px rgba(56, 253, 247, 0.6);
+  background-image: url('./assets/exit/exit-portal.png');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 .sprite {
