@@ -10,7 +10,6 @@ import { showPauseOverlay, hidePauseOverlay } from './render/pauseMenu.js';
 import { showResultScreen } from './render/resultScreen.js';
 import { resetResultScreen } from './render/resultScreen.js';
 
-
 const input = { direction: null, bombPressed: false };
 let state = null;
 let hadExplosions = false;
@@ -38,7 +37,7 @@ function update(_loopState, dt) {
 
   if (state.status === 'gameover' || state.status === 'win') {
     pauseLoop();
-   showResultScreen(state.status, state.score, state);
+    showResultScreen(state.status, state.score, state);
   }
 }
 

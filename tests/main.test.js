@@ -1,4 +1,3 @@
-
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -149,9 +148,7 @@ describe('main.js integration', () => {
 
   it('registers keyboard listeners', () => {
     expect(mocks.bindKeyboardListeners).toHaveBeenCalledOnce();
-    expect(mocks.bindKeyboardListeners).toHaveBeenCalledWith(
-      expect.any(Function),
-    );
+    expect(mocks.bindKeyboardListeners).toHaveBeenCalledWith(expect.any(Function));
   });
 
   it('starts the game loop with the initialized state', () => {
@@ -237,9 +234,7 @@ describe('main.js integration', () => {
   it('resumes the game when the pause dialog closes', () => {
     state.status = 'paused';
 
-    document.querySelector('.pause-overlay').dispatchEvent(
-      new Event('close'),
-    );
+    document.querySelector('.pause-overlay').dispatchEvent(new Event('close'));
 
     expect(state.status).toBe('running');
     expect(mocks.resumeLoop).toHaveBeenCalledOnce();
@@ -259,11 +254,7 @@ describe('main.js integration', () => {
     update(state, 16);
 
     expect(mocks.pauseLoop).toHaveBeenCalledOnce();
-    expect(mocks.showResultScreen).toHaveBeenCalledWith(
-      'gameover',
-      120,
-      state,
-    );
+    expect(mocks.showResultScreen).toHaveBeenCalledWith('gameover', 120, state);
   });
 
   it('shows the result screen with status, score, and state on win', () => {
@@ -274,11 +265,7 @@ describe('main.js integration', () => {
     update(state, 16);
 
     expect(mocks.pauseLoop).toHaveBeenCalledOnce();
-    expect(mocks.showResultScreen).toHaveBeenCalledWith(
-      'win',
-      120,
-      state,
-    );
+    expect(mocks.showResultScreen).toHaveBeenCalledWith('win', 120, state);
   });
 
   it('restarts the game when the result Restart button is clicked', () => {
