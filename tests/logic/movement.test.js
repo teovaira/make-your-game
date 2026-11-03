@@ -334,7 +334,7 @@ describe('moveEntity', () => {
       ];
       const entityA = {
         x: 0,
-        y: 2,
+        y: 9,
         speed: 0.1,
       };
       const dt = 100;
@@ -350,7 +350,7 @@ describe('moveEntity', () => {
       ];
       const entityA = {
         x: 20,
-        y: 2,
+        y: 9,
         speed: 0.1,
       };
       const dt = 100;
@@ -365,7 +365,7 @@ describe('moveEntity', () => {
         [{ type: 'empty' }, { type: 'wall' }],
       ];
       const entityA = {
-        x: 2,
+        x: 9,
         y: 0,
         speed: 0.1,
       };
@@ -381,7 +381,7 @@ describe('moveEntity', () => {
         [{ type: 'empty' }, { type: 'empty' }],
       ];
       const entityA = {
-        x: 2,
+        x: 9,
         y: 20,
         speed: 0.1,
       };
