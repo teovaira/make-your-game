@@ -495,7 +495,6 @@ describe('renderEntities', () => {
     createEntities(state);
     const bombElement1 = playfield.querySelector('.sprite--bomb[data-entity-id=bomb-1]');
     const bombElement2 = playfield.querySelector('.sprite--bomb[data-entity-id=bomb-2]');
-    const playerElement = playfield.querySelector('.sprite--player');
     renderEntities(state);
     expect(bombElement1.style.transform).toBe('translate(120px, 80px)');
     expect(bombElement2.style.transform).toBe('translate(200px, 160px)');
