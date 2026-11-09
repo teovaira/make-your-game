@@ -5,8 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>make-your-game (Bomberman)</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="icon" type="image/png" href="./assets/favicon-32x32.png" />
   </head>
   <body>
+    <div class="game-shell">
+      <h1>BOMBERMAN</h1>
+      <div class="scoreboard">
+        <span class="scoreboard__stat">
+          <span class="scoreboard__label">TIME</span>
+          <span class="scoreboard__timer">03:20</span>
+        </span>
+        <span class="scoreboard__stat">
+          <span class="scoreboard__label">SCORE</span>
+          <span class="scoreboard__score">0</span>
+        </span>
+        <span class="scoreboard__stat">
+          <span class="scoreboard__label">LIVES</span>
+          <span class="scoreboard__lives">3</span>
+        </span>
+      </div>
+      <main></main>
+      <dialog class="pause-overlay">
+        <h2 class="pause-overlay__title">Paused</h2>
+        <div class="pause-overlay__actions">
+          <button class="pause-overlay__btn pause-overlay__btn--continue" type="button">
+            Continue
+          </button>
+          <button class="pause-overlay__btn pause-overlay__btn--restart" type="button">
+            Restart
+          </button>
+        </div>
+      </dialog>
+      <dialog class="result-overlay">
+        <h2 class="result-overlay__title"></h2>
+        <p class="result-overlay__score"></p>
+        <button class="result-overlay__btn" type="button">Restart</button>
+      </dialog>
+    </div>
     <script type="module" src="src/main.js"></script>
   </body>
 </html>
