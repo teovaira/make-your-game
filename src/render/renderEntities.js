@@ -91,7 +91,7 @@ export function renderEntities(state) {
   playerSprite.style.transform = `translate(${state.player.x * scale}px, ${state.player.y * scale}px)`;
 
   for (const enemy of state.enemies) {
-    let enemyElement = enemySprites.get(enemy.id);
+    const enemyElement = enemySprites.get(enemy.id);
     if (enemy.alive === false) {
       if (enemyElement) {
         enemyElement.remove();
