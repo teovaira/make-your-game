@@ -7,8 +7,8 @@ import {
 } from '../../src/logic/collision.js';
 import { TILE_SIZE_PX } from '../../src/constants.js';
 
-// collision.js calls addScore when an enemy dies. Stubbed because score.js has no addScore on
-// this branch, and these tests are about what the blast does, not about scoring.
+// Mock addScore to isolate collision behavior from scoring logic.
+// Scoring interactions are tested separately in collision.score.test.js.
 vi.mock('../../src/logic/score.js', () => ({ addScore: vi.fn() }));
 
 describe('isColliding', () => {
