@@ -221,7 +221,6 @@ describe('showResultScreen', () => {
 
     showResultScreen('gameover', 100, oldState);
 
-    // Restart replaces the game state with a new running state.
     expect(newState.status).toBe('running');
 
     resetResultScreen();
