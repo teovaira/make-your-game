@@ -28,6 +28,8 @@ function update(_loopState, dt) {
 
   stepGame(state, dt, input);
 
+  // Update the grid only while explosions are active or have just ended,
+  // avoiding unnecessary DOM updates on frames without grid changes.
   const hasExplosions = state.explosions.length > 0;
   if (hasExplosions || hadExplosions) renderGrid(state.grid);
   hadExplosions = hasExplosions;
