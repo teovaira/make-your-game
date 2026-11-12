@@ -105,7 +105,7 @@ describe('updateScoreboard', () => {
       player: { livesRemaining: 3 },
     };
     updateScoreboard(state);
-    const observer = new MutationObserver(() => {});
+    const observer = new window.MutationObserver(() => {});
     observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     updateScoreboard(state);
     expect(observer.takeRecords()).toHaveLength(0);
@@ -123,7 +123,7 @@ describe('updateScoreboard', () => {
       player: { livesRemaining: 3 },
     };
     updateScoreboard(state);
-    const observer = new MutationObserver(() => {});
+    const observer = new window.MutationObserver(() => {});
     observer.observe(document.querySelector('.scoreboard__timer'), {
       childList: true,
       characterData: true,
