@@ -15,7 +15,7 @@ export const BOMB_FUSE_MS = 3000; // StrategyWiki: 3.0s fuse — not the commonl
 export const EXPLOSION_DURATION_MS = 500;
 
 // Movement speeds are gameplay tuning values rather than researched constants.
-// Keep speed * MAX_DELTA_MS under TILE_SIZE_PX to prevent skipping collision checks.
+// Keep speed * MAX_DELTA_MS under TILE_SIZE_PX so a single frame cannot carry an entity past a wall.
 export const PLAYER_SPEED = 0.15; // px/ms — crosses one 40px tile in ~267ms
 export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player by design
 
