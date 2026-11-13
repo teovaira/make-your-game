@@ -8,6 +8,10 @@ The main technical focus is responsive gameplay and performance-conscious render
 
 For the complete project requirements, see [PRD.md](PRD.md).
 
+For development and contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+For a history of notable project changes, see [CHANGELOG.md](CHANGELOG.md).
+
 ## Features
 
 - **Procedurally generated board:** A 13-column × 11-row grid containing indestructible walls, destructible blocks, enemies, and a hidden exit.
@@ -67,17 +71,17 @@ The game ends when the player runs out of lives or the timer reaches zero. If a 
 Clone the repository and enter the project directory:
 
 ```bash
-git clone <repository-url>
+git clone https://platform.zone01.gr/git/tvairakt/make-your-game.git
 cd make-your-game
 ```
 
 Install the development dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
-Replace `<repository-url>` with the actual Git repository URL.
+Using `npm ci` installs dependencies according to the committed `package-lock.json`, providing a reproducible development setup.
 
 ### Running the Game
 
@@ -96,6 +100,8 @@ http://localhost:8000
 ```
 
 The browser loads `index.html`, which imports the JavaScript application from `src/main.js`.
+
+Because the game uses JavaScript ES modules, it should be served over HTTP rather than opened directly through `file://`.
 
 ## Technology Stack
 
@@ -116,39 +122,43 @@ All development tools are installed as development dependencies and are not requ
 
 ```text
 make-your-game/
-├── assets/                  # Game sprites and visual assets
+├── assets/                   # Game sprites and visual assets
 ├── src/
 │   ├── input/
-│   │   └── keyboard.js      # Keyboard input handling
+│   │   └── keyboard.js       # Keyboard input handling
 │   ├── logic/
-│   │   ├── bombs.js         # Bomb placement and explosions
-│   │   ├── collision.js     # Collision detection and interactions
-│   │   ├── enemies.js       # Enemy AI and behavior
-│   │   ├── game.js          # Game logic orchestration
-│   │   ├── movement.js      # Entity movement
-│   │   ├── powerups.js      # Power-up collection and effects
-│   │   ├── respawn.js       # Player respawning
-│   │   └── score.js         # Scoring and win/loss conditions
+│   │   ├── bombs.js          # Bomb placement and explosions
+│   │   ├── collision.js      # Collision detection and interactions
+│   │   ├── enemies.js        # Enemy AI and behavior
+│   │   ├── game.js           # Game logic orchestration
+│   │   ├── movement.js       # Entity movement
+│   │   ├── powerups.js       # Power-up collection and effects
+│   │   ├── respawn.js        # Player respawning
+│   │   └── score.js          # Scoring and win/loss conditions
 │   ├── render/
-│   │   ├── pauseMenu.js     # Pause dialog
+│   │   ├── pauseMenu.js      # Pause dialog
 │   │   ├── renderEntities.js # Entity sprite rendering
-│   │   ├── renderGrid.js    # Grid DOM creation and updates
-│   │   ├── resultScreen.js  # Win and game-over dialog
-│   │   └── scoreboard.js    # Scoreboard updates
-│   ├── constants.js         # Shared gameplay configuration
-│   ├── loop.js              # Animation frame scheduling
-│   ├── main.js              # Application initialization and integration
-│   └── state.js             # Initial state and board generation
-├── tests/                   # Automated tests
-├── index.html               # Application entry point
-├── style.css                # Application styles
-├── eslint.config.js         # ESLint configuration
-├── vitest.config.js         # Vitest configuration
-├── .prettierrc              # Prettier configuration
-├── package.json             # Development scripts and dependencies
-├── PRD.md                   # Product requirements
-├── README.md                # Project documentation
-└── LICENSE                  # MIT License
+│   │   ├── renderGrid.js     # Grid DOM creation and updates
+│   │   ├── resultScreen.js   # Win and game-over dialog
+│   │   └── scoreboard.js     # Scoreboard updates
+│   ├── constants.js          # Shared gameplay configuration
+│   ├── loop.js               # Animation frame scheduling
+│   ├── main.js               # Application initialization and integration
+│   └── state.js              # Initial state and board generation
+├── tests/                    # Automated tests
+├── index.html                # Application entry point
+├── style.css                 # Application styles
+├── eslint.config.js          # ESLint configuration
+├── vitest.config.js          # Vitest configuration
+├── .prettierrc               # Prettier configuration
+├── package.json              # Development scripts and dependencies
+├── package-lock.json         # Locked dependency versions
+├── AGENTS.md                 # Instructions for AI coding tools
+├── PRD.md                    # Product requirements
+├── CONTRIBUTING.md           # Contribution and development guidelines
+├── CHANGELOG.md              # Notable project changes
+├── README.md                 # Project documentation
+└── LICENSE                   # MIT License
 ```
 
 ### Architecture
@@ -258,6 +268,8 @@ The configured code conventions include ES modules, semicolons, single quotes, t
 
 The project follows separation-of-concerns principles by keeping application logic, input handling, state management, and rendering in separate modules.
 
+For detailed coding standards, commit conventions, TDD rules, and the Pull Request process, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Implementation Status
 
 The core game systems, DOM rendering, UI dialogs, and main application integration have been implemented and are covered by automated tests.
@@ -266,10 +278,10 @@ Performance verification, final accessibility checks, and complete playtesting r
 
 For detailed acceptance criteria and project milestones, see [PRD.md](PRD.md).
 
+For notable changes introduced during development, see [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
 
-Copyright © 2026 tvairakt, vxanthio, elgeorgiou.
-
-See [LICENSE](LICENSE) for the complete license terms.
+See the [LICENSE](LICENSE) file for the complete license terms.
