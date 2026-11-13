@@ -21,7 +21,7 @@ The development environment requires:
 - A modern Chromium-based browser for gameplay testing and performance profiling.
 - A code editor, such as Visual Studio Code.
 
-The game runs directly in the browser and does not require a frontend framework, game engine, application backend, or build process.
+The game runs in the browser and does not require a frontend framework, game engine, application backend, or build process.
 
 ### Setting Up the Project
 
@@ -49,6 +49,8 @@ python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000` in your browser.
+
+The game uses JavaScript ES modules, so it should be served over HTTP rather than opened directly through `file://`.
 
 ## 2. Project Architecture
 
@@ -82,13 +84,17 @@ The repository uses `main`, `develop`, and working branches.
 
 ### Branch Responsibilities
 
-- **`main`** represents the stable submission branch.
+- **`main`** is reserved for the final, stable project submission.
 - **`develop`** is the integration branch for reviewed changes.
 - **Working branches** contain new features, bug fixes, tests, documentation, or other focused development work.
 
-Direct pushes to the protected `develop` branch are not permitted.
+Direct commits and pushes to `develop` and `main` are not permitted as part of the team's development workflow.
 
-Changes should be submitted through Pull Requests targeting `develop`.
+Every change must reach `develop` through a Pull Request.
+
+Every Pull Request requires review and approval from a teammate other than its author.
+
+Contributors must not merge their own Pull Requests, even when the repository interface technically allows it.
 
 ### Branch Naming
 
@@ -141,26 +147,49 @@ If merge conflicts occur, resolve them carefully, review the affected files, and
 
 Avoid rewriting shared branch history without coordinating with the team.
 
+### Final Integration into Main
+
+The `main` branch must remain untouched during regular development.
+
+At final submission, `develop` is merged into `main` exactly once, using a direct merge rather than a Pull Request.
+
+This is an explicitly agreed exception to the regular Pull Request workflow because all changes entering `develop` have already undergone review.
+
+The final merge must:
+
+- Take place with the team present.
+- Include only changes that have already passed the required review process.
+- Be performed after all automated tests pass.
+- Be performed only when ESLint reports no errors.
+- Be performed after the final Chrome DevTools performance audit has passed.
+
+No contributor should modify `main` before the agreed final integration.
+
 ## 4. Commit Guidelines
 
-The project follows the [Conventional Commits](https://www.conventionalcommits.org/) convention.
+The project follows the [Conventional Commits](https://www.conventionalcommits.org/) convention with additional team-specific rules.
 
-Use the following format:
+Use one of the following formats:
 
 ```text
 type: short description
+type(scope): short description
 ```
+
+The optional scope identifies the affected module or area of the project.
 
 Common commit types:
 
-| Type       | Purpose                                                     |
-| ---------- | ----------------------------------------------------------- |
-| `feat`     | Introduces new functionality                                |
-| `fix`      | Corrects a bug                                              |
-| `test`     | Adds or updates tests                                       |
-| `refactor` | Improves internal code without changing intended behavior   |
-| `docs`     | Updates documentation or comments                           |
-| `chore`    | Updates configuration, dependencies, or development tooling |
+| Type       | Purpose                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `feat`     | Introduces new functionality                                                              |
+| `fix`      | Corrects a bug                                                                            |
+| `test`     | Adds or updates automated tests                                                           |
+| `refactor` | Improves internal code without changing intended behavior                                 |
+| `docs`     | Updates documentation files, such as README, CONTRIBUTING, CHANGELOG, PRD, or AGENTS      |
+| `chore`    | Updates configuration, dependencies, development tooling, or comments only in `.js` files |
+
+For this repository, comment-only changes in JavaScript files must use `chore:`, not `docs:`.
 
 Examples:
 
@@ -169,8 +198,10 @@ feat: add enemy movement behavior
 fix: prevent duplicate bomb placement
 test: cover respawn protection
 refactor: simplify entity rendering
-docs: clarify game loop comments
-chore: update development configuration
+docs: update project README
+chore: clarify game loop comments
+fix(render): prevent duplicate sprites
+fix(deps): restore development dependencies
 ```
 
 Commit guidelines:
@@ -178,6 +209,7 @@ Commit guidelines:
 - Keep commits small and logically focused.
 - Use descriptive messages that explain the purpose of the change.
 - Avoid combining unrelated modifications in one commit.
+- Keep failing tests and their implementations in separate commits, as required by the TDD workflow.
 - Do not commit generated dependencies, temporary files, or local development artifacts.
 - Review staged changes before committing.
 
@@ -185,21 +217,26 @@ Use `git status` and `git diff --staged` to verify exactly what will be committe
 
 ## 5. Test-Driven Development
 
-The project's development roadmap follows a test-driven development (TDD) workflow for applicable gameplay changes.
+The project follows a strict test-driven development (TDD) workflow for all changes that introduce or modify executable behavior.
 
-The expected cycle is:
+The required cycle is:
 
-1. Write an automated test describing the intended behavior.
+1. Write one failing test for one intended behavior.
 2. Run the test and confirm that it fails for the expected reason.
-3. Commit the test.
-4. Implement the minimum functionality required to pass.
-5. Run the relevant tests.
-6. Commit the implementation.
-7. Refactor when appropriate, keeping the tests passing.
+3. Commit the failing test separately using `test:`.
+4. Write the minimum implementation needed to make the test pass.
+5. Run the relevant tests and confirm that they pass.
+6. Commit the implementation separately using `feat:` or `fix:`.
+7. Refactor only when the tests pass, using a separate `refactor:` commit.
 
-Keep test and implementation commits separate when following this cycle.
+The following rules are mandatory:
 
-Documentation-only changes and other tasks that do not introduce executable behavior do not require artificial failing tests.
+- Never write implementation code before its corresponding failing test.
+- Never combine the failing test and its implementation in the same commit.
+- Never refactor while the relevant tests are failing.
+- Keep each TDD cycle focused on one behavior.
+
+Changes that do not affect executable behavior, such as documentation updates, comment-only changes, and formatting, do not require artificial failing tests.
 
 ### Writing Tests
 
@@ -268,6 +305,8 @@ Keep comments accurate when code behavior changes. Remove or update outdated com
 
 Use JSDoc when it meaningfully clarifies a function's parameters, return values, or contract. JSDoc is not required for every function.
 
+Comment-only JavaScript changes should use the `chore:` commit type, according to the team's commit conventions.
+
 ## 7. HTML and CSS Standards
 
 The project uses semantic HTML and CSS-based rendering.
@@ -295,15 +334,44 @@ The project does not use Canvas, WebGL, or external rendering engines.
 
 Game entities are rendered as DOM elements.
 
-For frequently updated entity positions:
+The following rendering rules must be followed:
 
-- Prefer CSS transforms over layout-affecting position changes.
-- Avoid unnecessary DOM creation and removal.
-- Reuse existing elements when practical.
+- Position moving game elements using CSS `transform`.
+- Use `opacity` for fading effects.
+- Never animate `top`, `left`, `width`, `height`, or `margin` for moving game entities.
+- Reuse existing DOM elements instead of unnecessarily creating and removing them.
 - Avoid unnecessary updates to unchanged UI values.
-- Use `will-change` selectively rather than applying it to the entire board.
+- Keep DOM writes and layout-affecting operations out of frequently executed code wherever possible.
 
-Changes to rendering behavior should be checked for performance regressions.
+### Compositor Layer Management
+
+Apply `will-change: transform` only to:
+
+- `.sprite--player`
+- `.sprite--enemy`
+- `.sprite--explosion`
+
+Do not apply `will-change: transform` to the entire board, individual grid tiles, or scoreboard elements.
+
+Unnecessary compositor layers can increase memory usage and harm performance.
+
+### Overlay Structure
+
+The following elements must be siblings of `.playfield`, not descendants:
+
+- `.pause-overlay`
+- `.result-overlay`
+- `.scoreboard`
+
+This structure avoids positioning problems caused by transformed ancestors establishing containing blocks for fixed-position descendants.
+
+### Responsive Layout
+
+Do not use `transform: scale` on `.game-shell` for responsive sizing.
+
+Adjust the `--tile-size` CSS custom property instead so that the board, sprites, and related measurements scale consistently.
+
+Changes to rendering or layout must preserve these constraints and be checked for performance regressions.
 
 ## 8. Performance Requirements
 
@@ -311,33 +379,62 @@ Browser rendering performance is a central requirement of this project.
 
 The target is smooth gameplay at **60 FPS**, with minimal dropped frames, unnecessary painting, and excessive compositor-layer creation.
 
-Contributors should preserve:
+### Game Loop and Timing
 
-- A single active `requestAnimationFrame` loop.
-- Delta-time-based movement and timers.
-- Correct pause, resume, and restart behavior.
-- Limited simulation jumps after interrupted frames.
-- Efficient DOM updates.
-- Reasonable compositor-layer usage.
+The following rules must be preserved:
 
-Performance-sensitive changes should be inspected with Chrome DevTools.
+- Use a single active `requestAnimationFrame` loop for gameplay.
+- Do not use `setInterval` or `setTimeout` for gameplay updates or game timers.
+- Drive gameplay timers and movement from the game loop's delta time (`dt`).
+- Calculate movement using `speed * dt`, never a fixed movement amount per frame.
+- Preserve correct pause, resume, and restart behavior.
+- Clamp excessive frame deltas to prevent large simulation jumps after interrupted frames.
+- Avoid creating duplicate animation-frame chains.
 
-Relevant tools include:
+### Rendering Performance
 
-- The Performance panel and Frames track.
-- Frame rendering statistics.
+Contributors must:
+
+- Minimize unnecessary DOM updates.
+- Reuse existing DOM elements when possible.
+- Position moving entities using CSS transforms.
+- Avoid layout-triggering animations.
+- Restrict compositor-layer promotion to the elements defined in Section 7.
+- Preserve efficient rendering behavior during gameplay.
+
+### Performance Verification
+
+Any change affecting rendering or the game loop must be checked using Chrome DevTools before merging.
+
+The required checks include:
+
+- The Performance panel's Frames track.
 - Paint flashing.
-- Layer borders and layer inspection.
+- Layer borders and compositor-layer inspection.
 
-Passing automated tests does not, by itself, prove that the game meets its frame-rate targets.
+Contributors must investigate unnecessary painting, excessive layer creation, and dropped frames.
+
+Automated tests cannot establish frame-rate compliance on their own.
+
+Passing automated tests does not, by itself, prove that the game meets its performance targets.
 
 See [PRD.md](PRD.md) for the detailed performance acceptance criteria.
 
 ## 9. Running Project Checks
 
-Before opening or updating a Pull Request, run the relevant automated checks.
+Before requesting review for a Pull Request, contributors must run all three required checks:
+
+```bash
+npm test
+npm run lint
+npm run format:check
+```
+
+All three checks must pass before the Pull Request is considered ready for review.
 
 ### Automated Tests
+
+Run the full test suite:
 
 ```bash
 npm test
@@ -350,6 +447,8 @@ npm run test:watch
 ```
 
 ### ESLint
+
+Run the project's lint checks:
 
 ```bash
 npm run lint
@@ -383,6 +482,8 @@ npx prettier --write path/to/file
 git diff --check
 ```
 
+This additional check helps identify whitespace errors in tracked changes.
+
 ### Dependency Security
 
 To inspect known dependency vulnerabilities:
@@ -397,24 +498,31 @@ Avoid applying potentially breaking dependency upgrades without assessing their 
 
 ### Handling Check Failures
 
-Investigate failing checks before requesting a merge.
+Investigate and resolve failing checks before requesting review.
 
-If a failure is unrelated to the proposed change, document the existing issue in the Pull Request so reviewers can distinguish it from newly introduced problems.
+If a failure is unrelated to the proposed change, document the existing issue and coordinate its resolution with the team.
 
-Do not describe a failing check as successful or bypass project quality requirements without team agreement.
+An existing failure does not automatically exempt a Pull Request from the requirement that all three checks pass.
+
+Do not describe a failing check as successful or bypass project quality requirements without an explicit team decision.
 
 ## 10. Pull Request Guidelines
 
-All changes targeting the protected `develop` branch should be proposed through a Pull Request.
+Every change entering `develop` must be submitted through a Pull Request.
 
-### Before Opening a Pull Request
+Direct commits to `develop` or `main` are not permitted.
+
+### Before Requesting Review
 
 - Confirm that the changes are focused and relevant.
-- Review the modified files.
-- Run the applicable automated tests and quality checks.
+- Review all modified files.
+- Run `npm test` and confirm that all tests pass.
+- Run `npm run lint` and confirm that linting passes.
+- Run `npm run format:check` and confirm that formatting passes.
 - Check for unintended formatting changes.
 - Update documentation when behavior or public interfaces change.
-- Make sure the working branch is appropriately synchronized with `develop`.
+- Keep the working branch synchronized with `develop` where appropriate.
+- If the change affects rendering or the game loop, perform the required Chrome DevTools checks.
 
 ### Pull Request Description
 
@@ -429,20 +537,43 @@ Include screenshots or other evidence when visual changes would benefit from the
 
 ### Code Review
 
-Pull Requests require the review and approval specified by the repository's branch protection rules.
+Every Pull Request must be reviewed and approved by at least one teammate other than its author.
+
+The author must not merge their own Pull Request.
 
 Reviewers should check:
 
 - Correctness and alignment with project requirements.
 - Code readability and maintainability.
+- Compliance with the required TDD workflow for behavioral changes.
 - Test coverage for changed behavior.
 - Consistency with the existing architecture.
 - Potential rendering or performance regressions.
 - Documentation accuracy.
+- Successful completion of the required quality checks.
+
+For rendering or game loop changes, reviewers must also ensure that Chrome DevTools performance verification has been completed.
 
 Address review feedback before merging.
 
-The merge should be performed only when the required approvals and repository checks are satisfied.
+A Pull Request may be merged only after the required approval has been granted and all applicable quality and performance checks have passed.
+
+The repository interface allowing a merge does not override the team's review requirements.
+
+### Final Submission
+
+At the end of development, `develop` is merged directly into `main` exactly once.
+
+No Pull Request is required for this final promotion because the changes in `develop` have already been reviewed individually.
+
+The final merge must take place with the team present and only after:
+
+- The full automated test suite passes.
+- ESLint is clean.
+- The final Chrome DevTools performance audit passes.
+- The team agrees that the project is ready for submission.
+
+Until that point, `main` must remain unchanged.
 
 ## 11. Documentation Changes
 
@@ -450,13 +581,14 @@ Keep project documentation aligned with the actual implementation.
 
 The main documentation files serve different purposes:
 
-| File              | Purpose                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| `README.md`       | Project overview, setup, gameplay, and technical introduction |
-| `PRD.md`          | Requirements and acceptance criteria                          |
-| `CONTRIBUTING.md` | Development workflow and contribution guidelines              |
-| `CHANGELOG.md`    | Notable changes across project versions                       |
-| `LICENSE`         | Software licensing terms                                      |
+| File              | Purpose                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `README.md`       | Project overview, setup, gameplay, and technical introduction        |
+| `PRD.md`          | Requirements and acceptance criteria                                 |
+| `AGENTS.md`       | Project setup, build, test, and run instructions for AI coding tools |
+| `CONTRIBUTING.md` | Development workflow and contribution guidelines                     |
+| `CHANGELOG.md`    | Notable changes in unreleased development and published versions     |
+| `LICENSE`         | Software licensing terms                                             |
 
 Documentation should be accurate, concise, clearly structured, and written in professional English.
 
