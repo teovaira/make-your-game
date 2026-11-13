@@ -10,8 +10,8 @@ import {
 } from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
-// Mock scoring and movement dependencies to isolate stepGame's behavior
-// and verify game logic without relying on their implementations.
+// Mock score.js and movement.js so each test can set the win/lose results
+// and check the order in which stepGame calls its dependencies.
 vi.mock('../../src/logic/score.js', () => ({
   addScore: vi.fn(),
   loseLife: vi.fn(),
