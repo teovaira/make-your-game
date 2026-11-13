@@ -4,7 +4,7 @@ import { updateEnemies } from '../../src/logic/enemies.js';
 import { isWalkable, moveEntity } from '../../src/logic/movement.js';
 import { CHASER_WANDER_CHANCE, TILE_SIZE_PX } from '../../src/constants.js';
 
-// Mock movement functions to isolate enemy AI decisions from movement and collision logic.
+// Mock movement functions to isolate enemy AI decisions from how movement handles walls.
 vi.mock('../../src/logic/movement.js', () => ({
   moveEntity: vi.fn(),
   isWalkable: vi.fn(),
