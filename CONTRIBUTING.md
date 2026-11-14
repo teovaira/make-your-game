@@ -377,7 +377,7 @@ Changes to rendering or layout must preserve these constraints and be checked fo
 
 Browser rendering performance is a central requirement of this project.
 
-The target is smooth gameplay at **60 FPS**, with minimal dropped frames, unnecessary painting, and excessive compositor-layer creation.
+The requirement is 60 FPS with zero dropped frames.
 
 ### Game Loop and Timing
 
@@ -397,6 +397,7 @@ Contributors must:
 
 - Minimize unnecessary DOM updates.
 - Reuse existing DOM elements when possible.
+- Code that runs on every frame (the update and render path) must not create new objects or arrays. Reuse existing ones. New objects are only created on game events, such as placing a bomb, an explosion, or a power-up appearing.
 - Position moving entities using CSS transforms.
 - Avoid layout-triggering animations.
 - Restrict compositor-layer promotion to the elements defined in Section 7.
@@ -404,7 +405,7 @@ Contributors must:
 
 ### Performance Verification
 
-Any change affecting rendering or the game loop must be checked using Chrome DevTools before merging.
+A change that touches rendering or the game loop is merged only after a Chrome DevTools recording during play, pause and resume shows no dropped frames.
 
 The required checks include:
 
