@@ -28,6 +28,8 @@ function update(_loopState, dt) {
 
   stepGame(state, dt, input);
 
+ // Explosions can change the grid by destroying soft blocks or revealing the exit.
+// Re-render during explosions and once after they end to reflect those changes.
   const hasExplosions = state.explosions.length > 0;
   if (hasExplosions || hadExplosions) renderGrid(state.grid);
   hadExplosions = hasExplosions;

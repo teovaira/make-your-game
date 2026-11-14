@@ -10,9 +10,8 @@ import {
 } from '../../src/logic/score.js';
 import { BOMB_FUSE_MS, EXPLOSION_DURATION_MS, SPAWN_PROTECTION_MS } from '../../src/constants.js';
 
-// score.js and movement.js are Vasiliki's and still empty stubs on this branch, yet stepGame
-// imports from them directly, and so do collision.js and enemies.js. They are replaced here so
-// these tests stay about the order stepGame calls things in, not about how the stubs behave.
+// Mock score.js and movement.js so each test can set the win/lose results
+// and check the order in which stepGame calls its dependencies.
 vi.mock('../../src/logic/score.js', () => ({
   addScore: vi.fn(),
   loseLife: vi.fn(),

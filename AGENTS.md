@@ -1,10 +1,10 @@
 ## Setup
 
-`npm install -D vitest jsdom eslint @eslint/js prettier`
+`npm ci`
 
 ## Build
 
-None — no build step. Open `index.html` directly, or serve statically (e.g. VS Code Live Server).
+None — no build step. The game uses JavaScript ES modules and must be served over HTTP rather than opened directly through `file://`.
 
 ## Test
 
@@ -20,4 +20,10 @@ None — no build step. Open `index.html` directly, or serve statically (e.g. VS
 
 ## Run
 
-Open `index.html` in a Chromium-based browser, or serve the project root with any static file server.
+Serve the project root using a static HTTP server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000` in a Chromium-based browser.

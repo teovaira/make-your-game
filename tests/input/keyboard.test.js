@@ -190,7 +190,8 @@ test('onChange is also called for a change to another action while bomb stays he
 
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
 
-  // So a call is not a bomb press on its own: a caller has to compare bomb with its last value.
+  // An onChange call does not indicate a new bomb press.
+  // Use consumePress('bomb') to detect one-shot actions.
   expect(onChange).toHaveBeenCalledTimes(1);
   expect(onChange.mock.calls[0][0].bomb).toBe(true);
 });

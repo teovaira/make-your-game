@@ -21,6 +21,8 @@ export function showResultScreen(status, score, state) {
     result.classList.add('result-overlay__title--lose');
   }
 
+  // Keep the result dialog open until the game is reset.
+  // Prevent cancellation and reopen it if it closes while the game has ended.
   resultDialog.oncancel = (event) => {
     event.preventDefault();
   };

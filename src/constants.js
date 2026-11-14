@@ -14,9 +14,8 @@ export const MAX_DELTA_MS = 100;
 export const BOMB_FUSE_MS = 3000; // StrategyWiki: 3.0s fuse — not the commonly-cited 2500
 export const EXPLOSION_DURATION_MS = 500;
 
-// Tuning values, not researched — no source pins an exact number, it's a feel decision.
-// Retune once Phase 2 movement is testable in-browser; the speed * dt scaling won't change.
-// Keep speed * MAX_DELTA_MS under TILE_SIZE_PX (see MAX_DELTA_MS).
+// Movement speeds are gameplay tuning values rather than researched constants.
+// Keep speed * MAX_DELTA_MS under TILE_SIZE_PX so a single frame cannot carry an entity past a wall.
 export const PLAYER_SPEED = 0.15; // px/ms — crosses one 40px tile in ~267ms
 export const ENEMY_SPEED = 0.1; // px/ms — ~400ms/tile, slower than the player by design
 
