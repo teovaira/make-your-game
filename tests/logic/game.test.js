@@ -99,8 +99,8 @@ describe('stepGame', () => {
     expect(state.bombs).toHaveLength(0);
   });
 
-  // main.js reads the pause press and the bomb press in the same frame, so a bomb press can
-  // arrive in a frame where the game is already paused or over.
+  // Nothing stops a caller from handing a bomb press to a game that is paused or over, so
+  // stepGame has to ignore it.
   it('ignores a bomb press when the game is not running', () => {
     const state = initGameState();
     state.status = 'paused';
@@ -110,8 +110,8 @@ describe('stepGame', () => {
     expect(state.bombs).toHaveLength(0);
   });
 
-  // main.js may still call stepGame on the frame it reads a pause press or after the game has
-  // ended; without a guard, the clock would keep running and a later loss could overwrite a win.
+  // Nothing stops a caller from stepping a game that is not running; without the status guard,
+  // the clock would keep running and a later loss could overwrite a win.
   it.each(['idle', 'paused', 'gameover', 'win'])('leaves a %s game untouched', (status) => {
     vi.mocked(checkLoseCondition).mockReturnValue(true);
     const state = initGameState();
