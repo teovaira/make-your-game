@@ -33,10 +33,10 @@ describe('updateEnemies', () => {
     expect(state.enemies.map(({ x, y, row, col }) => ({ x, y, row, col }))).toEqual(before);
   });
 
-  // Blast kills read row/col, and moveEntity only writes x/y, so a walking enemy would never
-  // die unless its tile follows its sprite. The centre decides, because the tile holding most
-  // of the sprite is the one a flame should hit; the top-left corner would name a different
-  // tile for the second half of every tile it crosses.
+  // Blast kills read row/col, so a walking enemy would never die unless its tile follows its
+  // sprite. The centre decides, because the tile holding most of the sprite is the one a flame
+  // should hit; the top-left corner would name a different tile for the second half of every
+  // tile it crosses.
   it('syncs row and col to the tile under the sprite centre', () => {
     const state = initGameState();
     const enemy = state.enemies[0];
