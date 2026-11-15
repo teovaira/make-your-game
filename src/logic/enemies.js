@@ -1,5 +1,3 @@
-// Owner: Theo. Calls Vasiliki's moveEntity/isWalkable from movement.js.
-
 import { CHASER_WANDER_CHANCE, TILE_SIZE_PX } from '../constants.js';
 import { isWalkable, moveEntity } from './movement.js';
 
