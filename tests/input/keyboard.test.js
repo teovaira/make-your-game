@@ -257,8 +257,8 @@ test('getKeysPressed returns the same live object that key events update', () =>
 
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowUp' }));
 
-  // toEqual elsewhere can't tell a copy from the original; a copy per call would allocate
-  // every frame, since the loop polls this once per frame.
+  // toEqual elsewhere can't tell a copy from the original; a copy per call would allocate on
+  // every poll, and callers are meant to poll once per frame.
   expect(getKeysPressed()).toBe(keys);
   expect(keys.up).toBe(true);
 });
