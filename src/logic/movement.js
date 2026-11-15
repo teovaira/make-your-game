@@ -12,12 +12,6 @@ export function isWalkable(grid, row, col) {
   if (grid[row][col].type === 'exit') {
     return true;
   }
-  if (grid[row][col].type === 'wall') {
-    return false;
-  }
-  if (grid[row][col].type === 'soft') {
-    return false;
-  }
   return false;
 }
 
