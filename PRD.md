@@ -103,7 +103,7 @@ _Optional stretch (not required):_ Remote detonator, Kick, Bomb-pass, Block-pass
 
 **Win / lose conditions**
 
-- **Win a stage:** destroy all enemies, then reach the exit (hidden under a soft block; opens only once all enemies are cleared).
+- **Win a stage:** destroy all enemies, then reach the exit (hidden under a soft block; reaching it wins only once all enemies are cleared).
 - **Lose:** lives reach zero, or the stage countdown timer expires.
 - If a win and a loss happen in the same frame (for example, dying on the exit as the last enemy dies, or the timer expiring on arrival), the loss counts.
 - Scope: one level is sufficient for the deliverable; additional levels are optional.
@@ -196,7 +196,7 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 **Tooling (dev-time only, never a runtime dependency):**
 
 - No build step — the shipped game must be served over HTTP using a static server (for example, `python3 -m http.server 8000`) because browsers restrict ES module loading from `file://`.
-- Node.js is used only for team tooling: **Vitest + jsdom** (unit tests), ESLint, Prettier, optional local dev server.
+- Node.js is used only for team tooling: **Vitest + jsdom** (unit tests), ESLint, Prettier. It is never needed to run the game, which only needs a static file server.
 - **Testability rule:** game logic (grid, bombs, blast propagation, collision, scoring, timers) is written as **pure functions taking `dt` as a parameter**, engine-agnostic and testable with no DOM and no timers. The rAF loop and DOM renderer stay a thin, separately-tested shell. Target: the large majority of logic testable without touching rAF.
 - **Vitest gotcha to document:** jsdom implements `requestAnimationFrame` with a real `setInterval`, so a loop test on the real clock can pass for the wrong reason. Set `fakeTimers.toFake` explicitly to include `requestAnimationFrame`, `cancelAnimationFrame`, and `performance`. On the installed Vitest 5.0.0 these are already faked by default, so the explicit list guards against a future default change. Call `vi.useFakeTimers()` in each test, use `vi.advanceTimersToNextFrame()` to step one frame, and restore with `vi.useRealTimers()` in `afterEach`.
 
@@ -217,7 +217,7 @@ _Note: exact per-stage time limit and pillar spacing are conventions, not author
 | Garbage-collection pauses from per-frame allocations                      | Enforce object reuse pattern in loop-critical code during review; audit in the performance phase                                                                                                            |
 | Bomb chain-reaction logic causes an unbounded loop / long task            | Each chained detonation removes one bomb, so the chain ends after at most as many steps as there are bombs; a test covers two bombs each inside the other's blast. Still profile with several bombs chained |
 | Tests silently pass because rAF isn't actually faked                      | Explicit `fakeTimers.toFake` config (§8); verify fake-timer behavior in the installed Vitest version                                                                                                        |
-| Team member unfamiliarity with rendering pipeline concepts                | Reference the shared research summary and the source-audit document before implementation begins                                                                                                            |
+| Team member unfamiliarity with rendering pipeline concepts                | Read the MDN and Chrome for Developers references in §12 and practice on the DevTools jank demo before implementation begins                                                                                |
 
 ## 11. Milestones
 
@@ -239,5 +239,3 @@ High-level phases only.
 - Chrome DevTools Jank Sample — [demo](https://googlechrome.github.io/devtools-samples/jank/) _(still maintained; use to practice reading the panel)_
 - Super Bomberman mechanics — [Wikipedia](https://en.wikipedia.org/wiki/Super_Bomberman), [StrategyWiki gameplay](https://strategywiki.org/wiki/Super_Bomberman/Gameplay)
 - zone01 platform — internal good-practices / game-performance reference doc _(reviewed in full)_
-- Team's internal research summary: _Building a Vanilla DOM-Based 60 FPS Browser Game_
-- Team's source audit: _Bomberman DOM Game (zone01): 2026 PRD and Roadmap Verification Audit_
