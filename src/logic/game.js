@@ -12,8 +12,9 @@ import { checkLoseCondition, checkWinCondition, loseLife, tickTimer } from './sc
 // frame's. Bombs tick before any new one is placed, so a bomb dropped this frame starts its
 // fuse next frame.
 export function stepGame(state, dt, input) {
-  // main.js may still call this on the frame it reads a pause press or after the game has ended;
-  // returning here keeps the clock stopped and stops a later loss from overwriting a win.
+  // main.js stops the loop on pause and game end, so this guard is a safety net for any caller
+  // that still steps a paused or finished game: without it the clock would keep running and a
+  // later loss could overwrite a win.
   if (state.status !== 'running') {
     return;
   }
