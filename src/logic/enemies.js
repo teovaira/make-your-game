@@ -10,9 +10,9 @@ const DIRECTIONS = Object.freeze([
   Object.freeze({ name: 'right', opposite: 'left', dRow: 0, dCol: 1 }),
 ]);
 
-// Blast kills read row/col but movement only writes x/y, so the tile is re-derived from the
-// sprite centre: between two tiles, the one holding most of the sprite is the one a flame
-// should hit.
+// moveEntity syncs row/col after its own moves, but the arrival snap writes x/y directly, so
+// the tile is re-derived from the sprite centre here. Blast kills read row/col, and between
+// two tiles the one holding most of the sprite is the one a flame should hit.
 function syncTile(enemy) {
   enemy.row = Math.floor((enemy.y + TILE_SIZE_PX / 2) / TILE_SIZE_PX);
   enemy.col = Math.floor((enemy.x + TILE_SIZE_PX / 2) / TILE_SIZE_PX);
