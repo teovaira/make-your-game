@@ -1,8 +1,8 @@
 import { KEY_BINDINGS } from '../constants.js';
 
-// Seeded with all six actions so the shape never changes at runtime. The per-frame update
-// polls this object: a key added on first press would read as undefined until then, and
-// growing the object mid-game forces the engine to rebuild its hidden class.
+// Seeded with all six actions so the shape never changes at runtime. Whoever reads this object
+// (getKeysPressed, onChange) would otherwise see undefined for an action until its first press,
+// and growing the object mid-game forces the engine to rebuild its hidden class.
 const keysPressed = {
   up: false,
   down: false,
@@ -19,7 +19,7 @@ const heldKeys = new Set();
 
 // Set on a not-held to held change and cleared when read, so a one-shot action fires once per
 // press however many frames the key stays down, and a tap between two frames is not lost.
-// Only the one-shot actions: movement is held state, read through getKeysPressed().
+// Only the one-shot actions: movement is held state, read through getHeldDirection().
 const pendingPresses = {
   bomb: false,
   pause: false,
@@ -141,8 +141,8 @@ export function bindKeyboardListeners(onChange) {
  * Which actions are held right now: `{ up, down, left, right, bomb, pause }`, all booleans,
  * keyed by action rather than by physical key, so the W key and ArrowUp both set `up`.
  *
- * Returned by reference, never copied: the per-frame update calls this every frame, and handing
- * back a fresh object each time would allocate garbage in the hot path. Read it, never write to it.
+ * Returned by reference, never copied: a caller polling this every frame would otherwise get a
+ * fresh object each time, which is garbage in the hot path. Read it, never write to it.
  */
 export function getKeysPressed() {
   return keysPressed;
@@ -150,7 +150,7 @@ export function getKeysPressed() {
 
 /**
  * True once per fresh press of `action`, then false until the key is released and pressed again.
- * Only `bomb` and `pause` are tracked; held movement should read `getKeysPressed()`.
+ * Only `bomb` and `pause` are tracked; held movement is read through `getHeldDirection()`.
  * Throws a TypeError for any other action, so a typo fails loudly instead of reading as no press.
  *
  * A press stays pending until it is read, including one made while the game is paused or over;
