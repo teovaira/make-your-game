@@ -1,5 +1,3 @@
-// Owner: Theo.
-//
 // The game's single requestAnimationFrame loop.
 //
 // What callers need to know:
