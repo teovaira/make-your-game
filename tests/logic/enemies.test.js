@@ -795,7 +795,7 @@ describe('updateEnemies', () => {
     expect(enemy.direction).toBe('up');
   });
 
-  // main.js will call updateEnemies(state, dt) without a random source, so omitting it has to
+  // stepGame calls updateEnemies(state, dt) without a random source, so omitting it has to
   // mean Math.random. A default that always returned 0 would send every enemy 'up'.
   it('uses Math.random when no random source is passed', () => {
     const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
