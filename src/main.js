@@ -7,8 +7,7 @@ import { createPlayfieldDOM, renderGrid } from './render/renderGrid.js';
 import { createEntities, renderEntities } from './render/renderEntities.js';
 import { updateScoreboard } from './render/scoreboard.js';
 import { showPauseOverlay, hidePauseOverlay } from './render/pauseMenu.js';
-import { showResultScreen } from './render/resultScreen.js';
-import { resetResultScreen } from './render/resultScreen.js';
+import { showResultScreen, resetResultScreen } from './render/resultScreen.js';
 
 const input = { direction: null, bombPressed: false };
 let state = null;
